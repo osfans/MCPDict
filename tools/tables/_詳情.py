@@ -144,7 +144,7 @@ def refreshXlsx(filename):
 	excel.Quit()
 
 def normFQ(s):
-	return s2t(s).replace("-", "－")
+	return s2t(s).rstrip("-").replace("-", "－")
 
 def 加載(省=None):
 	if not 省 and not 過時():
@@ -158,6 +158,7 @@ def 加載(省=None):
 	# 音典顔色分區 = dict()
 	經緯度典 = dict()
 	types0 = dict()
+	types1 = dict()
 	for row in wb["地圖集二編號與顏色"].rows:
 		if not row[0].value: continue
 		if not row[0].value.isascii(): continue
@@ -217,17 +218,29 @@ def 加載(省=None):
 		orders[0], colors[0] = types0[types[0]]
 		orders[1] = 列["音典排序"].strip()
 		colors[1] = row[fields.index("音典顏色")].fill.fgColor.value[2:]
+		if types[1] not in types1:
+			types1[types[1]] = orders[1], colors[1]
+		else:
+			if orders[1].split("-")[0] != types1[types[1]][0].split("-")[0]:
+				print(f"{語言} 音典分區 {types[1]} 的排序 {orders[1]} 與 {types1[types[1]][0]} 不同")
+			if colors[1] != types1[types[1]][1]:
+				print(f"{語言} 音典分區 {types[1]} 的顔色 {colors[1]} 與 {types1[types[1]][1]} 不同")
 		歷史音 = "0"
 		if "是否為語言歷史音" in fields:
 			歷史音 = getCellBgColor(row[fields.index("是否為語言歷史音")])
 		# 音典顔色分區[colors[1]] = types[1]
-		subfgColor = row[fields.index("音典過渡色")].fill.fgColor
+		subFQ = normFQ(列["音典過渡分區"])
+		subfgColor = row[fields.index("音典過渡分區")].fill.fgColor
 		if subfgColor.type == "rgb":
 			subcolor = subfgColor.rgb[2:]
 			if subcolor and subcolor != "000000" and subcolor != "FFFFFF" and subcolor != colors[1]:
 					colors[1] += f",{subcolor}"
 			else:
 				subcolor = ""
+			if subFQ and subFQ in types1:
+				if subcolor != types1[subFQ][1]:
+					print(f"{語言} 音典過渡分區 {subFQ} 的顔色 {subcolor} 與 {types1[subFQ][1]} 不同")
+
 		colors = [re.sub(r"(\w+)", "#\\1", i) for i in colors]
 
 		j = fields.index("省/自治區/直轄市")
@@ -273,6 +286,7 @@ def 加載(省=None):
 			"音典排序":orders[1],
 			"音典顏色":colors[1],
 			"音典分區":types[1],
+			"音典過渡分區": subFQ,
 			"行政區級別": 行政區級別,
 			"省":places[0].strip("*"),
 			"市":places[1],
