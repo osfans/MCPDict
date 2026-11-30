@@ -26,6 +26,7 @@
 歌	kua1	kua	阴平	(白)																																													
 歌	kou1	kou	阴平	(文)歌舞kou1 bu2																																													
 歌	ko1	ko	阴平	(文)																																													
+沽	kou1	kou	阴平	沽成:恳求,哄																																													
 哥	ko1	ko	阴平	1.魠哥tʰõh8 ko1:笨蛋,2.癞哥tʰai7 ko1:恶心,3.痴哥ti1 ko1:变态好色																																													
 個	ge5	ge	阳平	(量词)一个																																													
 個	e5	e	阳平	1.(助词)谁的:伊个,2.(连接形容词)大个细个																																													
@@ -52,7 +53,7 @@
 荷	ho5	ho	阳平	荷兰豆																																													
 苛	kho1	kʰo	阴平																																														
 賀	ho7	ho	阳去																																														
-阿	a1	a	阴平																																														
+阿	a1	a	阴平	阿婆:啰嗦																																													
 阿	o1	o	阴平	阿弥陀佛																																													
 茄	kio5	kio	阳平	茄仔																																													
 茄	kee1	kɛ	阴平	番茄:西红柿																																													
@@ -236,6 +237,7 @@
 姐	tsia2	tsia	阴上	婆姐:诸生娘娘侍女.本地拜婆姐,让其帮忙带孩子.十六岁出婆姐宫																																													
 借	tsioh4	tsioʔ	阴入	借口,借镭																																													
 且	tshiann2	tsʰiã	阴上	慢且																																													
+且	sann2	sã	阴上	暂且,姑且																																													
 褯	tshioh8	tsʰioʔ	阳入																																														
 寫	sia2	sia	阴上	共字写:同姓氏																																													
 瀉	sia3	sia	阴去																																														
@@ -499,6 +501,7 @@
 厝	tshu3	tsʰu	阴去	涂墼厝:土块搭的屋, kʰan3厝瓦:瓦片屋																																													
 澍	tshu7	tsʰu	阳去	喷射,澍水																																													
 鼠	tshi2	tsʰi	阴上	猫鼠仔:三角肌																																													
+杵	tshi2	tsʰi	阴上	舂杵:木杵																																													
 暑	si2	si	阴上																																														
 黍	se2	se	阴上	黍仔,扫帚黍仔,番黍																																													
 庶	su3	su	阴去																																														
@@ -603,7 +606,7 @@
 須	tshiu1	tsʰiu	阴平	(白)胡须喙须笔须																																													
 須	si1	si	阴平	(文)																																													
 鎢	ou1	ou	阴平																																														
-續	sua3	sua	阴去	(白)1.接上:续手,续济仔料,2.沾上:续着																																													
+續	sua3	sua	阴去	(白)1.接上:续手,2.沾上:续着																																													
 續	sek8	sek	阳入	(文)																																													
 蛛	ti1	ti	阴平																																														
 誅	ti1	ti	阴平																																														
@@ -731,6 +734,7 @@
 愷	khai2	kʰai	阴上																																														
 慨	khai3	kʰai	阴去																																														
 呆	tai1	tai	阴平																																														
+呆	gai5	gai	阳平	呆㞞:形容人愚笨																																													
 礙	gai7	gai	阳去	妨碍,碍胃:寒性食物冷胃伤胃																																													
 海	hai2	hai	阴上																																														
 孩	hai5	hai	阳平																																														
@@ -1341,7 +1345,7 @@
 使	sai2	sai	阴上	1.可以:解使, 2.耍脾气:使性, 3.使唤																																													
 使	sainn1	saĩ	阴平	使昵:撒娇																																													
 使	su2	su	阴上																																														
-駛	sai2	sai	阴上	(白)驶车:开特定线路, 同行车kiã5 tsʰia1																																													
+駛	sai2	sai	阴上	(白)驶车																																													
 駛	su2	su	阴上	(文)																																													
 芝	tsi1	tsi	阴平																																														
 之	tsi1	tsi	阴平																																														
@@ -2049,8 +2053,8 @@
 籌	thiu5	tʰiu	阳平	筹备																																													
 紂	tiu7	tiu	阳去																																														
 宙	tiu7	tiu	阳去																																														
-皺	dziau5	dziau	阳平	dziau5kĩ3kaĩ3:皱巴巴																																													
-皺	niau3	niaũ	阴去	皱眉																																													
+皺	dziau5	dziau	阳平	(替)dziau5kĩ3kaĩ3:皱巴巴																																													
+皺	niau3	niaũ	阴去	(训)皱眉																																													
 愁	tshiu5	tsʰiu	阳平																																														
 驟	tso7	tso	阳去																																														
 搜	sou1	sou	阴平																																														
@@ -2153,13 +2157,14 @@
 慘	tsham2	tsʰam	阴上																																														
 蠶	tsheng5	tsʰeŋ	阳平	蚕仔:桑葚树,蚕仔子:桑葚																																													
 感	kam2	kam	阴上																																														
-𠖫	kam2	kam	阴上	1.遮:𠖫雨伞,2.盖子:鼎𠖫,3.𠖫肚:反刍动物的胃																																													
 堪	kham1	kʰam	阴平	承受:解堪,(无解)堪																																													
 龕	kham1	kʰam	阴平																																														
 坎	kham2	kʰam	阴上																																														
 砍	kham2	kʰam	阴上																																														
 勘	kham1	kʰam	阴平																																														
-勘	khan3	kʰan	阴去	1.动词:盖厝瓦:瓦片厝 2.名词:盖仔																																													
+㔶	khan3	kʰan	阴去	1.盖动词:㔶厝瓦:瓦片厝 2.盖子:㔶仔																																													
+㔶	khom3	kʰom	阴去	盖的动作:khom3落去																																													
+㔶	kam2	kam	阴上	1.遮:㔶雨伞,2.盖子:鼎㔶,3.㔶肚:反刍动物的胃																																													
 含	kann5	kã	阳平	(白)1.东西包揽到身边, 2.顺带做事情, 3.照料																																													
 含	kam5	kam	阳平	(白)																																													
 含	ham5	ham	阳平	(文)																																													
@@ -2399,7 +2404,7 @@
 夾	kap4	kap	阴入	夹馅:配馅料,夹册皮:包书皮																																													
 夾	kiap4	kiap	阴入	1.kiap4 nih4:眨眼睛 2.电子设备信号不好:猫夹夹 3.电子设备老化卡顿:手机用久解夹 4.物品具有粘性:软粿仔解夹手																																													
 莢	keh4	keʔ	阴入	一荚花生																																													
-篋	kheh4	kʰeʔ	阴入	铁篋仔:铁文具盒																																													
+篋	kheh4	kʰeʔ	阴入	篋仔:盒子																																													
 鍥	keh4	keʔ	阴入	锲仔镰,草锲仔																																													
 恰	khap4	kʰap	阴入																																														
 狹	eh8	eʔ	阳入																																														
@@ -2563,6 +2568,7 @@
 挹	ip4	ip	阴入	(文)																																													
 揖	iap4	iap	阴入	uĩ1 uĩ1 iap4 iap4:行事隐蔽																																													
 丹	tan1	tan	阴平	炉丹:宫庙里求得的香炉灰																																													
+丹	tuann1	tuã	阴平	(白)卵丹:禽类在体内还没生出来的卵																																													
 單	tuann1	tuã	阴平	(白)单位,订单																																													
 單	tan1	tan	阴平	(文)																																													
 旦	tuann3	tuã	阴去	(白)旦角																																													
@@ -2581,7 +2587,7 @@
 坛	tuann5	tuã	阳平	(白)孤阴坛																																													
 坛	than5	tʰan	阳平	(文)玄坛爷																																													
 坛	un5	un	阳平	平地,此字不是"壇"的简化,有的考做"囩".地名:高南村高坛,即"悬囩"kuan5-un5;村内土地庙记作"观云庙"																																													
-彈	tuann7	tuã	阳去	(白)臭弹,弹走,弹线:木工线																																													
+彈	tuann7	tuã	阳去	(白)臭弹,弹走,弹线:用墨斗划线																																													
 彈	tuann5	tuã	阳平	(白)弹琴																																													
 彈	tan5	tan	阳平	(文)子弹																																													
 𦗀	tan5	tan	阳平	大响声:𦗀雷公																																													
@@ -2611,7 +2617,7 @@
 散	suann3	suã	阴去	(白)四散罔来																																													
 散	san2	san	阴上	(文)药散																																													
 散	san3	san	阴去	(文)散步																																													
-散	song7	soŋ	阳去	(替)散步,散漫的样子:loŋ7 soŋ7																																													
+散	suan2	suan	阴上	药散仔:药散																																													
 汕	suann3	suã	阴去	汕头																																													
 傘	suann3	suã	阴去																																														
 肝	kuann1	kuã	阴平																																														
@@ -2632,7 +2638,7 @@
 乾	khian5	kʰian	阳平	做乾坤:装修动工等有关房屋风水之建造事																																													
 乾	kheng5	kʰeŋ	阳平																																														
 墘	kinn5	kĩ	阳平	(白)边缘:碗墘,衫仔墘																																													
-墘	kiann5	kiã	阳平	(白)地名:霞寨镇李仔墘 天上墘																																													
+墘	kiann5	kiã	阳平	(白)地名:霞寨镇李仔墘 天上墘 苦墘																																													
 墘	khian5	kʰian	阳平	(文)地名:国强乡墘岭村																																													
 桿	kuann2	kuã	阴上	杆秤																																													
 稈	kuann2	kuã	阴上																																														
@@ -2980,6 +2986,7 @@
 擦	tshat4	tsʰat	阴入																																														
 摖	tshe3	tsʰe	阴去	鼎摖:洗锅的刷子																																													
 拭	tshit4	tsʰit	阴入	擦拭																																													
+撒	suah4	suaʔ	阴入	(白)撒一些																																													
 撒	sat4	sat	阴入																																														
 薩	sat4	sat	阴入																																														
 割	kuah4	kuaʔ	阴入																																														
@@ -3249,7 +3256,7 @@
 縈	inn5	ĩ	阳平	瓮laŋ2 ĩ5 tĩ5:不明事理胡搅蛮缠																																													
 緣	ian5	ian	阳平																																														
 緣	eng5	eŋ	阳平																																														
-沿	ian5	ian	阳平																																														
+沿	ian5	ian	阳平	量词,种.一ian5钱一ian5货																																													
 鉛	ian5	ian	阳平																																														
 捐	kuan1	kuan	阴平																																														
 藩	phan1	pʰan	阴平																																														
@@ -4059,7 +4066,7 @@
 享	heng2	heŋ	阴上																																														
 響	hiang2	hiaŋ	阴上	音响																																													
 向	hiang3	hiaŋ	阴去																																														
-向	hing3	hiŋ	阴去	向爿:那里																																													
+向	hing3	hiŋ	阴去	(替)向爿:那里																																													
 向	hiunn3	hiũ	阴去	(白)向爿:那里																																													
 向	hng3	hŋ	阴去	(白)向爿:那里,向着:向前向后																																													
 向	ng3	ŋ	阴去	(白)向着:向前向后																																													
@@ -4165,7 +4172,7 @@
 約	iak4	iak	阴入	(文)琯溪约																																													
 鑰	ioh8	ioʔ	阳入	(白)钥门,钥钩																																													
 鑰	iak8	iak	阳入	(文)																																													
-躍	iauh8	iauʔ	阳入	跳跃,跃进																																													
+躍	iau7	iau	阳入	活跃,跃进																																													
 光	kuinn1	kuĩ	阴平																																														
 廣	kuinn2	kuĩ	阴上	(白)广东,广州																																													
 廣	kong2	koŋ	阴上	(文)																																													
@@ -4411,7 +4418,7 @@
 織	tsit4	tsit	阴入	针织:针线活																																													
 職	tsit4	tsit	阴入																																														
 職	tsip4	tsip	阴入																																														
-食	tsiah8	tsiaʔ	阳入	(白)食新lian1:尝鲜																																													
+食	tsiah8	tsiaʔ	阳入	(白)																																													
 食	sit8	sit	阳入	(文)																																													
 蝕	sih8	siʔ	阳入	蚀巡:消损,消损的痕迹																																													
 蝕	sit8	sit	阳入	侵蚀																																													
@@ -4530,7 +4537,7 @@
 驚	kenn1	kẽ	阴平	(白)惊蛰																																													
 驚	keng1	keŋ	阴平	(文)																																													
 境	keng2	keŋ	阴上																																														
-境	kiann2	kiã	阴上	(白)地名:文峰镇上境																																													
+境	kiann5	kiã	阳平	(白)地名:文峰镇上境,本字是上墘																																													
 景	keng2	keŋ	阴上																																														
 警	keng2	keŋ	阴上																																														
 敬	keng3	keŋ	阴去																																														
@@ -5223,7 +5230,7 @@
 㨻	tsann7	tsã	阳去	截断																																													
 戧	tshiang5	tsʰiaŋ	阳平	从上往下冲水																																													
 戧	tang5	taŋ	阳平	同tsʰiaŋ5																																													
-煬	iunn5	iũ	阳平	融																																													
+烊	iunn5	iũ	阳平	融化																																													
 敉	mi7	mĩ	阳去																																														
 魠	thonnh8	tʰõʔ	阳入	魠哥:笨拙,愚笨																																													
 魠	thoh8	tʰoʔ	阳入	三日客学澈澈,三日和戆魠魠:平和人认为客家话更接近官话更好学																																													
@@ -5408,6 +5415,12 @@
 㫰	na3	nã	阴去	1.晾晒"㫰日花仔",2.通风"㫰气"																																													
 貺	heng7	heŋ	阳去	分发.用于传统习俗:如分发喜糖"貺糖仔";婴儿满月分发汤圆"貺圆仔"																																													
 櫞		ĩ	阳平	香櫞:佛手柑																																													
+痡	pou1	pou	阴平	木头腐烂																																													
+𤌁	tsheng3	tsʰeŋ	阴去	𤌁油:灯火油																																													
+筧	keng2	keŋ	阴上	竹筧:竹子做的引水槽																																													
+𠲿	sop8	sop	阳去	大口吃.sop8sop8叫:狼吞虎咽																																													
+蠓	bang2	baŋ	阴上	bang2仔:蚊子																																													
+𢪭	dzim5	dzim	阳平	掏取																																													
 □	lip4	lip	阴入	喝一小口:lip4一喙																																													
 □	tshai7	tsʰai	阳去	用力打																																													
 □	khiak8	kʰiak	阳入	五指敲打																																													
@@ -5483,3 +5496,19 @@
 □	ngih4	ŋĩʔ	阴入	ŋĩʔ4sĩʔ4:吝啬																																													
 □	sinnh4	sĩʔ	阴入	ŋĩʔ4sĩʔ4:吝啬																																													
 □	gam2	gam	阴上	两侧相互合在一起的螺纹																																													
+□	uak4	uak	阴入	uak4uak4:形容东西很多																																													
+□	tsui1	tsui	阴平	tsui1:榛子																																													
+□	tshop8	tsʰop	阳去	tsʰop8tsʰop8滴:液体不停滴落																																													
+□	song7	soŋ	阳去	散步,散漫的样子:loŋ7 soŋ7																																													
+□	lian1	lian	阴平	食新lian1:尝鲜																																													
+□	mai3	mai	阴去	不要."毋爱"的合音																																													
+□	guan2	guan	阴上	我们."我人"的合音																																													
+□	lin2	lin	阴上	你们."汝人"的合音																																													
+□	in1	in	阴平	他们."伊人"的合音																																													
+□	tsia7	tsia	阳去	一下子."一下仔"的合音																																													
+□	la1	la	阴平	la33-li12:穿山甲																																													
+□	li5	li	阳平	la33-li12:穿山甲																																													
+□	buat4	buat	阴去	液体溢出																																													
+□	huann1	huã	阴平	那里																																													
+□	he2	he	阴上	理睬																																													
+□	hi7	hi	阳去	理睬																																													
