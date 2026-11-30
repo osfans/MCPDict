@@ -20,7 +20,7 @@ start = time()
 def dumpInfo(langs):
 	lines = list()
 	lines.append(open("info_header.html", "r", encoding="U8").read())
-	headers = ["序號","語言", "簡稱", "地點", "經緯度", "地圖集二分區", "音典分區", "陳邡分區", "版本","字表來源", "參考文獻", "補充閲讀", "字數", "□數", "音節數", "不帶調音節數"]
+	headers = ["序號","語言", "簡稱", "地點", "經緯度", "地圖集二分區", "音典分區", "版本","字表來源", "參考文獻", "補充閲讀", "字數", "□數", "音節數", "不帶調音節數"]
 	for header in headers:
 		lines.append(f"\t\t\t\t\t<th onclick='sortTableByColumn({headers.index(header)})'>{header}</th>\n")
 	lines.append("\t\t\t\t</tr>\n\t\t\t</thead>\n\t\t\t<tbody>\n")

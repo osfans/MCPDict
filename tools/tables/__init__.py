@@ -300,7 +300,6 @@ def getLangs(items, 參數, args):
 				語.列序 = [列序(i) for i in 列名]
 			addAllFq(types[0], d["地圖集二分區"], d["地圖集二排序"])
 			addAllFq(types[1], d["音典分區"], d["音典排序"])
-			addCfFq(types[2], d["陳邡分區"], d["陳邡排序"])
 			if d["聲調"]:
 				調典 = dict()
 				調組 = json.loads(d["聲調"])
@@ -457,7 +456,6 @@ def getLangs(items, 參數, args):
 	字.info["推薦人"] = ",".join([f"{i} ({推薦人[i]})" for i in sorted(推薦人.keys(), key=普拼)])
 	字.info["地圖集二分區"] = ",".join(sorted(types[0].keys(),key=types[0].get))
 	字.info["音典分區"] = ",".join(sorted(types[1].keys(),key=types[1].get))
-	字.info["陳邡分區"] = ",".join(sorted(types[2].keys(),key=types[2].get))
 	字.info["版本"] = datetime.datetime.now().strftime("%Y-%m-%d")
 	if 語組[-1].韻母集:
 		print("韻母表", ",".join(sorted(語組[-1].韻母集)).strip(","))

@@ -14,9 +14,6 @@ FeatureCollection = {
 	"type": "FeatureCollection",
 	"features": []
 }
-types0 = dict()
-orders0 = dict()
-colors0 = dict()
 
 def 過時():
 	if not os.path.exists(spath): return False
@@ -146,6 +143,9 @@ def refreshXlsx(filename):
 	workbook.Save()
 	excel.Quit()
 
+def normFQ(s):
+	return s2t(s).replace("-", "－")
+
 def 加載(省=None):
 	if not 省 and not 過時():
 		return json.load(open(tpath,encoding="U8"))
@@ -157,6 +157,11 @@ def 加載(省=None):
 	fields = []
 	# 音典顔色分區 = dict()
 	經緯度典 = dict()
+	types0 = dict()
+	for row in wb["地圖集二編號與顏色"].rows:
+		if not row[0].value: continue
+		if not row[0].value.isascii(): continue
+		types0[normFQ(row[1].value)] = row[0].value, row[2].fill.fgColor.value[2:]
 	for row in sheet.rows:
 		lineCount += 1
 		行 = [normStr(j.value) if j.value else "" for j in row]
@@ -205,28 +210,13 @@ def 加載(省=None):
 		j = fields.index("[1]陰平")
 		聲調 = getTones([列[fields[i]] for i in range(j, j+10)])
 
-		types = [s2t(列[i]).replace("-", "－") for i in ("地圖集二分區", "音典分區", "下拉1，折疊分区")]
-		if types[2] and 列["下拉2"]: types[2] += "," + 列["下拉2"]
+		types = [normFQ(列[i]) for i in ("地圖集二分區", "音典分區")]
 
-		orders = [列[i].strip() for i in ("地圖集二排序", "音典排序", "陳邡排序")]
-		colors = [row[fields.index(i)].fill.fgColor.value[2:] for i in ("地圖集二顏色", "音典顏色","陳邡顏色")]
-		if types[0] in orders0:
-			if orders[0] != orders0[types[0]]:
-				print(f"{語言} 地圖集二分區 {types[0]} 的排序 {orders[0]} 與之前的 {orders0[types[0]]} 不一致")
-			orders[0] = orders0[types[0]]
-		else:
-			orders0[types[0]] = orders[0]
-		if orders[0] in types0:
-			if types[0] != types0[orders[0]]:
-				print(f"{語言} 地圖集二排序 {orders[0]} 的分區 {types[0]} 與之前的 {types0[orders[0]]} 不一致")
-		else:
-			types0[orders[0]] = types[0]
-		if types[0] in colors0:
-			if colors[0] != colors0[types[0]]:
-				print(f"{語言} 地圖集二分區 {types[0]} 的顏色 {colors[0]} 與之前的 {colors0[types[0]]} 不一致")
-			colors[0] = colors0[types[0]]
-		else:
-			colors0[types[0]] = colors[0]
+		orders = ["", ""]
+		colors = ["", ""]
+		orders[0], colors[0] = types0[types[0]]
+		orders[1] = 列["音典排序"].strip()
+		colors[1] = row[fields.index("音典顏色")].fill.fgColor.value[2:]
 		歷史音 = "0"
 		if "是否為語言歷史音" in fields:
 			歷史音 = getCellBgColor(row[fields.index("是否為語言歷史音")])
@@ -283,9 +273,6 @@ def 加載(省=None):
 			"音典排序":orders[1],
 			"音典顏色":colors[1],
 			"音典分區":types[1],
-			"陳邡排序":orders[2],
-			"陳邡顏色":colors[2],
-			"陳邡分區":types[2],
 			"行政區級別": 行政區級別,
 			"省":places[0].strip("*"),
 			"市":places[1],
@@ -333,7 +320,7 @@ def 加載(省=None):
 				"coordinates": eval(f"[{經緯度}]")
 			}
 		}
-		for i in ["語言", "地點", "地圖集二分區", "音典分區", "陳邡分區", "歷史音", '方言島', '版本', '作者', '錄入人', '維護人', "發音合作人", '字表修改情況', '字表品質', '字表品質説明', '字表來源', '參考文獻', '補充閲讀']:
+		for i in ["語言", "地點", "地圖集二分區", "音典分區", "歷史音", '方言島', '版本', '作者', '錄入人', '維護人', "發音合作人", '字表修改情況', '字表品質', '字表品質説明', '字表來源', '參考文獻', '補充閲讀']:
 			if d[簡稱].get(i):
 				Feature["properties"][i] = d[簡稱][i]
 		FeatureCollection["features"].append(Feature)
