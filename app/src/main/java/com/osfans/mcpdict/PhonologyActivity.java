@@ -40,7 +40,7 @@ public class PhonologyActivity extends AppCompatActivity {
     private final Map<String,Set<String>> filters=new LinkedHashMap<>();
     private static String voicing(String initial){if("幫端知精心莊生章書見影曉".contains(initial)&&!initial.isEmpty())return "全清";if("滂透徹清初昌溪".contains(initial)&&!initial.isEmpty())return "次清";if("並定澄從邪崇俟常船群匣".contains(initial)&&!initial.isEmpty())return "全濁";if("明泥孃娘來日疑云以".contains(initial)&&!initial.isEmpty())return "次濁";return "未分類";}
     private static final String[] MC={"聲母","韻類","聲調","攝","等","開合","完整地位","清濁"};
-    private final LinkedHashMap<String,Map<String,Set<String>>> cache=new LinkedHashMap<>(4,.75f,true);
+    private final LinkedHashMap<String,Map<String,Set<Reading>>> cache=new LinkedHashMap<>(4,.75f,true);
     private boolean destroyed;
     private int moduleId, candidateGeneration;
     private LinearLayout characterChoices, tableHeader;
@@ -55,6 +55,33 @@ public class PhonologyActivity extends AppCompatActivity {
     private boolean ignoreMultisyllables;
 
     private record SankeyEntry(String reading, String value) {}
+    private record Reading(String display, PhoneticAnalysis analysis) {
+        String dimension(int index) { return analysis.dimension(index); }
+    }
+    private static String displayReadings(Collection<Reading> readings) {
+        List<String> values = new ArrayList<>();
+        for (Reading reading : readings) values.add(reading.display());
+        return TextUtils.join("/、/", values);
+    }
+    private final Map<String, Map<String, PhoneticAnalysis.Tone>> toneCache = new HashMap<>();
+
+    private Reading reading(String label, String raw) {
+        Map<String, PhoneticAnalysis.Tone> tones = toneCache.computeIfAbsent(label, key -> {
+            Map<String, PhoneticAnalysis.Tone> values = new HashMap<>();
+            JSONObject config = DB.getToneName(key);
+            if (config != null) for (Iterator<String> keys = config.keys(); keys.hasNext();) {
+                String code = keys.next();
+                JSONArray styles = config.optJSONArray(code);
+                if (styles != null) values.put(code, new PhoneticAnalysis.Tone(
+                        styles.isNull(0) ? "" : styles.optString(0),
+                        styles.isNull(3) ? "" : styles.optString(3)));
+            }
+            return values;
+        });
+        PhoneticAnalysis analysis = PhoneticAnalysis.parse(DisplayHelper.getAnalysisSource(label, raw), tones,
+                body -> DisplayHelper.getAnalysisIPA(label, body));
+        return new Reading(DisplayHelper.getIPA(label, raw).toString().trim(), analysis);
+    }
     private record MapLocation(String coordinate, int level, boolean historical, boolean island,
                                String language, String place) {}
     static class Middle {String chars;String[] values;}
@@ -145,28 +172,18 @@ public class PhonologyActivity extends AppCompatActivity {
     private String modernLabel(int dimension){return OBSERVATION_ITEMS[dimension];}
     private String summary(Set<String> values){return values==null||values.isEmpty()?"不限":TextUtils.join("、",values);}
     private void resolveCandidates(String input,int request){try{JSONArray rows=new JSONArray(bridge.resolveCharacters(input));LinkedHashSet<String> values=new LinkedHashSet<>();for(int i=0;i<rows.length();i++){JSONArray candidates=rows.getJSONObject(i).optJSONArray("candidates");if(candidates!=null)for(int j=0;j<candidates.length();j++)values.add(candidates.getString(j));}main.post(()->{if(destroyed||request!=candidateGeneration)return;characterChoices.removeAllViews();selectedCharacters.clear();selectedCharacters.addAll(values);for(String value:values){CheckBox box=new CheckBox(this);box.setText(value);FontUtil.setTypeface(box);box.setChecked(true);box.setOnCheckedChangeListener((v,on)->{if(on)selectedCharacters.add(value);else selectedCharacters.remove(value);generation++;selectedSounds.clear();groups.clear();comparisonMap.setVisibility(View.GONE);tableHeader.setVisibility(View.GONE);results.getAdapter().notifyDataSetChanged();});characterChoices.addView(box);}});}catch(Exception e){error(e);}}
-    private Map<String,Set<String>> readings(String language)throws Exception {
+    private Map<String,Set<Reading>> readings(String language)throws Exception {
         String label=DB.getLabelByLanguage(language);if(label==null||label.isEmpty())throw new IllegalArgumentException("請從候選列表選擇完整語言名稱");
         if(cache.containsKey(label))return cache.get(label);
-        Map<String,Set<String>> map=new HashMap<>();String match="\""+label.replace("\"","\"\"")+"\"";
+        Map<String,Set<Reading>> map=new HashMap<>();String match="\""+label.replace("\"","\"\"")+"\"";
         android.database.Cursor cursor=DB.getCursor("select 字組,讀音 from langs where 語言 MATCH '"+match.replace("'","''")+"'");
-        if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String group=cursor.getString(0),raw=cursor.getString(1);if(raw==null)continue;for(String value:raw.split("\\t",-1)){if(value.isBlank())continue;String reading=com.osfans.mcpdict.Orth.DisplayHelper.getIPA(label,value).toString().trim();if(reading.isEmpty())continue;group.codePoints().filter(cp->Character.UnicodeScript.of(cp)==Character.UnicodeScript.HAN).forEach(cp->map.computeIfAbsent(new String(Character.toChars(cp)),k->new LinkedHashSet<>()).add(reading));}}}finally{cursor.close();}
+        if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String group=cursor.getString(0),raw=cursor.getString(1);if(raw==null)continue;for(String value:raw.split("\\t",-1)){if(value.isBlank())continue;Reading reading=reading(label,value);if(reading.analysis().dimension(4).isEmpty())continue;group.codePoints().filter(cp->Character.UnicodeScript.of(cp)==Character.UnicodeScript.HAN).forEach(cp->map.computeIfAbsent(new String(Character.toChars(cp)),k->new LinkedHashSet<>()).add(reading));}}}finally{cursor.close();}
         cache.put(label,map);while(cache.size()>2)cache.remove(cache.keySet().iterator().next());return map;
     }
     private Map<String, Set<SankeyEntry>> sankeyReadings(String language, int dimension, boolean ignoreMulti) {
         String label = DB.getLabelByLanguage(language);
         if (TextUtils.isEmpty(label)) {
             throw new IllegalArgumentException("請從候選列表選擇完整語言名稱");
-        }
-        Map<String, String> tones = new HashMap<>();
-        JSONObject toneConfig = dimension == 2 ? DB.getToneName(label) : null;
-        if (toneConfig != null) {
-            for (Iterator<String> keys = toneConfig.keys(); keys.hasNext();) {
-                String code = keys.next();
-                JSONArray styles = toneConfig.optJSONArray(code);
-                String name = styles == null || styles.isNull(3) ? "" : styles.optString(3).trim();
-                if (!name.isEmpty()) tones.put(code, name + "（" + code + "）");
-            }
         }
         Map<String, Set<SankeyEntry>> byCharacter = new HashMap<>();
         Map<String, Optional<SankeyEntry>> byRaw = new HashMap<>();
@@ -178,7 +195,7 @@ public class PhonologyActivity extends AppCompatActivity {
                 Set<SankeyEntry> entries = new LinkedHashSet<>();
                 for (String reading : raw.split("\\t")) {
                     byRaw.computeIfAbsent(reading, key -> Optional.ofNullable(sankeyEntry(label, key,
-                            dimension, ignoreMulti, tones))).ifPresent(entries::add);
+                            dimension, ignoreMulti))).ifPresent(entries::add);
                 }
                 if (entries.isEmpty()) continue;
                 cursor.getString(0).codePoints().filter(cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN)
@@ -189,17 +206,12 @@ public class PhonologyActivity extends AppCompatActivity {
         return byCharacter;
     }
 
-    private SankeyEntry sankeyEntry(String label, String raw, int dimension, boolean ignoreMulti,
-                                    Map<String, String> tones) {
-        List<String> syllables = SankeyReading.syllables(raw);
+    private SankeyEntry sankeyEntry(String label, String raw, int dimension, boolean ignoreMulti) {
+        String source = DisplayHelper.getAnalysisSource(label, raw);
+        List<String> syllables = SankeyReading.syllables(source);
         if (syllables.isEmpty() || (ignoreMulti && syllables.size() > 1)) return null;
-        List<String> values = new ArrayList<>(syllables.size());
-        for (String syllable : syllables) {
-            String ipa = DisplayHelper.getIPA(label, syllable).toString().trim();
-            values.add(dimension == 2 ? SankeyReading.tone(syllable, ipa, tones)
-                    : PhoneticParts.parse(ipa).dimension(dimension));
-        }
-        return new SankeyEntry(DisplayHelper.getIPA(label, raw).toString().trim(), String.join(" · ", values));
+        Reading value = reading(label, raw);
+        return new SankeyEntry(value.display(), value.dimension(dimension));
     }
 
     private void showSankeyOptions() {
@@ -309,9 +321,9 @@ public class PhonologyActivity extends AppCompatActivity {
             if(selectedMode==2){
                 if(hz.codePointCount(0,hz.length())!=1)throw new IllegalArgumentException("請輸入一個漢字，再選擇繁簡候選");
                 if(chosenCharacters.isEmpty())throw new IllegalArgumentException("請先勾選漢字");
-                Set<String> seen=new HashSet<>();Map<String,List<String>> formatted=new HashMap<>();
+                Set<String> seen=new HashSet<>();Map<String,List<Reading>> formatted=new HashMap<>();
                 for(String variant:chosenCharacters){String match="\""+variant.replace("\"","\"\"")+"\"";android.database.Cursor cursor=DB.getCursor("select 語言,讀音 from langs where 字組 MATCH '"+match.replace("'","''")+"'");
-                    if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String label=cursor.getString(0),raw=cursor.getString(1);if(raw==null)continue;String key=label+"\t"+raw;List<String> readings=formatted.get(key);if(readings==null){readings=new ArrayList<>();for(String part:raw.split("\\t",-1))if(!part.isBlank())readings.add(DisplayHelper.getIPA(label,part).toString());formatted.put(key,readings);}for(String ipa:readings){if(ipa.isBlank()||!seen.add(variant+"\t"+label+"\t"+ipa))continue;add(output,PhoneticParts.parse(ipa).dimension(di),"各語言",label,variant+" /"+ipa+"/");}}}finally{cursor.close();}
+                    if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String label=cursor.getString(0),raw=cursor.getString(1);if(raw==null)continue;String key=label+"\t"+raw;List<Reading> readings=formatted.get(key);if(readings==null){readings=new ArrayList<>();for(String part:raw.split("\\t",-1))if(!part.isBlank())readings.add(reading(label,part));formatted.put(key,readings);}for(Reading ipa:readings){if(ipa.dimension(4).isBlank()||!seen.add(variant+"\t"+label+"\t"+ipa.dimension(4)))continue;add(output,ipa.dimension(di),"各語言",label,variant+" /"+ipa.display()+"/");}}}finally{cursor.close();}
                 }
             }else if(selectedMode==3){
                 Map<String, Set<SankeyEntry>> left = sankeyReadings(a, di, ignoreMulti);
@@ -325,7 +337,7 @@ public class PhonologyActivity extends AppCompatActivity {
                 }
             }else if(selectedMode==4){
                 if(chosenCharacters.size()<2)throw new IllegalArgumentException("請至少勾選兩個要比較的漢字");
-                Map<String,Map<String,Set<String>>> byLanguage=new TreeMap<>();
+                Map<String,Map<String,Set<Reading>>> byLanguage=new TreeMap<>();
                 android.database.Cursor languages=DB.getCursor("select 簡稱,歷史音 from info where 音節數 is not null");
                 Set<String> historicalLanguages = new HashSet<>();
                 if (languages != null) try (languages) {
@@ -335,20 +347,20 @@ public class PhonologyActivity extends AppCompatActivity {
                         if (isHistorical(languages.getString(1))) historicalLanguages.add(label);
                     }
                 }
-                Map<String,List<String>> formatted=new HashMap<>();
+                Map<String,List<Reading>> formatted=new HashMap<>();
                 for(String c:chosenCharacters){String match="\""+c.replace("\"","\"\"")+"\"";android.database.Cursor cursor=DB.getCursor("select 語言,讀音 from langs where 字組 MATCH '"+match.replace("'","''")+"'");
-                    if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String label=cursor.getString(0),raw=cursor.getString(1);if(raw==null||!byLanguage.containsKey(label))continue;String key=label+"\t"+raw;List<String> pronunciations=formatted.get(key);if(pronunciations==null){pronunciations=new ArrayList<>();for(String part:raw.split("\\t",-1))if(!part.isBlank())pronunciations.add(com.osfans.mcpdict.Orth.DisplayHelper.getIPA(label,part).toString().trim());formatted.put(key,pronunciations);}for(String ipa:pronunciations)if(!ipa.isBlank())byLanguage.get(label).computeIfAbsent(c,k->new LinkedHashSet<>()).add(ipa);}}finally{cursor.close();}
+                    if(cursor!=null)try{for(cursor.moveToFirst();!cursor.isAfterLast();cursor.moveToNext()){String label=cursor.getString(0),raw=cursor.getString(1);if(raw==null||!byLanguage.containsKey(label))continue;String key=label+"\t"+raw;List<Reading> pronunciations=formatted.get(key);if(pronunciations==null){pronunciations=new ArrayList<>();for(String part:raw.split("\\t",-1))if(!part.isBlank())pronunciations.add(reading(label,part));formatted.put(key,pronunciations);}for(Reading ipa:pronunciations)if(!ipa.dimension(4).isBlank())byLanguage.get(label).computeIfAbsent(c,k->new LinkedHashSet<>()).add(ipa);}}finally{cursor.close();}
                 }
                 String wordGroup=TextUtils.join("、",chosenCharacters);
-                for(String label:byLanguage.keySet()){List<Set<String>> parts=new ArrayList<>();List<String> detail=new ArrayList<>();for(String c:chosenCharacters){Set<String> readings=byLanguage.get(label).getOrDefault(c,Collections.emptySet());Set<String> observed=new HashSet<>();for(String ipa:readings)observed.add(PhoneticParts.parse(ipa).dimension(di));parts.add(observed);detail.add(c+"："+(readings.isEmpty()?"缺資料":"/"+TextUtils.join("/、/",readings)+"/")+"〔"+modernLabel(di)+"："+(observed.isEmpty()?"缺資料":TextUtils.join("、",new TreeSet<>(observed)))+"〕");}
+                for(String label:byLanguage.keySet()){List<Set<String>> parts=new ArrayList<>();List<String> detail=new ArrayList<>();for(String c:chosenCharacters){Set<Reading> readings=byLanguage.get(label).getOrDefault(c,Collections.emptySet());Set<String> observed=new HashSet<>();for(Reading ipa:readings)observed.add(ipa.dimension(di));parts.add(observed);detail.add(c+"："+(readings.isEmpty()?"缺資料":"/"+displayReadings(readings)+"/")+"〔"+modernLabel(di)+"："+(observed.isEmpty()?"缺資料":TextUtils.join("、",new TreeSet<>(observed)))+"〕");}
                     add(historicalLanguages.contains(label) ? historicalComparison : output, wordGroup,
                             CharacterSoundComparison.classify(parts), label, TextUtils.join("\n",detail));
                 }
             }else {
-                if(positions.isEmpty())throw new IllegalArgumentException("中古資料尚未載入，請稍後再試");Map<String,Set<String>> dialect=readings(a);
+                if(positions.isEmpty())throw new IllegalArgumentException("中古資料尚未載入，請稍後再試");Map<String,Set<Reading>> dialect=readings(a);
                 for(Middle m:positions){boolean accept=true;for(int i=0;i<MC.length;i++)if(selected.containsKey(MC[i])&&!PhonologyOrders.matches(i,selected.get(MC[i]),m.values[i]))accept=false;if(!accept)continue;
                     Set<String> chars=new LinkedHashSet<>();m.chars.codePoints().filter(cp->Character.UnicodeScript.of(cp)==Character.UnicodeScript.HAN).forEach(cp->chars.add(new String(Character.toChars(cp))));
-                    for(String c:chars)for(String ipa:dialect.getOrDefault(c,Collections.emptySet())){String part=PhoneticParts.parse(ipa).dimension(di);add(output,selectedMode==0?m.values[mi]:part,selectedMode==0?part:m.values[mi],c,ipa+"〔"+m.values[6]+"〕");}
+                    for(String c:chars)for(Reading ipa:dialect.getOrDefault(c,Collections.emptySet())){String part=ipa.dimension(di);add(output,selectedMode==0?m.values[mi]:part,selectedMode==0?part:m.values[mi],c,ipa.display()+"〔"+m.values[6]+"〕");}
                 }
             }
             Map<String,Set<String>> coverage=new HashMap<>();for(Group g:output.values())coverage.computeIfAbsent(g.left,k->new HashSet<>()).addAll(g.characters);for(Group g:output.values())g.sourceTotal=coverage.get(g.left).size();List<Group> data=new ArrayList<>(output.values());data.sort((x,y)->Integer.compare(y.characters.size(),x.characters.size()));int commonCount=common.size();
