@@ -50,6 +50,7 @@ public class ResultFragment extends Fragment {
     private final java.util.Set<String> selectedCharacters=new java.util.LinkedHashSet<>();
     private Cursor mCursor;
     private boolean tableMode = false;
+    private boolean mergedComments;
 
     private static final int REQUEST_EXPORT_TSV = 1001;
     private String pendingExportTsv;
@@ -85,6 +86,16 @@ public class ResultFragment extends Fragment {
 
         mRecyclerView = selfView.findViewById(R.id.recycler_view);
         mRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        mRecyclerView.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull android.graphics.Rect outRect, @NonNull View view,
+                                       @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                boolean firstMergedResult = mergedComments && parent.getChildAdapterPosition(view) == 0;
+                int top = firstMergedResult
+                        ? getResources().getDimensionPixelSize(R.dimen.result_list_top_spacing) : 0;
+                outRect.set(0, top, 0, 0);
+            }
+        });
         mIndexAdapter = new IndexAdapter(mRecyclerView);
         mIndexView.setAdapter(mIndexAdapter);
         mResultAdapter = new ResultAdapter(isMainPage);
@@ -337,14 +348,18 @@ public class ResultFragment extends Fragment {
         mMatrixLayout.setVisibility(enabled ? View.VISIBLE : View.GONE);
 
         characterChoices.setVisibility(enabled?View.VISIBLE:View.GONE);
-        boolean showIndex = isMainPage && !enabled;
-        mIndexView.setVisibility(showIndex ? View.VISIBLE : View.GONE);
-        mIndexDivider.setVisibility(showIndex ? View.VISIBLE : View.GONE);
+        updateIndexVisibility();
 
         if (enabled) {
             updateMatrixCornerWidth();
             mMatrixTableView.setSelectedCharacters(new java.util.LinkedHashSet<>(selectedCharacters),mCursor);
         }
+    }
+
+    private void updateIndexVisibility() {
+        boolean showIndex = isMainPage && !tableMode && !mergedComments;
+        mIndexView.setVisibility(showIndex ? View.VISIBLE : View.GONE);
+        mIndexDivider.setVisibility(showIndex ? View.VISIBLE : View.GONE);
     }
 
     public boolean isTableMode() {
@@ -396,6 +411,8 @@ public class ResultFragment extends Fragment {
         boolean mergeComments=isMainPage && Pref.getInt(R.string.pref_key_type)==com.osfans.mcpdict.DB.SEARCH.COMMENT.ordinal()
                 && Pref.getFilter()!=com.osfans.mcpdict.DB.FILTER.HZ
                 && Pref.getBool(R.string.pref_key_merge_comment_results,false);
+        mergedComments = mergeComments;
+        updateIndexVisibility();
         java.util.List<String> languageOrder=new java.util.ArrayList<>();
         if(mergeComments) {
             if(Pref.getFilter()==com.osfans.mcpdict.DB.FILTER.CUSTOM) {
