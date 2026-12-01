@@ -87,6 +87,55 @@ public abstract class DisplayHelper {
         return HtmlCompat.fromHtml(formatIPA(lang, s).toString(), HtmlCompat.FROM_HTML_MODE_LEGACY).toString();
     }
 
+    /** Source fields containing parallel transcriptions need one stable IPA representation. */
+    public static String getAnalysisSource(String lang, String raw) {
+        if (raw.isEmpty()) return raw;
+        if (lang.equals(DB.VI)) {
+            char marker = raw.charAt(raw.length() - 1);
+            boolean marked = "frxsj".indexOf(marker) >= 0;
+            String base = marked ? raw.substring(0, raw.length() - 1) : raw;
+            boolean entering = base.endsWith("p") || base.endsWith("t") || base.endsWith("c") || base.endsWith("ch");
+            int tone = entering ? (marker == 's' ? 7 : 8) : "_frxsj".indexOf(marked ? marker : '_') + 1;
+            return base + tone;
+        }
+        if (lang.equals(DB.HK) && raw.matches(".+[ptk][136]")) {
+            char code = raw.charAt(raw.length() - 1);
+            return raw.substring(0, raw.length() - 1) + (code == '1' ? '7' : code == '3' ? '8' : '9');
+        }
+        String[] fields = raw.split("/", -1);
+        if (lang.equals(DB.GY) && fields.length > 18 && !fields[18].isEmpty()) {
+            // Pan Wuyun 2023 is the first IPA entry in the app's default selection.
+            String[] systems = Pref.getStringArray(R.array.pref_values_mc_display);
+            for (int i = 0; i < systems.length && i < fields.length; i++) {
+                if (systems[i].equals("109") && !fields[i].isEmpty()) {
+                    char category = fields[18].charAt(fields[18].length() - 1);
+                    int tone = "平上去入".indexOf(category) + 1;
+                    return fields[i] + (tone == 0 ? "" : tone);
+                }
+            }
+        }
+        if (lang.equals(DB.ZYYY) && fields.length > 4) return fields[4];
+        if ((lang.equals(DB.ZT) || lang.equals(DB.DGY)) && fields.length > 1) return fields[0];
+        return raw;
+    }
+
+    /** Convert only the tone-free source body, with no user display preferences. */
+    public static String getAnalysisIPA(String lang, String body) {
+        if (TextUtils.isEmpty(body)) return "";
+        return Orthography.withoutToneFormatting(() -> {
+            String ipa = switch (lang) {
+                case DB.CMN, DB.CMN_TW -> Mandarin.display(body, Mandarin.IPA);
+                case DB.HK -> Cantonese.display(body, Cantonese.IPA);
+                case DB.TW -> Minnan.display(body, 0);
+                case DB.KOR -> Korean.display(body, Korean.IPA);
+                case DB.VI -> Vietnamese.display(body, Vietnamese.IPA);
+                case DB.JA_GO, DB.JA_KAN, DB.JA_TOU, DB.JA_KAN_YOU, DB.JA_UNCLASSIFIED -> Japanese.display(body, Japanese.IPA);
+                default -> body;
+            };
+            return TextUtils.isEmpty(ipa) ? body : ipa.trim();
+        });
+    }
+
     public boolean isIPA(char c) {
         if (HanZi.isHz(c)) return false;
         if (c == '_' || c == '*' || c == '`') return false;

@@ -33,6 +33,17 @@ public class Orthography {
 
     private static int mToneStyle = 0;
     private static int mToneValueStyle = 0;
+    private static final ThreadLocal<Boolean> analysisTone = ThreadLocal.withInitial(() -> false);
+
+    static <T> T withoutToneFormatting(java.util.function.Supplier<T> action) {
+        boolean previous = analysisTone.get();
+        analysisTone.set(true);
+        try { return action.get(); }
+        finally {
+            if (previous) analysisTone.set(true);
+            else analysisTone.remove();
+        }
+    }
     public static final Pattern mPattern = Pattern.compile("^(.+?)([0-9]{1,2}[a-z=]?)$");
 
     public static void setToneStyle(int style) {
@@ -73,6 +84,7 @@ public class Orthography {
     }
 
     public static String formatTone(String base, String tone, String lang) {
+        if (analysisTone.get()) return base;
         if (TextUtils.isEmpty(tone) || tone.contentEquals("_")) return base;
         JSONArray styles = null;
         try {
