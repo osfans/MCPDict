@@ -75,7 +75,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
     @Override
     public CharSequence getPopupText(@NonNull View view, int position) {
         if (mCursor == null || position == 0) return "";
-        return ListReadings.isMerged(mCursor) ? "□" : mCursor.getString(COL_HZ);
+        return ListReadings.isMerged(mCursor) ? "" : mCursor.getString(COL_HZ);
     }
 
     /**
@@ -164,13 +164,8 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             String comment = getResult(String.format("select comment from user.favorite where hz = '%s'", hz));
             boolean bFavorite = (comment != null);
             boolean merged=ListReadings.isMerged(cursor);
-            boolean bNewHz = merged ? cursor.getPosition()==0 : !hz.contentEquals(lastHz);
+            boolean bNewHz = !merged && !hz.contentEquals(lastHz);
             SpannableStringBuilder ssb = new SpannableStringBuilder();
-            if(merged&&bNewHz) {
-                ssb.append("□",new ForegroundColorSpan(getColor(HZ)),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                ssb.setSpan(new RelativeSizeSpan(1.8f),0,ssb.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                mTvHead.setText(ssb);mTvHead.setVisibility(View.VISIBLE);
-            }
             if (bNewHz && !merged) {
                 lastLang = "";
                 if (isMainPage) {
@@ -251,7 +246,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                     mTextView.setVisibility(View.VISIBLE);
                     return;
                 }
-                if(merged && !"□".equals(hz)) {
+                if(merged) {
                     ssb.append("[");int start=ssb.length();ssb.append(hz);
                     ssb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),start,ssb.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     ssb.append("] ");
