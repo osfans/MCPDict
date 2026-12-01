@@ -56,6 +56,8 @@ public class MapView extends org.osmdroid.views.MapView {
     private boolean thematicMap;
     private int hiddenPointTypes;
     private FolderOverlay[] thematicLayers;
+    private boolean[] comparisonLegendSelection;
+    private FolderOverlay[][][] comparisonLegendLayers;
     private String mCharacter = "";
     private final android.os.Handler layerHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private int loadingLayers;
@@ -82,9 +84,17 @@ public class MapView extends org.osmdroid.views.MapView {
     }
 
     private MapView(Context context, JSONArray comparisonData, boolean thematicMap) {
+        this(context, comparisonData, thematicMap, 0);
+    }
+
+    private MapView(Context context, JSONArray comparisonData, boolean thematicMap, int legendCount) {
         this(context);
         mComparisonData = comparisonData;
         this.thematicMap = thematicMap;
+        if (legendCount > 0) {
+            comparisonLegendSelection = new boolean[legendCount];
+            Arrays.fill(comparisonLegendSelection, true);
+        }
         setUseDataConnection(false);
         init("");
         initAsyncLayers();
@@ -139,6 +149,12 @@ public class MapView extends org.osmdroid.views.MapView {
     public static void showThematic(Context context, JSONArray points, CharSequence title,
                                     String[] labels, int[] colors) {
         new MapView(context, points, true).showDialog(title, labels, colors);
+    }
+
+    /** Character-comparison points each belong to one selectable result category. */
+    public static void showComparisonThematic(Context context, JSONArray points, CharSequence title,
+                                              String[] labels, int[] colors) {
+        new MapView(context, points, true, labels.length).showDialog(title, labels, colors);
     }
 
     public void show() {
@@ -245,11 +261,27 @@ public class MapView extends org.osmdroid.views.MapView {
             context.getTheme().resolveAttribute(android.R.attr.colorBackground, bg, true);
             legend.setBackgroundColor(bg.data);
             for (int i = 0; i < labels.length; i++) {
-                android.widget.TextView item = new android.widget.TextView(context);
-                android.text.SpannableString text = new android.text.SpannableString("● " + labels[i]);
-                text.setSpan(new android.text.style.ForegroundColorSpan(colors[i]), 0, 1,
-                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                item.setText(text);
+                android.widget.TextView item;
+                if (comparisonLegendSelection != null) {
+                    final int category = i;
+                    androidx.appcompat.widget.AppCompatCheckBox checkbox =
+                            new androidx.appcompat.widget.AppCompatCheckBox(context);
+                    checkbox.setText(labels[i]);
+                    androidx.core.widget.CompoundButtonCompat.setButtonTintList(
+                            checkbox, android.content.res.ColorStateList.valueOf(colors[i]));
+                    checkbox.setChecked(comparisonLegendSelection[i]);
+                    checkbox.setOnCheckedChangeListener((button, checked) -> {
+                        comparisonLegendSelection[category] = checked;
+                        updateComparisonLegendLayers();
+                    });
+                    item = checkbox;
+                } else {
+                    item = new android.widget.TextView(context);
+                    android.text.SpannableString text = new android.text.SpannableString("● " + labels[i]);
+                    text.setSpan(new android.text.style.ForegroundColorSpan(colors[i]), 0, 1,
+                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    item.setText(text);
+                }
                 com.osfans.mcpdict.Util.FontUtil.setTypeface(item);
                 item.setTextSize(12);
                 legend.addView(item);
@@ -318,6 +350,18 @@ public class MapView extends org.osmdroid.views.MapView {
         }
     }
 
+    private void updateComparisonLegendLayers() {
+        if (comparisonLegendLayers == null || comparisonLegendSelection == null) return;
+        for (FolderOverlay[][] type : comparisonLegendLayers) {
+            for (FolderOverlay[] size : type) {
+                for (int category = 0; category < size.length; category++) {
+                    size[category].setEnabled(comparisonLegendSelection[category]);
+                }
+            }
+        }
+        invalidate();
+    }
+
     private void updateThematicLegend(String[] labels, int[] colors, TextView[] items, int[][] counts) {
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null) continue;
@@ -325,7 +369,12 @@ public class MapView extends org.osmdroid.views.MapView {
             for (int type = 0; type < counts.length; type++) {
                 if ((type & hiddenPointTypes) == 0) count += counts[type][i];
             }
-            android.text.SpannableString text = new android.text.SpannableString("● " + labels[i] + "（" + count + " 點）");
+            String label = labels[i] + "（" + count + " 點）";
+            if (items[i] instanceof android.widget.CompoundButton) {
+                items[i].setText(label);
+                continue;
+            }
+            android.text.SpannableString text = new android.text.SpannableString("● " + label);
             text.setSpan(new android.text.style.ForegroundColorSpan(colors[i]), 0, 1,
                     android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             items[i].setText(text);
@@ -442,11 +491,19 @@ public class MapView extends org.osmdroid.views.MapView {
     private void initComparison(JSONArray data) {
         FolderOverlay[] layers = new FolderOverlay[thematicMap ? 4 : 1];
         FolderOverlay[][] markers = new FolderOverlay[layers.length][6];
+        FolderOverlay[][][] categories = comparisonLegendSelection == null ? null
+                : new FolderOverlay[layers.length][6][comparisonLegendSelection.length];
         for (int type = 0; type < layers.length; type++) {
             layers[type] = new FolderOverlay();
             for (int size = 0; size < markers[type].length; size++) {
                 markers[type][size] = new FolderOverlay();
                 layers[type].add(markers[type][size]);
+                if (categories != null) {
+                    for (int category = 0; category < categories[type][size].length; category++) {
+                        categories[type][size][category] = new FolderOverlay();
+                        markers[type][size].add(categories[type][size][category]);
+                    }
+                }
             }
         }
 
@@ -511,7 +568,14 @@ public class MapView extends org.osmdroid.views.MapView {
                     return true;
                 });
 
-                markers[thematicMap ? thematicType(row) : 0][size].add(marker);
+                int type = thematicMap ? thematicType(row) : 0;
+                JSONArray memberships = row.optJSONArray("legendItems");
+                int category = memberships == null ? -1 : memberships.optInt(0, -1);
+                if (categories != null && category >= 0 && category < comparisonLegendSelection.length) {
+                    categories[type][size][category].add(marker);
+                } else {
+                    markers[type][size].add(marker);
+                }
 
             } catch (Exception ignored) {
                 // 某一个方言点坐标异常时跳过，
@@ -522,7 +586,10 @@ public class MapView extends org.osmdroid.views.MapView {
             for (FolderOverlay layer : layers) getOverlays().add(layer);
             if (thematicMap) {
                 thematicLayers = layers;
+                comparisonLegendLayers = categories;
                 updateThematicLayers();
+                // Apply the latest choices, including clicks made while markers were loading.
+                updateComparisonLegendLayers();
             } else {
                 invalidate();
             }
