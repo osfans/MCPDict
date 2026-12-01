@@ -451,6 +451,12 @@ public class PhonologyActivity extends AppCompatActivity {
         for (Group group : historicalComparisonGroups) {
             if (selected == null || selected.right.equals(group.right)) snapshot.add(group);
         }
+        snapshot.sort(Comparator.comparingInt(group -> switch (group.right) {
+            case "全異" -> 0;
+            case "全同" -> 1;
+            case "部分相同" -> 2;
+            default -> 3;
+        }));
         int request=++generation;String title=selected==null?"字音比較 · 全部地圖":"字音比較 · "+selected.right;setStatus("正在繪製地圖…");
         worker.execute(()->{try{JSONArray data=new JSONArray();List<String> legend=new ArrayList<>();List<Integer> palette=new ArrayList<>();
             Map<String, MapLocation> locations = loadMapLocations();
@@ -460,7 +466,7 @@ public class PhonologyActivity extends AppCompatActivity {
                 for(String label:g.detail.keySet()){MapLocation location=locations.get(label);if(location==null)continue;JSONObject row=mapPoint(label,location);row.put("legendItems",new JSONArray().put(legendIndex));row.put("color",color);row.put("detail",location.language()+"\n"+location.place()+"\n"+g.left+" · "+g.right+"\n"+TextUtils.join("\n",g.detail.get(label)));data.put(row);}
             }
             int[] colors=new int[palette.size()];for(int i=0;i<colors.length;i++)colors[i]=palette.get(i);
-            main.post(()->{if(destroyed||request!=generation)return;if(data.length()==0){setStatus("沒有可用座標");return;}setStatus("共 "+groups.size()+" 類情況 · "+data.length()+" 個可繪製地點");com.osfans.mcpdict.UI.MapView.showThematic(this,data,title,legend.toArray(new String[0]),colors);});
+            main.post(()->{if(destroyed||request!=generation)return;if(data.length()==0){setStatus("沒有可用座標");return;}setStatus("共 "+groups.size()+" 類情況 · "+data.length()+" 個可繪製地點");com.osfans.mcpdict.UI.MapView.showComparisonThematic(this,data,title,legend.toArray(new String[0]),colors);});
         }catch(Exception e){error(e);}});
     }
     class Rows extends RecyclerView.Adapter<Rows.Holder>{
