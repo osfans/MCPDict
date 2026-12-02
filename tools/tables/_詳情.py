@@ -215,7 +215,8 @@ def 加載(省=None):
 
 		orders = ["", ""]
 		colors = ["", ""]
-		orders[0], colors[0] = types0[types[0]]
+		if types[0] in types0:
+			orders[0], colors[0] = types0[types[0]]
 		orders[1] = 列["音典排序"].strip()
 		colors[1] = row[fields.index("音典顏色")].fill.fgColor.value[2:]
 		if types[1] not in types1:
