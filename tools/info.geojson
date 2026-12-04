@@ -5606,29 +5606,6 @@
     {
       "type": "Feature",
       "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "medium",
-        "marker-symbol": "b",
-        "title": "贛榆金山",
-        "語言": "贛榆金山話",
-        "地點": "江蘇/連雲港/贛榆/金山",
-        "地圖集二分區": "中原官話－徐淮片",
-        "音典分區": "華北－淮海－魯南",
-        "版本": "2026-07-12",
-        "錄入人": "DaiDzao",
-        "字表來源": "《赣榆金山方言研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          119.07462,
-          35.02182
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
         "marker-color": "#F5A4B6",
         "marker-size": "medium",
         "marker-symbol": "b",
@@ -6139,6 +6116,29 @@
         "coordinates": [
           122.068742,
           37.201952
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5C4D0",
+        "marker-size": "medium",
+        "marker-symbol": "b",
+        "title": "榮成崖頭",
+        "語言": "榮成崖頭話",
+        "地點": "山東/威海/榮成",
+        "地圖集二分區": "膠遼官話－登連片－煙威小片",
+        "音典分區": "華北－膠東－東海－文榮",
+        "錄入人": "teixun,absa",
+        "維護人": "teixun",
+        "字表來源": "《荣成方言志》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          122.482734,
+          37.171319
         ]
       }
     },
@@ -7410,6 +7410,29 @@
         "coordinates": [
           118.863312,
           33.326802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "medium",
+        "marker-symbol": "b",
+        "title": "贛榆金山",
+        "語言": "贛榆金山話",
+        "地點": "江蘇/連雲港/贛榆/金山",
+        "地圖集二分區": "中原官話－徐淮片",
+        "音典分區": "華北－淮海－魯南",
+        "版本": "2026-07-12",
+        "錄入人": "DaiDzao",
+        "字表來源": "《赣榆金山方言研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.07462,
+          35.02182
         ]
       }
     },
@@ -42062,6 +42085,29 @@
       "type": "Feature",
       "properties": {
         "marker-color": "#5E98EB",
+        "marker-size": "medium",
+        "marker-symbol": "d",
+        "title": "餘姚",
+        "語言": "餘姚話",
+        "地點": "浙江/寧波/餘姚",
+        "地圖集二分區": "吳語－太湖片－臨紹小片",
+        "音典分區": "兩浙－越州－紹興",
+        "錄入人": "合玄音",
+        "字表修改情況": "部分修改",
+        "字表來源": "《余姚方言志》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.159432,
+          30.044735
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#5E98EB",
         "marker-size": "small",
         "marker-symbol": "d",
         "title": "上虞百官",
@@ -55063,6 +55109,30 @@
     {
       "type": "Feature",
       "properties": {
+        "marker-color": "#C75EEB",
+        "marker-size": "small",
+        "marker-symbol": "g",
+        "title": "灌陽己比田",
+        "語言": "灌陽己比田聲音",
+        "地點": "廣西/桂林/灌陽/水車/伍家灣/己比田",
+        "地圖集二分區": "湘語－永全片－全資小片",
+        "音典分區": "湘贛－南湘－灌陽",
+        "版本": "2026-12-03",
+        "作者": "QiYue",
+        "錄入人": "QiYue",
+        "維護人": "QiYue"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.201524,
+          25.630838
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "marker-color": "#E54E5D",
         "marker-size": "medium",
         "marker-symbol": "b",
@@ -55728,6 +55798,29 @@
         "coordinates": [
           115.396613,
           25.238854
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#A5C24E",
+        "marker-size": "small",
+        "marker-symbol": "h",
+        "title": "安遠鶴子",
+        "語言": "安遠鶴子話",
+        "地點": "江西/贛州/安遠/鶴子",
+        "地圖集二分區": "客家話－雩信片",
+        "音典分區": "嶺東－贛南－贛州",
+        "版本": "2026-12-03",
+        "錄入人": "DaiDzao",
+        "字表來源": "《安远（鹤子）客家方言同音字汇》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.225934,
+          24.913549
         ]
       }
     },
@@ -66943,6 +67036,30 @@
         "marker-color": "#F08460",
         "marker-size": "small",
         "marker-symbol": "l",
+        "title": "平南平田",
+        "語言": "平南平田福建話",
+        "地點": "廣西/貴港/平南/平南/平田",
+        "地圖集二分區": "閩語－閩南片－泉漳小片",
+        "音典分區": "閩－閩南",
+        "方言島": true,
+        "作者": "曾仁山",
+        "錄入人": "小山",
+        "字表來源": "《广西平南平田村闽语研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          110.359141,
+          23.560168
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F08460",
+        "marker-size": "small",
+        "marker-symbol": "l",
         "title": "桂平小汶",
         "語言": "桂平石咀小汶福建話",
         "地點": "廣西/貴港/桂平/石咀/小汶",
@@ -73788,13 +73905,13 @@
         "音典分區": "閩－閩西－方言島",
         "版本": "2026-12-02",
         "錄入人": "以成",
-        "字表來源": "《客家话通用词典》"
+        "字表來源": "《广东省惠阳客家话音系》"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          114.479544,
-          22.806021
+          114.463462,
+          22.794721
         ]
       }
     },
@@ -73834,7 +73951,7 @@
         "音典分區": "閩－閩西－方言島",
         "版本": "2026-12-02",
         "錄入人": "以成",
-        "字表來源": "《广东省惠阳客家话音系》"
+        "字表來源": "《客家话通用词典》"
       },
       "geometry": {
         "type": "Point",

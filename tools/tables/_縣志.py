@@ -471,10 +471,12 @@ class 表(_表):
 		elif 名 in ("靖江東興",):
 			行 = re.sub("(\\d)", "[\\1]", 行)
 			行 = 自.normS(行)
-		elif 名 in ("陽泉"):
+		elif 名 in ("陽泉",):
 			列 = 行.split("\t")
 			if 列[0]: 自.韻 = 列[0]
 			行 = "\t".join(列[1:]).replace("[", 自.韻 + "[", 1)
+		elif 名 in ("榮成崖頭",):
+			if "[" not in 行 and not 行.startswith("#"): 自.韻 = 行
 		elif 名 in ("固始","1888安慶官話"):
 			列 = 行.split("\t")
 			if 列[0]: 自.韻 = 列[0]
