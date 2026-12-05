@@ -4,7 +4,6 @@
 □	pʰai3	~东西,挑挑~~:挑选
 □	kɑŋ3	~仗,吵口
 □	fɛu5	~财,不义之财
-□	kʰuɛʔ8	~土
 □	mai1a	~子,下肢残疾的人走路
 □	pɑŋ1a	~床,大床
 □	pɑŋ1a	~硬
@@ -16,7 +15,7 @@
 □	pʰoŋ3	依靠,依傍
 □	po3	做吃~口,即满口都是饭
 □	sɑŋ2	刺痛
-□	tsʰun3	压迫
+□	tsʰun3	压迫,按压
 □	fɑŋ3	反
 □	tʰɑŋ3	发性子
 □	ȵiɑŋ3	受惊而害怕
@@ -30,12 +29,11 @@
 □	liu5	慢~走掉
 □	so5	打~:一种游戏
 □	kʰuɑŋ5	打~:发抖
-□	tuaʔ7a	打一拳
+□	tuəʔ7a	打一拳
 □	ȵioŋ3	抖动
 □	tan3	披在肩上
 □	maiʔ7a	担子向两边溜
-□	tun3	拦住
-□	uɑŋ5	换
+□	uɑŋ5	挽
 □	pun1a	捧
 □	tsʰɛn3	极之意
 □	uŋ2	桥拱
@@ -50,7 +48,7 @@
 □	tɕʰiu3	脾气不好,脾气丑
 □	ȵia5	腻
 □	puŋ1a	蒙
-□	tʰɛʔ8	说谎
+□	tʰɛʔ7c	说谎
 □	puŋ2	象声词
 □	tɕʰia5	跨
 □	xɑŋ1b	踮脚
@@ -60,15 +58,16 @@
 □	uɑŋ5	量词
 □	tsan1a	铁~
 □	mɑŋ3	长
+□	tun3	阻挡,拦住
 □	ma5	靠近
 □	tsɑŋ2	鼓动
 㧼	piɛu2	分~
 㪗	tʰɛu3	~气
-㿭	tsʰaʔ8	
+㿭	tsʰaʔ7c	
 䋎	tan2	用针~衣服
 丁	lin1a	
 丁	liɑŋ1a	
-七	tɕʰiɛʔ8	
+七	tɕʰiɛʔ7c	
 万	uɑn5	
 丈	tʰoŋ5	
 三	san1a	
@@ -112,7 +111,7 @@
 烏	u1a	
 乍	tsʰa5	
 乏	faiʔ7a	
-樂	loʔ7a	
+樂	loʔ7a	快~
 樂	ŋoʔ7a	音~
 喬	tɕʰiɛu1b	
 乖	kuai1a	
@@ -120,7 +119,7 @@
 乙	iɛ1a	
 乙	iɛʔ7a	
 九	tɕiu3	
-乞	tɕʰiɛʔ8	
+乞	tɕʰiɛʔ7c	
 也	ia3	
 習	səʔ7a	
 鄉	soŋ1a	
@@ -157,12 +156,13 @@
 亮	lioŋ5	
 親	tɕʰin1b	
 人	lɪn2	
+人	ȵin2	
 億	i2	
 什	səʔ7a	
 仁	lɪn2	
 僅	tɕin3	
-仆	pʰuʔ8	
 仆	pʰu1b	
+仆	pʰuʔ7c	
 仇	tʰɪu2	
 今	tɕin1a	
 介	kai2	
@@ -209,7 +209,7 @@
 僞	uəi5	
 伯	pɛ1a	
 伯	pa1a	
-伯	pʰɛʔ7a	
+伯	pɛʔ7a	
 伯	paʔ7a	
 估	ku1a	
 伴	pʰon5	
@@ -237,7 +237,7 @@
 佳	ka1a	
 併	pin2	
 使	sɿ3	
-侄	tʰəʔ8	
+侄	tʰəʔ7c	
 侈	i2	
 例	li5	
 侍	ɕi5	
@@ -252,8 +252,8 @@
 侯	xɛu2	
 侵	tɕʰin1b	
 便	pʰiɛn5	
-促	tɕʰiuʔ8	
 促	tɕʰɪu1b	
+促	tɕʰiuʔ7c	
 俄	ŋo2	
 俊	tɕiun2	
 俏	tɕʰiɛu1b	
@@ -273,7 +273,7 @@
 倍	pʰi5	
 倒	tau2	~水
 倒	tau3	颠~
-倔	tɕiuəʔ8	~強
+倔	tɕʰiuəʔ7c	~強
 倘	tʰoŋ3	
 候	xɛu5	
 倚	i3	
@@ -284,7 +284,7 @@
 倭	luəi3	
 倭	uo1a	
 債	tsai2	
-值	tʰəʔ8	
+值	tʰəʔ7c	
 傾	tɕʰiun1b	
 假	ka3	
 偋	pɑŋ2	藏
@@ -307,7 +307,7 @@
 像	soŋ2	
 僧	sɛn1a	
 僵	tɕioŋ1a	
-僻	pʰiɛʔ8	
+僻	pʰiɛʔ7c	
 儒	ə2	
 儡	luəi3	
 兒	ə2	
@@ -321,7 +321,7 @@
 兇	suŋ1a	
 先	sɛn1a	
 光	kuoŋ1a	
-克	kʰəʔ8	
+克	kʰəʔ7c	
 免	miɛn3	
 兑	tʰuəi5	
 兔	tʰu2	
@@ -352,8 +352,8 @@
 内	luəi5	
 岡	koŋ1a	
 冉	lɛn3	
-册	tsʰaʔ8	
 册	tsʰa1b	
+册	tsʰaʔ7c	
 再	tsoi2	
 冒	mau5	
 冗	luŋ3	
@@ -388,15 +388,15 @@
 凱	kʰoi3	
 凳	tɛn2	
 凶	suŋ1a	
-出	tʰuaʔ8	
+出	tʰuəʔ7c	
 擊	tɕiɛʔ7a	
 函	xon2	
-鑿	tsʰoʔ8	
 鑿	tsʰo1b	
+鑿	tsʰoʔ7c	
 刀	tau1a	
 刁	liɛu1a	
 分	fun1a	
-切	tɕʰiaiʔ8	
+切	tɕʰiaiʔ7c	
 刊	kʰon1b	
 刎	un3	
 刑	sɪn2	
@@ -410,13 +410,13 @@
 删	suon1a	~减
 判	pʰon5	
 利	li5	
-别	pʰiaiʔ8	
+别	pʰiaiʔ7c	
 刮	kuɛʔ7b	
 到	tau2	
 制	ti2	
 刷	suʌʔ7a	
 刺	tsʰɿ2	
-刻	kʰəʔ8	
+刻	kʰəʔ7c	
 劊	kʰuai2	
 刴	to2	
 劑	tɕi2	
@@ -433,8 +433,8 @@
 副	fu2	
 割	kʌʔ7b	
 剿	tɕiɛu3	
-劈	pʰiɑʔ8	
 劈	pʰia1b	
+劈	pʰiɑʔ7c	
 力	liɛʔ7a	
 勸	tɕʰion5	
 辦	pʰan5	
@@ -450,7 +450,7 @@
 勁	tɕin2	
 勞	lau2	
 勢	ɕi5	
-勃	pʰəʔ8	
+勃	pʰəʔ7c	
 勇	iuŋ3	
 勉	miɛn3	
 勳	sun1a	
@@ -466,13 +466,13 @@
 包	pau1a	
 化	fa2	
 北	pɛ1a	
-北	pʰɛʔ7a	
+北	pɛʔ7a	
 匙	ɕi1a	
 匠	tɕʰioŋ5	
 匡	tɕʰioŋ1b	
 匣	kaiʔ7a	
 匪	fəi3	
-匹	pʰiɛʔ8	
+匹	pʰiɛʔ7c	
 區	tsʰɿ1b	
 醫	i1a	
 匿	ȵiɛʔ7a	
@@ -484,7 +484,7 @@
 華	fa2	
 協	səʔ7a	
 卑	pi1a	
-卒	tsuaʔ7a	
+卒	tsuəʔ7a	
 卓	tsoʔ7a	
 單	sɛn3	
 單	tan1a	
@@ -521,7 +521,8 @@
 厚	xɛu5	
 原	ȵion2	
 廂	soŋ1a	
-厥	tɕʰiuʌʔ8	
+厥	tɕʰiuʌʔ7c	
+厦	xa5	
 廚	tsʰɿ2	
 厮	sɿ1a	
 去	tɕʰiɛ2-	
@@ -531,23 +532,24 @@
 参	tsʰan1b	
 又	iu5	
 叉	tsʰa1b	
-及	tɕʰiɛʔ8	
+及	tɕʰiɛʔ7c	
 友	iu3	
 雙	soŋ1a	~生
 反	fan3	
 发	faiʔ7a	
-叔	sɿʔ8	
 叔	sɿʔ7a	
+叔	sɿʔ7c	
 取	tɕʰi3	
 受	sɪu5	
 變	piɛn2	
 敍	ɕi5	
 叛	pʰon5	
 叟	sɛu3	
-疊	tʰiaiʔ8	
+疊	tʰiaiʔ7c	
 口	kʰiɛu3	
 古	ku3	
 句	tsɿ2	
+另	lɪn5	
 叨	tʰau1b	
 叩	kʰiɛu2	
 只	ti3	
@@ -565,11 +567,11 @@
 嘆	xan5-	
 嘆	tʰan5	
 吁	i1a	
-吃	tɕʰiɑʔ8	
+吃	tɕʰiɑʔ7c	
 各	ko1a	
-各	kʰoʔ7a	
+各	koʔ7a	
 吆	iɛu1a	
-合	xʌʔ8	
+合	xʌʔ7c	
 合	kʌʔ7b	升~
 吉	tɕiɛʔ7a	
 吊	liɛu2	
@@ -580,8 +582,8 @@
 吏	li5	
 吐	tʰu3	
 向	soŋ2	
-嚇	xaʔ8	
 嚇	xa1b	
+嚇	xaʔ7c	
 呂	li3	
 君	tɕiun1a	
 吝	lɪn5	
@@ -619,7 +621,7 @@
 咒	tɕiu2	念~
 咨	tsɿ1a	
 咬	ŋau3	
-咳	kʰəʔ8	
+咳	kʰəʔ7c	
 咸	xan2	
 哀	ŋoi1a	
 品	pʰin3	
@@ -629,8 +631,8 @@
 響	soŋ3	
 哥	ko1a	
 哪	la3	
-哭	kʰuʔ8	
 哭	kʰu1b	
+哭	kʰuʔ7c	
 哲	tɛʔ7b	
 哽	kiɛn3	
 唆	so1a	
@@ -652,11 +654,11 @@
 喔	uoʔ7a	
 喘	tʰuon3	哮~
 喜	ɕi3	
-喝	xʌʔ8	
+喝	xʌʔ7c	
 喧	suon1a	
-喫	tɕʰiɑʔ8	
+喫	tɕʰiɑʔ7c	
 噴	fun2	
-噴	pʰuŋ1b	
+噴	pʰuŋ1b	~香
 喻	i5	
 嗅	sɪu2	
 嗓	soŋ3	
@@ -715,7 +717,7 @@
 坯	pʰi1b	
 坳	ŋau2	
 坳	ŋau5	
-坼	tsʰaʔ8	
+坼	tsʰaʔ7c	
 垂	suəi2	
 壠	luŋ5	
 型	sɪn2	
@@ -743,10 +745,10 @@
 堰	iɛn2	
 堵	tu3	
 塂	koŋ3	
-塌	tʰaiʔ8	
+塌	tʰaiʔ7c	
 塍	sɪn1a	
 塑	soʔ7a	
-塔	tʰaiʔ8	
+塔	tʰaiʔ7c	
 塘	tʰoŋ2	
 塘	xoŋ1b	
 塞	səʔ7a	
@@ -760,7 +762,7 @@
 墨	mɛʔ7a	
 墩	tun1a	
 壁	pia1a	
-壁	pʰiɛʔ7a	
+壁	piɛʔ7a	
 壁	piɑʔ7a	
 壕	xau2	
 壤	loŋ3	
@@ -769,8 +771,8 @@
 壯	tsoŋ2	
 聲	sɪn1a	
 聲	sɑŋ1a	
-殼	kʰoʔ8	
 殼	kʰo1b	
+殼	kʰoʔ7c	
 壺	fu2	
 處	tsʰɿ3	
 備	pʰi5	
@@ -796,9 +798,9 @@
 頭	xɛu2	
 夷	i2	
 夾	kaiʔ7a	
-奪	tʰuoʔ8	
-奪	tʰuʌʔ8	
 奪	tʰuo1b	
+奪	tʰuoʔ7c	
+奪	tʰuʌʔ7c	
 奇	tɕʰi2	
 奈	lai5	
 奉	fuŋ5	
@@ -834,7 +836,7 @@
 妨	foŋ5	
 妹	moi2	
 妻	tɕʰi1b	
-妾	tɕʰiaiʔ8	
+妾	tɕʰiaiʔ7c	
 姊	tsɿ3	
 始	ɕi3	
 姐	tɕia3	
@@ -882,15 +884,15 @@
 孟	mɛn5	
 季	tsɿ2	
 孤	ku1a	
-學	xoʔ8	
 學	xo1b	
+學	xoʔ7c	
 孩	xoi2	
-孰	sɿʔ8	
 孰	sɿʔ7a	
+孰	sɿʔ7c	
 孵	fu1a	
 孽	ȵiaiʔ7a	
 寧	ȵin5	
-宅	tsʰəʔ8	
+宅	tsʰəʔ7c	
 守	sɪu3	
 安	ŋon1a	
 宋	suŋ2	
@@ -907,8 +909,8 @@
 實	səʔ7a	
 寵	tʰuŋ3	
 審	sɪn3	
-客	kʰaʔ8	
 客	kʰa1b	
+客	kʰaʔ7c	
 宣	suon1a	
 室	səʔ7a	
 宦	fan5	
@@ -924,7 +926,7 @@
 賓	pin1a	
 宿	sɪuʔ7a	
 宿	sɪu1b	星~
-寂	tɕʰiɛʔ8	
+寂	tɕʰiɛʔ7c	
 寄	tɕi2	
 寅	in2	
 密	miɛʔ7a	
@@ -936,7 +938,7 @@
 寢	tɕʰin3	
 寞	moʔ7a	
 寞	mo1b	
-察	tsʰaiʔ8	
+察	tsʰaiʔ7c	
 寡	kua3	
 寥	liɛu2	
 寨	tsʰai5	
@@ -968,8 +970,8 @@
 尷	kan1a	
 屍	ɕi1a	
 尹	iun3	
-尺	tʰaʔ8	
 尺	tʰa1b	
+尺	tʰaʔ7c	
 尼	ȵi2	
 尽	tɕʰin5	
 尾	uəi3	
@@ -981,7 +983,7 @@
 層	tsʰɛn2	
 屄	piaiʔ7a	
 居	tsɿ1a	
-屈	tɕiuəʔ8	
+屈	tɕʰiuəʔ7c	
 屉	tʰi5	
 屆	kai2	
 屋	u1a	
@@ -1010,7 +1012,7 @@
 嶺	liɑŋ3	
 岳	ŋoʔ7a	
 岸	ŋon5	
-峽	xaiʔ8	
+峽	xaiʔ7c	
 峰	fuŋ1a	
 崇	tsʰuŋ2	
 崑	kʰun1b	
@@ -1044,17 +1046,18 @@
 帆	fan2	
 師	sɿ1a	
 帳	toŋ2	
-帕	pʰɛʔ8	
-帕	pʰaʔ8	
-帖	tʰiaiʔ8	
+帕	pʰɛʔ7c	
+帕	pʰaʔ7c	
+帖	tʰiaiʔ7c	
 帚	tɪu3	
-帛	pʰɛʔ8	
-帛	pʰaʔ8	
 帛	pʰɛ1b	
+帛	pʰɛʔ7c	
+帛	pʰaʔ7c	
 帝	li2	
 帶	tai2	
 席	səʔ7a	
 席	tɕʰia1b	
+席	tɕʰiɑʔ7c	~子
 幫	poŋ1a	
 常	soŋ2	
 帽	mau5	
@@ -1095,7 +1098,6 @@
 庵	ŋon1a	
 庶	sɿ2	
 康	kʰoŋ1b	
-厦	xa5	
 廉	liɛn2	
 廊	loŋ2	
 廓	kuo1a	
@@ -1120,7 +1122,7 @@
 弱	ȵioʔ7a	
 彈	tʰan2	
 强	tɕʰioŋ2	
-弼	pʰiɛʔ8	
+弼	pʰiɛʔ7c	
 歸	kuəi1a	
 當	toŋ1a	
 當	toŋ2	~作
@@ -1135,7 +1137,7 @@
 影	in3	
 影	iɑŋ3	
 役	iuəʔ7b	
-徹	tʰɛʔ8	
+徹	tʰɛʔ7c	
 彼	pʰi5	
 往	uoŋ3	
 征	tɪn1a	
@@ -1154,7 +1156,7 @@
 德	tɛ1a	
 徽	fəi1a	
 心	sɪn1a	
-必	pʰiɛʔ7a	
+必	piɛʔ7a	
 憶	i2	
 忌	tɕʰi5	
 忍	ȵin3	
@@ -1183,7 +1185,7 @@
 性	sɛn1a	
 怨	ion5	
 怪	kuai2	
-怯	tɕʰiaiʔ8	
+怯	tɕʰiaiʔ7c	
 總	tsuŋ3	
 恃	ɕi5	
 戀	liɛn2	
@@ -1196,7 +1198,7 @@
 恩	ŋɛn1a	
 恭	tɕiuŋ1a	
 息	səʔ7a	
-恰	kʰaiʔ8	
+恰	kʰaiʔ7c	
 懇	kʰiɛn3	
 恶	ŋoʔ7a	
 惱	lau3	
@@ -1243,7 +1245,7 @@
 慨	kʰoi3	
 慷	kʰoŋ3	
 慾	iuʔ7a	
-憋	pʰiɛʔ7a	
+憋	piɛʔ7a	
 憎	tsɛn1a	
 憨	xon1b	
 憾	xon3	
@@ -1262,12 +1264,12 @@
 或	fɛ1a	
 或	fɛʔ7a	
 戰	tɛn2	
-戚	tɕʰiɛʔ8	
+戚	tɕʰiɛʔ7c	
 戟	tɕiɛ1a	
 戟	tɕiɛʔ7a	
-截	tɕʰiaiʔ8	
-戳	tsʰoʔ8	
+截	tɕʰiaiʔ7c	
 戳	tsʰo1b	
+戳	tsʰoʔ7c	
 戴	toi2	
 戶	fu5	
 戽	fu2	
@@ -1277,14 +1279,14 @@
 扇	sɛn2	
 手	sɪu3	
 才	tsʰoi2	
-扑	pʰuʔ8	
 扑	pʰu1b	
+扑	pʰuʔ7c	
 打	ta3	
 托	tʰo1b	
 扛	koŋ1a	
 扣	kʰiɛu2	
 執	təʔ7a	
-擴	kʰuoʔ8	
+擴	kʰuoʔ7c	
 掃	sau2	
 揚	ioŋ2	
 扮	pan2	
@@ -1324,19 +1326,19 @@
 抽	tʰɪu1b	
 擔	tan2	~子
 擔	tan1a	~任
-拆	tsʰaʔ8	
+拆	tsʰaʔ7c	
 拇	mu3	
 拈	ȵiɛn2	
 拉	la1a	
 拌	pʰiɛn3	
-拍	pʰɛʔ8	
-拍	pʰaʔ8	
 拍	pʰɛ1b	
+拍	pʰɛʔ7c	
+拍	pʰaʔ7c	
 拎	lɪn1a	
 拐	kuai3	
 拒	tsʰɿ1b	
 拓	tʰo1b	
-拔	pʰaiʔ8	
+拔	pʰaiʔ7c	
 拖	tʰo1b	
 拘	kiɛu3	
 拘	tsɿ1a	
@@ -1350,7 +1352,7 @@
 擁	iuŋ3	
 撥	pʌʔ7a	
 撥	puʌʔ7a	
-擇	tsʰəʔ8	
+擇	tsʰəʔ7c	
 括	kuɛʔ7b	
 拯	sɪn2	
 拱	tɕiuŋ3	~手
@@ -1366,7 +1368,7 @@
 按	ŋon3	
 挑	tʰiɛu1b	
 挖	uai1a	
-挾	tɕʰiaiʔ8	~菜
+挾	tɕʰiaiʔ7c	~菜
 撓	lɛu3	
 擋	toŋ3	
 擠	tɕiɛ3	
@@ -1392,7 +1394,7 @@
 据	tsɿ2	
 捱	ŋai2	
 捲	tɕion3	
-捷	tɕʰiaiʔ8	
+捷	tɕʰiaiʔ7c	
 捺	lai3	撇~
 捼	lo1a	
 掀	sɪn1a	
@@ -1401,9 +1403,10 @@
 掉	liɛu5	
 掌	toŋ3	
 掏	tʰau2	
-掐	kʰaiʔ8	
+掐	kʰaiʔ7c	
 排	pʰai2	
-掘	tɕiuəʔ8	
+掘	tɕʰiuəʔ7c	
+掘	kʰuɛʔ7c	~土
 掠	lioʔ7a	
 探	tʰan2	
 接	tɕiɛ1a	
@@ -1420,7 +1423,7 @@
 描	miɛu2	
 提	tʰi2	
 提	tʰia1b	~起
-插	tsʰaiʔ8	
+插	tsʰaiʔ7c	
 揖	iɛʔ7a	
 揞	ŋan3	
 握	uo1a	
@@ -1428,15 +1431,15 @@
 揢	kʰa1b	
 揣	tsʰuəi3	
 揩	kʰai1b	
-揭	tɕʰiaiʔ8	
+揭	tɕʰiaiʔ7c	
 援	ion2	
 攬	lan5	
 攙	tsʰan2	
-擱	kʰoʔ7a	
+擱	koʔ7a	
 摟	lɛu2	
 摟	lɛu3	~抢
 攪	kau3	
-搉	kʰoʔ8	
+搉	kʰoʔ7c	
 搊	tsʰɛu1b	
 搏	po1a	
 搏	poʔ7b	
@@ -1459,21 +1462,21 @@
 摸	mo1a	
 摹	mu2	
 摺	tɛʔ7b	
-撇	pʰiaiʔ8	~捺
+撇	pʰiaiʔ7c	~捺
 撑	tsʰɑŋ1b	
 撕	sɿ1a	
 撚	lɛn3	
 撞	tsʰoŋ5	
-撤	tʰɛʔ8	
+撤	tʰɛʔ7c	
 撩	liɛu2	
-撮	tsʰuʌʔ8	~斗
+撮	tsʰuʌʔ7c	~斗
 撰	tsuon3	
 撼	xon3	
 擇	tsʰa1b	
 操	tsʰau1b	
 擒	tɕʰin2	
-擘	pʰiɛʔ8	
-擦	tsʰaiʔ8	
+擘	pʰiɛʔ7c	
+擦	tsʰaiʔ7c	
 攀	fan2	
 攀	pʰan1b	
 攘	loŋ3	
@@ -1485,7 +1488,7 @@
 政	tɪn2	
 故	ku2	
 效	xau5	
-敵	tʰəʔ8	
+敵	tʰəʔ7c	
 敏	min3	
 救	tɕiu2	
 教	kau2	
@@ -1512,7 +1515,7 @@
 斜	tɕʰia2	
 斟	tɪn1a	
 斤	tɕin1a	
-斥	tsʰəʔ8	
+斥	tsʰəʔ7c	
 斧	fu3	
 斬	tsan3	
 斫	to1a	
@@ -1528,8 +1531,8 @@
 旅	li3	
 旋	suon2	
 旋	tɕʰiɛn5	~吃~做
-族	tsʰɿʔ8	
 族	tsʰɿ1b	
+族	tsʰɿʔ7c	
 旗	tɕʰi2	
 無	u2	
 既	tɕi2	
@@ -1561,8 +1564,8 @@
 映	iɑŋ3	
 春	tʰun1b	
 昧	moi2	
-昨	tsʰoʔ8	
 昨	tsʰo1b	
+昨	tsʰoʔ7c	
 昭	tɛu1a	
 是	ɕi5	
 晝	tɪu2	
@@ -1582,20 +1585,20 @@
 晴	tɕʰin2	
 晴	tɕʰiɑŋ2	
 晶	tɕin1a	
+晹	iɑʔ7a	~闪过
 智	ti2	
 暫	tsʰan5	
 暇	xa2	
 暑	sɿ5	
 暖	luon3	
 暗	ŋon2	
-暘	iɑʔ7a	~闪过
 暮	mu5	
 暴	pʰau5	
-曝	pʰuʔ8	
+曝	pʰuʔ7c	
 曩	loŋ3	
 曰	iuʌʔ7b	
-曲	tɕʰiuʔ8	
 曲	tɕʰɪu1b	
+曲	tɕʰiuʔ7c	
 更	kiɛn2	
 更	kɑŋ1a	
 曹	tsʰau2	
@@ -1619,18 +1622,18 @@
 末	muʌʔ7a	
 本	pun3	
 札	tsaiʔ7a	
-术	suaʔ7a	
-朴	pʰuʔ8	
+术	suəʔ7a	
 朴	pʰu1b	
+朴	pʰuʔ7c	
 朶	to3	
 機	tɕi1a	
 朽	sɪu3	
 殺	saiʔ7a	
-雜	tsʰaiʔ8	
+雜	tsʰaiʔ7c	
 權	tɕʰion2	
 杆	kon3	
 杈	tsʰa1b	
-杌	uaʔ7a	
+杌	uəʔ7a	
 李	li3	
 杏	sɪn5	
 材	tsʰoi2	
@@ -1647,7 +1650,7 @@
 來	lai2	
 杭	xoŋ2	
 杯	pi1a	
-杰	tɕʰiaiʔ8	
+杰	tɕʰiaiʔ7c	
 杳	miɛu3	
 杴	kʰan1b	
 杵	tsʰɿ2	
@@ -1655,7 +1658,7 @@
 松	suŋ1a	
 板	pan3	
 板	pan1a	
-極	tɕʰiɛʔ8	
+極	tɕʰiɛʔ7c	
 構	kiɛu2	
 枇	pʰi2	
 枉	uoŋ3	
@@ -1674,7 +1677,7 @@
 柄	pin3	
 柏	pɛ1a	
 柏	pa1a	
-柏	pʰɛʔ7a	
+柏	pɛʔ7a	
 柏	paʔ7a	
 柏	pʰa1b	
 某	mɛu3	
@@ -1683,7 +1686,7 @@
 柔	liu2	
 柚	iu2	
 櫃	kʰuəi5	
-柞	tsʰoʔ8	
+柞	tsʰoʔ7c	
 查	tsʰa2	
 柩	tɕiu5	
 柬	kan3	
@@ -1703,8 +1706,8 @@
 校	xau5	
 株	tsɿ1a	
 樣	ioŋ5	
-核	xəʔ8	
-核	xəʔ8	审~
+核	xəʔ7c	
+核	xəʔ7c	审~
 根	kiɛn1a	
 格	kaʔ7a	
 格	kəʔ7a	资~
@@ -1748,7 +1751,7 @@
 棵	kʰuo3	
 棺	kuon1a	
 椅	tɕʰi5	
-植	tʰəʔ8	
+植	tʰəʔ7c	
 椒	tɕiɛu1a	
 橢	tʰo5	
 椽	tʰuon1b	
@@ -1768,8 +1771,8 @@
 榜	poŋ3	
 榫	sɪn3	
 榴	liu2	
-榷	kʰoʔ8	
-榻	tʰaiʔ8	
+榷	kʰoʔ7c	
+榻	tʰaiʔ7c	
 槁	kau3	
 槌	tsʰɿ1b	
 檳	pin1a	
@@ -1784,7 +1787,7 @@
 橡	soŋ5	
 檀	tʰan2	
 檐	iɛn2	
-檗	pʰiɛʔ8	
+檗	pʰiɛʔ7c	
 欠	tɕʰiɛn2	
 次	tsʰɿ5	
 歡	fon1a	
@@ -1810,7 +1813,7 @@
 殉	sun2	
 殊	sɿ2	
 殘	tsʰan2	
-殖	tʰəʔ8	
+殖	tʰəʔ7c	
 殯	pin1a	
 毆	ŋɛu1a	
 段	tʰuon5	
@@ -1822,7 +1825,7 @@
 每	mi3	
 毒	tʰuʔ7b	
 比	pi3	
-畢	pʰiɛʔ7a	
+畢	piɛʔ7a	
 斃	pʰi5	
 毛	mau2	
 毫	xau2	
@@ -1853,7 +1856,7 @@
 沃	uʔ7b	
 沈	sɪn3	
 沉	tʰɪn2	
-沓	tʰaiʔ8	
+沓	tʰaiʔ7c	
 沙	sa1a	
 沛	pʰi5	
 溝	kiɛu1a	
@@ -1873,7 +1876,7 @@
 泄	suʌʔ7a	
 泅	sɪu2	
 泉	tɕʰion2	
-泊	pʰoʔ8	梁山~
+泊	pʰoʔ7c	梁山~
 泌	mi1a	
 泔	kon1a	
 法	faiʔ7a	
@@ -1890,9 +1893,9 @@
 泰	xai2	
 泳	iun5	
 瀉	sa5	
-潑	pʰʌʔ8	
-潑	pʰuʌʔ8	
-澤	tsʰəʔ8	
+潑	pʰʌʔ7c	
+潑	pʰuʌʔ7c	
+澤	tsʰəʔ7c	
 潔	tɕiaiʔ7a	
 洋	ioŋ2	
 洒	sai3	
@@ -1905,15 +1908,15 @@
 洲	tɪu1a	
 活	fʌʔ7b	
 洼	ua1a	
-洽	xaiʔ8	
+洽	xaiʔ7c	
 派	pʰai2	
 流	liu2	
 淺	tɕʰiɛn3	
 漿	tɕioŋ1a	
 澆	tɕiɛu1a	
-濁	tsʰoʔ8	
 濁	tsʰo1b	
-測	tsʰəʔ8	
+濁	tsʰoʔ7c	
+測	tsʰəʔ7c	
 濟	tɕi2	
 渾	fun1a	
 滸	fu3	
@@ -1964,8 +1967,8 @@
 渣	tsa1a	
 溫	un1a	
 港	koŋ3	
-渴	kʰʌʔ8	
 渴	kʌʔ7b	
+渴	kʰʌʔ7c	
 游	iu2	
 渺	miɛu3	
 湖	fu2	
@@ -1977,7 +1980,7 @@
 源	ȵion2	
 溜	liu1a	
 溪	tɕʰi1b	
-溻	tʰaiʔ8	
+溻	tʰaiʔ7c	
 溽	lu1b	
 滂	pʰoŋ2	
 滋	tsɿ1a	
@@ -1992,7 +1995,7 @@
 灘	tʰan1b	
 滴	tiɛʔ7a	
 漂	pʰiɛu2	
-漆	tɕʰiɛʔ8	
+漆	tɕʰiɛʔ7c	
 漉	lu1b	
 漏	lɛu5	
 演	iɛn3	
@@ -2009,8 +2012,8 @@
 澡	tsau3	
 激	tɕiɛʔ7a	
 濬	sun2	
-瀑	pʰuʔ8	
 瀑	pʰu1b	
+瀑	pʰuʔ7c	
 灌	kuon2	
 火	fo3	
 滅	miaiʔ7a	
@@ -2063,8 +2066,8 @@
 熏	sun1a	
 熔	iuŋ2	
 熙	ɕi1a	
-熟	sɿʔ8	
 熟	sɿʔ7a	
+熟	sɿʔ7c	
 熬	ŋau2	
 燃	lɛn3	
 燎	liɛu2	
@@ -2087,7 +2090,7 @@
 版	pan3	
 牌	pʰai2	
 牘	tʰuʔ7b	
-牒	tʰiaiʔ8	
+牒	tʰiaiʔ7c	
 牙	ŋa2	
 牚	tsʰɑŋ2	
 牛	niu2	
@@ -2095,12 +2098,12 @@
 牢	lau2	
 牧	muʔ7a	
 牧	mu1b	
-物	uaʔ7a	
+物	uəʔ7a	
 牯	ku3	
 牲	sɑŋ2	
 牽	tɕʰiɛn1b	
 牸	tsʰɿ2	
-特	tʰɛʔ8	
+特	tʰɛʔ7c	
 犧	ɕi1a	
 犀	ɕi1a	
 犢	tʰuʔ7b	
@@ -2111,11 +2114,11 @@
 狀	tsʰoŋ5	
 猶	iu2	
 狂	kʰuoŋ2	
-狄	tʰəʔ8	
+狄	tʰəʔ7c	
 狐	fu2	
 狡	kau3	
 獨	tʰuʔ7b	
-狹	xaiʔ8	
+狹	xaiʔ7c	
 獅	sɿ1a	
 獄	ȵiuʔ7a	
 獄	ȵɪu1b	
@@ -2129,10 +2132,10 @@
 猴	xɛu2	
 猾	uəiʔ7a	
 獃	tai1a	
-獺	tʰaiʔ8	水~
+獺	tʰaiʔ7c	水~
 玄	suon2	
 率	liɛʔ7a	
-率	suaʔ7a	~领
+率	suəʔ7a	~领
 玉	ȵiuʔ7a	
 玉	ȵɪu1b	
 王	uoŋ2	
@@ -2211,7 +2214,7 @@
 疲	pʰi2	
 疵	tsʰɿ3	
 疹	tɪn1a	
-疾	tɕʰiɛʔ8	
+疾	tɕʰiɛʔ7c	
 痂	ka1a	
 病	pʰin5	
 病	pʰiɑŋ5	
@@ -2236,13 +2239,13 @@
 癬	suon2	
 癸	kʰuəi2	
 登	tɛn1a	
-白	pʰɛʔ8	
-白	pʰaʔ8	
 白	pʰɛ1b	
 白	pʰa1b	
+白	pʰɛʔ7c	
+白	pʰaʔ7c	
 百	pɛ1a	
 百	pa1a	
-百	pʰɛʔ7a	
+百	pɛʔ7a	
 百	paʔ7a	
 百	pʰa1b	
 皂	tsʰau3	
@@ -2265,7 +2268,7 @@
 鹽	iɛn2	
 監	kan2	~察
 監	kan1a	~视
-盒	xʌʔ8	
+盒	xʌʔ7c	
 盔	kʰuəi1b	
 盖	koi2	
 盜	tʰau2	
@@ -2275,7 +2278,7 @@
 目	muʔ7a	
 目	mu1b	
 盲	moŋ2	
-直	tʰəʔ8	
+直	tʰəʔ7c	
 相	soŋ5	
 相	soŋ1a	
 盼	pʰan1b	
@@ -2301,8 +2304,8 @@
 督	tu1a	
 督	tuʔ7b	
 瞄	miɛu1a	
-瞌	kʰʌʔ8	
-瞎	xaiʔ8	
+瞌	kʰʌʔ7c	
+瞎	xaiʔ7c	
 瞞	mon2	
 瞖	i2	
 瞧	tɕʰiɛu1b	
@@ -2336,20 +2339,20 @@
 硃	tsɿ1a	
 硫	liu2	
 硬	ŋɑŋ5	
-確	kʰoʔ8	
+確	kʰoʔ7c	
 礙	ŋoi5	
 碎	suoi2	
 碑	pi1a	
 碓	toi2	
 碗	uon3	
-碟	tʰiaiʔ8	
-碧	pʰiɛʔ7a	
+碟	tʰiaiʔ7c	
+碧	piɛʔ7a	
 碰	pʰuŋ5	
 鹼	kan3	
 碾	ȵiɛn3	
 磁	tsʰɿ2	
 磉	suon2	
-磕	kʰoʔ8	
+磕	kʰoʔ7c	
 磨	mo2	
 磨	mo5	
 磬	tɕʰiɑŋ5	
@@ -2394,8 +2397,8 @@
 租	tsɿ1a	
 秦	tɕʰin2	
 秧	ioŋ1a	
-秩	tʰəʔ8	
-秫	suaʔ7a	
+秩	tʰəʔ7c	
+秫	suəʔ7a	
 積	tɕiɛʔ7a	
 稱	tʰɪn1b	
 移	i2	
@@ -2422,7 +2425,7 @@
 空	kʰuŋ2	~间
 空	kʰuŋ1b	~中
 穿	tʰuon1b	
-突	tʰuaʔ8	
+突	tʰuəʔ7c	
 窄	tsa1a	
 竅	tɕʰiɛu5	
 窯	iɛu2	
@@ -2431,7 +2434,7 @@
 窘	tɕʰiun1b	
 竄	tsʰuon3	
 窩	uo1a	
-窟	kʰuaʔ8	
+窟	kʰuəʔ7c	
 窠	kʰo1b	
 窺	kʰuəi1b	
 立	liɛʔ7a	
@@ -2449,10 +2452,10 @@
 篤	tuʔ7b	
 笋	sɪn3	
 笑	sɛu2	
-筆	pʰiɛʔ7a	
+筆	piɛʔ7a	
 筧	tɕiɛn3	
 笙	sɛn1a	
-笛	tʰəʔ8	
+笛	tʰəʔ7c	
 笠	liɛʔ7a	
 笡	tɕʰia2	
 符	fu2	
@@ -2469,7 +2472,7 @@
 筑	tuʔ7b	
 筒	tʰuŋ2	
 答	taiʔ7a	
-策	tsʰəʔ8	
+策	tsʰəʔ7c	
 篩	sai1a	
 箏	tɛn1a	
 筵	iɛn5	
@@ -2503,10 +2506,10 @@
 簰	pʰai2	竹筏
 簸	po2	
 簿	pʰu5	
-籍	tɕʰiɛʔ8	
 籍	tɕʰiɛ1b	
+籍	tɕʰiɛʔ7c	
 米	mi3	
-糴	tʰiɑʔ8	
+糴	tʰiɑʔ7c	
 類	li5	
 粉	fun3	
 粒	liɛʔ7a	
@@ -2584,8 +2587,8 @@
 繞	lɛu3	
 繪	fəi5	
 絡	loʔ7a	
-絶	tɕʰiuʌʔ8	
 絶	tɕʰio1b	
+絶	tɕʰiuʌʔ7c	
 絞	kau3	
 統	tʰuŋ3	
 絹	tɕion2	
@@ -2608,8 +2611,8 @@
 綴	tuʌʔ7a	
 緬	miɛn5	
 纜	lan5	
-緝	tɕʰiɛʔ8	
 緝	tɕʰiɛ1b	
+緝	tɕʰiɛʔ7c	
 緞	tʰuon5	
 緩	fon5	
 縷	li3	
@@ -2624,7 +2627,7 @@
 繰	tɕʰiɛu1b	~边
 繳	tɕiɛu3	
 缸	koŋ1a	
-缺	tɕʰiuʌʔ8	
+缺	tɕʰiuʌʔ7c	
 罐	kuon2	
 网	moŋ3	
 罕	xon3	
@@ -2719,7 +2722,7 @@
 胞	pau1a	
 胡	fu2	
 胯	kʰa5	
-胳	kʰoʔ7a	
+胳	koʔ7a	
 膠	kau1a	
 胸	suŋ1a	
 能	lɛn2	
@@ -2736,7 +2739,7 @@
 脚	tɕioʔ7a	
 脯	pʰu2	
 脯	pʰu3	
-脱	tʰuʌʔ8	
+脱	tʰuʌʔ7c	
 腡	lo2	
 臉	liɛn3	
 脾	pʰi2	
@@ -2790,7 +2793,7 @@
 般	pon1a	
 艦	kan2	
 舵	tʰo5	
-舶	pʰoʔ8	
+舶	pʰoʔ7c	
 船	suon2	
 艇	tʰɪn3	
 良	lioŋ2	
@@ -2907,7 +2910,7 @@
 蕉	tɕiɛu1a	
 蕊	luəi3	
 蕹	uŋ2	~菜
-薄	pʰoʔ8	
+薄	pʰoʔ7c	
 薄	pʰo5	~荷
 薄	pʰo1b	厚~
 薑	tɕioŋ1a	
@@ -2916,7 +2919,7 @@
 薯	sɿ2	
 薰	sun1a	
 藉	tɕʰia5	
-藉	tɕʰiɛʔ8	
+藉	tɕʰiɛʔ7c	
 藏	tsʰoŋ2	
 藐	miɛu3	
 藕	ŋɛu3	
@@ -2968,7 +2971,7 @@
 蝙	piɛn1a	
 蝠	fu1a	
 蝠	fuʔ7b	
-蝶	tʰiaiʔ8	
+蝶	tʰiaiʔ7c	
 螃	pʰoŋ2	
 融	iuŋ2	
 螳	tʰoŋ2	
@@ -3021,7 +3024,6 @@
 褡	taiʔ7a	
 褥	luʔ7b	
 褪	tʰuəi2	
-褯	tɕʰiɑʔ8	~子
 褶	tɛʔ7b	
 襄	soŋ1a	
 襟	tɕin2	
@@ -3040,9 +3042,9 @@
 覽	lan5	
 覺	kau2	
 覺	ko1a	
-覺	kʰoʔ7a	
+覺	koʔ7a	
 角	ko1a	
-角	kʰoʔ7a	
+角	koʔ7a	
 解	kai3	
 解	xai3	
 觸	tʰu1a	
@@ -3062,7 +3064,7 @@
 討	tʰau3	
 討	xau3	
 讓	ȵioŋ5	
-訖	tɕʰiɛʔ8	
+訖	tɕʰiɛʔ7c	
 託	tʰo1b	
 訓	sun2	
 議	ȵi5	
@@ -3113,7 +3115,7 @@
 談	tʰan5	
 誼	ȵi2	
 謀	mɛu2	
-諜	tʰiaiʔ8	
+諜	tʰiaiʔ7c	
 謊	foŋ3	
 諫	kan1a	
 諧	kʰai3	
@@ -3164,14 +3166,14 @@
 貫	kuon2	
 貳	ə5	
 賤	tɕʰiɛn5	
-貼	tʰiaiʔ8	
+貼	tʰiaiʔ7c	
 貴	kuəi2	
 貸	tʰoi5	
 貿	mɛu5	
 費	fəi2	
 賀	xo5	
 貽	i2	
-賊	tsʰəʔ8	
+賊	tsʰəʔ7c	
 賈	ka3	
 賄	fəi3	
 賃	lɪn5	
@@ -3191,11 +3193,11 @@
 贈	tsʰɛn5	
 贏	in2	
 贏	iɑŋ2	
-赤	tʰəʔ8	
 赤	tʰa1b	
-赤	tʰaʔ8	~膊
+赤	tʰəʔ7c	
+赤	tʰaʔ7c	~膊
 赦	sa5	
-赫	xaʔ8	
+赫	xaʔ7c	
 走	tsɛu3	
 赴	pʰu2	
 趙	tʰɛu5	
@@ -3221,12 +3223,12 @@
 路	lu3	
 跳	tʰiɛu2	
 踐	tɕʰiɛn5	
-踏	tʰaiʔ8	
+踏	tʰaiʔ7c	
 踒	uai1a	~了脚
-踢	tʰəʔ8	
-踢	tʰiɛʔ8	
-踢	tʰiɑʔ8	
 踢	tʰia1b	
+踢	tʰəʔ7c	
+踢	tʰiɛʔ7c	
+踢	tʰiɑʔ7c	
 蹤	tɕiuŋ1a	
 蹄	tʰi2	
 躡	ȵiaiʔ7a	
@@ -3260,13 +3262,13 @@
 輝	fəi1a	
 輞	moŋ3	
 輜	tsɿ1a	
-輯	tɕʰiɛʔ8	
+輯	tɕʰiɛʔ7c	
 輸	sɿ1a	
-轄	xaiʔ8	
-轍	tʰɛʔ8	
+轄	xaiʔ7c	
+轍	tʰɛʔ7c	
 辛	sɪn1a	
 辭	tsʰɿ2	
-辟	pʰiɛʔ8	
+辟	pʰiɛʔ7c	
 辣	laiʔ7a	
 辨	pʰiɛn5	
 辯	pʰiɛn5	
@@ -3275,7 +3277,7 @@
 辱	luʔ7b	
 邊	piɛn1a	
 遼	liɛu2	
-達	tʰaiʔ8	
+達	tʰaiʔ7c	
 遷	tɕʰiɛn1b	
 迂	i1a	
 迅	sun2	
@@ -3294,8 +3296,8 @@
 迥	tɕiun2	
 迩	ə3	
 迫	pɛ1a	
-迫	pʰɛʔ7a	
-述	suaʔ7a	
+迫	pɛʔ7a	
+述	suəʔ7a	
 迷	mi1a	
 迹	tɕiɑʔ7a	
 追	tuəi1a	
@@ -3323,7 +3325,7 @@
 逢	fuŋ1a	
 逵	kʰuəi2	
 逸	iɛʔ7a	
-逼	pʰiɛʔ7a	
+逼	piɛʔ7a	
 逾	i5	
 遁	tʰun5	
 遂	ɕi2	
@@ -3415,13 +3417,13 @@
 鉢	puʌʔ7a	
 鑽	tsuon1a	
 鑽	tsuon2	木工工具
-鐵	tʰiaiʔ8	
+鐵	tʰiaiʔ7c	
 鈴	lin2	
 鈴	liɑŋ2	
 鉋	pʰau5	
 鐸	tʰo1b	
 銅	tʰuŋ2	
-鍘	tsʰaiʔ8	~刀
+鍘	tsʰaiʔ7c	~刀
 鋌	tʰɪn3	
 鏵	fa2	
 銘	min2	
@@ -3479,12 +3481,12 @@
 閨	kuəi1a	
 聞	un2	
 閩	min3	
-閣	kʰoʔ7a	
+閣	koʔ7a	
 鬮	kiɛu1a	拈~
 閲	iuʌʔ7b	
 閹	iɛn1a	
 閻	iɛn2	
-闊	kʰuʌʔ8	
+闊	kʰuʌʔ7c	
 阜	fu5	
 隊	tuəi2	
 阮	ȵion3	
@@ -3529,12 +3531,12 @@
 隶	tʰi5	
 難	lan2	~易
 難	lan5	患~
-雀	tɕʰioʔ8	
 雀	tɕʰio1b	
+雀	tɕʰioʔ7c	
 雁	ŋai5	
 雄	suŋ2	
 雅	ŋa3	
-集	tɕʰiɛʔ8	
+集	tɕʰiɛʔ7c	
 雇	ku2	
 雉	tʰi5	
 雌	tsʰɿ1b	
@@ -3611,7 +3613,7 @@
 餐	tsʰan1b	
 饥	tɕi1a	
 飩	tʰun2	
-飭	tʰəʔ8	
+飭	tʰəʔ7c	
 飯	fan5	
 飲	in3	
 餞	tɕiɛn2	
@@ -3652,7 +3654,7 @@
 騷	sau1a	
 騾	lo2	
 驟	tsʰɛu5	
-骨	kuaʔ7a	
+骨	kuəʔ7a	
 髓	ɕi3	
 高	kau1a	
 髮	faiʔ7a	
@@ -3665,9 +3667,9 @@
 魁	kʰuəi1b	
 魂	fun2	
 魄	pʰai2	
-魄	pʰɛʔ8	
 魄	pʰɛ1b	
 魄	pʰa1b	
+魄	pʰɛʔ7c	
 魏	uəi5	
 魔	mo2	
 魚	ȵi2	
@@ -3681,7 +3683,7 @@
 鰭	tɕʰi2	
 鰥	kuɑn1a	
 鰾	piɛu1a	
-鱉	pʰiaiʔ8	
+鱉	pʰiaiʔ7c	
 鳥	tʰiɛu3	
 鳥	tʰiɛu1b	
 鳩	tɕiu1a	
@@ -3696,9 +3698,9 @@
 鵠	fu1a	
 鵝	ŋo2	
 鵡	u3	
-鵲	tɕʰioʔ8	
+鵲	tɕʰioʔ7c	
 鷂	iɛu2	
-鶴	xoʔ8	
+鶴	xoʔ7c	
 鸚	in1a	
 鷺	lu3	
 鷹	in1a	
@@ -3708,15 +3710,15 @@
 麝	sa5	
 麥	maʔ7a	
 麥	ma1b	
-麴	tɕʰiuʔ8	
 麴	tɕʰɪu1b	
+麴	tɕʰiuʔ7c	
 麩	fu1a	
 麻	ma2	
 麾	fəi1a	
 黃	foŋ2	
 黍	sɿ5	
 黎	li2	
-黑	xəʔ8	
+黑	xəʔ7c	
 默	mɛ1a	
 默	mɛʔ7a	
 鼎	lɪn3	
