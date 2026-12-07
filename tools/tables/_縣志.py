@@ -65,7 +65,7 @@ class 表(_表):
 			行 = re.sub(r"\{(\d+)\}", "\\1", 行)
 			行 = re.sub(r"(\d+[ab]?)", "[\\1]", 行, 1)
 			if "[" not in 行: 行 = ""
-		elif 名 in ("東海","清流林畲"):
+		elif 名 in ("東海", "清流林畲", "崞縣"):
 			if "[" not in 行: return ""
 		elif 名 in ("定襄",):
 			行 = 行.replace("’", "ʰ")
@@ -183,6 +183,8 @@ class 表(_表):
 			行 = 行.replace("<","{").replace(">","}")
 		elif 名 in ("慈利",):
 			行 = 行.replace("/", "")
+		elif 名 in ("蕭山南陽",):
+			行 = 行.replace("//", "")
 		elif 名 in ("博白","梧州","東莞塘角",):
 			if 行.startswith("#"): return
 			行 = re.sub(r"\[(.*?)(\d+[ab]?)\]", "\n\\1[\\2]", 行)
@@ -410,7 +412,10 @@ class 表(_表):
 			if 行.startswith("#"): return 行
 			行 = 自.增加調類(行)
 		elif 名 in ("義烏福田",):
-			if "[" in 行: 行 = 行.replace("(白)", "-").replace("(文)", "=")
+			行 = 行.replace("〔?〕", "?").replace("(均为文读音)", "")
+			if "[" in 行:
+				行 = 行.replace("(又音)", "+").replace("(白)", "-").replace("(文)", "=").replace("(", "{").replace(")", "}")
+				行 = re.sub("(\\{.*?\\})([-=+])", "\\2\\1", 行)
 			else: 行 = re.sub("\\(.*?\\)$", "", 行.rstrip("-="))
 		elif 名 in ("石首",):
 			行 = 自.增加調類(行)
@@ -418,7 +423,7 @@ class 表(_表):
 			行 = re.sub(r"　(\d)", "[\\1]", 行)
 			行 = 自.normG(行, rep="(\\1)")
 		elif 名 in ("臨清",):
-			行 = 行.replace("[轻]", "[0a]").replace("[次]", "[0b]")
+			行 = 行.replace("[轻]", "[0a]").replace("[次]", "[0b]").replace("/", "")
 		elif 名 in ("獲鹿",):
 			行 = 行.replace("[轻]", "[0]")
 		elif 名 in ("藁城",):
@@ -657,6 +662,8 @@ class 表(_表):
 						for i in 聲.split("/"):
 							for j in 韻.split("/"):
 								k = 自.正音(i + j + 調, True)
+								if 名 == "保德":
+									k = re.sub("([^ʔ])7", "\\g<1>2", k)
 								if k not in 音: 音.append(k)
 						音 = "/".join(音)
 					字組 = 自.normG(字組)

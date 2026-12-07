@@ -30,12 +30,12 @@ class 表(_表):
 			行 = 行.replace("＝", "?").replace(" ", "")
 		elif 名 == "天柱竹林":
 			行 = re.sub(r"\((.*?)\)(.*)$", r"\2\1", 行)
-		groups = re.findall(rf"^([{HZ_STR}\t/]+)([^{HZ_STR}\t\(\)]+)(.*?)$", 行)
+		groups = re.findall(rf"^([{HZ_STR}\t/…]+)([^{HZ_STR}\t\(\)]+)(.*?)$", 行)
 		if not groups: return
 		l = list()
 		cy0, pys0, js= groups[0]
-		cy1 = cy0.split("/")
-		pys1 = pys0.split("/")
+		cy1 = cy0.replace("…", "").split("/")
+		pys1 = pys0.replace("…", "").split("/")
 		if len(cy1) > len(pys1):
 			pys1 = pys1 + [pys1[0]] * (len(cy1) - len(pys1))
 		for cy, py in zip(cy1, pys1):
