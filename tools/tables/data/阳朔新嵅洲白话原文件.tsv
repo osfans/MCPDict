@@ -204,7 +204,7 @@
 精	開	三	鍾	平	精	通	纵	縱	1	0	0	縱橫	ts	ʊŋ	33				縱橫	zung1	zung1	zung1					
 精	開	三	鍾	去	精	通	纵	縱	1	0	0	放縱	ts	ʊŋ	33				放縱				zung3	zung3			
 精	開	三	鍾	平	精	通	踪	蹤	0	0	0		ts	ʊŋ	45					zung1	zung1	zung1	zung1	zung1			
-精	開	三	鍾	平	精	通	枞	樅	0	3	0									zung1	zung1	zung1	zung1	zung1			
+精	開	三	鍾	平	精	通	枞	樅	0	3	0		ts	ʊŋ	45					zung1	zung1	zung1	zung1	zung1			
 從	開	三	鍾	平	精	通	从	從	1	0	0	跟從	tsʰ	ʊŋ	21				跟從				cung4	cung4			
 清	開	三	鍾	平	精	通	从	從	1	0	0	從容	tsʰ	ʊŋ	21				從容	sung1	sung1	sung1	sung1	sung1			
 從	開	三	鍾	平	精	通	从	從	1	0	0	從兄弟	tsʰ	ʊŋ	21				從兄弟				zung6	zung6			
@@ -220,7 +220,7 @@
 昌	開	三	鍾	平	章	通	憧	憧	0	2	0		tsʰ	ʊŋ	45					chung1	chung1	tung4	cung1	cung1			
 昌	開	三	鍾	平	章	通	冲	衝	1	0	0	衝鋒	tsʰ	ʊŋ	45				衝鋒	chung1	chung1	cung1	cung1	cung1			
 							冲	衝	1	0	0	衝勁	tsʰ	ʊŋ	45				衝勁					cung3			
-書	開	三	鍾	平	章	通	舂	舂	0	2	0		ts	ʊŋ						zhung1	zhung1	zung1	zung1	zung1			
+書	開	三	鍾	平	章	通	舂	舂	0	2	0		ts	ʊŋ	45					zhung1	zhung1	zung1	zung1	zung1			
 日	開	三	鍾	平	日	通	茸	茸	0	1	0		j	iʊŋ	21					jung4	jung4	-	jung4	jung4			
 見	開	三	鍾	平	見	通	共	共	0	0	0		k	ʊŋ	33					gung1	gung1	gung6	gung1	gung6			
 見	開	三	鍾	平	見	通	恭	恭	0	0	0		k	ʊŋ	45					gung1	gung1	gung1	gung1	gung1			
@@ -272,7 +272,7 @@
 清	開	三	鍾	入	精	通	促	促	0	0	0									-	cuk1	cuk1	cuk1	cuk1			
 心	開	三	鍾	入	精	通	粟	粟	0	1	0		s	uʔ	5					suk1	suk1	suk1	suk1	suk1			
 邪	開	三	鍾	入	精	通	续	續	0	0	0									zuk6	zuk6	zuk6	zuk6	zuk6			
-邪	開	三	鍾	入	精	通	俗	俗	0	0	0									zuk6	zuk6	zuk6	zuk6	zuk6			
+邪	開	三	鍾	入	精	通	俗	俗	0	0	0		s	uʔ	2					zuk6	zuk6	zuk6	zuk6	zuk6			
 章	開	三	鍾	入	章	通	烛	燭	0	0	0		ts	uʔ	5					zhuk1	zhuk1	-	zuk1	zuk1			
 章	開	三	鍾	入	章	通	嘱	囑	0	0	0		ts	y	23					zhuk1	zhuk1	zuk1	zuk1	zuk1			
 章	開	三	鍾	入	章	通	瞩	矚	0	2	0									zhuk1	zhuk1	zuk1	zuk1	zuk1			
@@ -301,18 +301,18 @@
 見	開	二	江	平	見	江	江	江	0	0	0		k	yɔŋ	45					gong1	gong1	gong1	gong1	gong1			
 見	開	二	江	平	見	江	肛	肛	0	1	0									-	gong1	-	gong1	gong1			
 見	開	二	江	平	見	江	扛	扛	0	0	0									gong1	gong1	gong1	gong1	gong1			
-溪	開	二	江	平	見	江	控	控	0	0	0									hung3	hung3	hung3	hung1	hong3			
+溪	開	二	江	平	見	江	控	控	0	0	0		k	ʊŋ	33					hung3	hung3	hung3	hung1	hong3			
 溪	開	二	江	平	見	江	腔	腔	0	0	0		tsʰ	yɔŋ	45					hong1	hong1	hong1	hong1	hong1			
 匣	開	二	江	平	影	江	缸	缸	0	0	0		k	uɔŋ	45					gong1	gong1	gong1	gong1	gong1			
 匣	開	二	江	平	影	江	降	降	1	0	0	投降	h	yɔŋ	21				投降	hong4	hong4			hong4			
-見	開	二	江	去	見	江	降	降	1	0	0	降落							降落		gong3	gong3	gong3	gong3			
+見	開	二	江	去	見	江	降	降	1	0	0	降落	k	uɔŋ	33				降落		gong3	gong3	gong3	gong3			
 幫	開	二	江	平	幫	江	邦	邦	0	1	0									bong1	bong1	bong1	bong1	bong1			
 並	開	二	江	平	幫	江	庞	龐	0	1	0									pong4	pong4	pong4	pong4	pong4			
 見	開	二	江	上	見	江	讲	講	0	0	0		k	uɔŋ	23					gong2	gong2	gong2	gong2	gong2			
-見	開	二	江	上	見	江	港	港	0	0	0									gong2	gong2	gong2	gong2	gong2			
+見	開	二	江	上	見	江	港	港	0	0	0		k	uɔŋ	23					gong2	gong2	gong2	gong2	gong2			
 匣	開	二	江	上	影	江	项	項	0	0	0		h	yɔŋ	33					hong6	hong6	hong6	hong6	hong6			
 並	開	二	江	上	幫	江	棒	棒	0	0	0		p	an	21					paang5	baang5	paang5	paang5	pong5			
-並	開	二	江	上	幫	江	蚌	蚌	0	1	0									pong5	pong5	pong5	pong5	pong5			
+並	開	二	江	上	幫	江	蚌	蚌	0	1	0		p	an	21					pong5	pong5	pong5	pong5	pong5			
 匣	開	二	江	去	影	江	巷	巷	0	0	0		h	yɔŋ	33					hong6	hong6	hong6	hong6	hong6			
 知	開	二	江	入	知	江	桌	桌	0	0	0		ts	uɔ	45					-	-	zoek3	zoek3	coek3			
 知	開	二	江	入	知	江	琢	琢	0	1	0									doek1	doek3	doek3	doek3	doek3			
@@ -344,7 +344,7 @@
 來	開	三	支A	平	來	止	璃	璃	1	0	0	玻璃	l	i	45				玻璃				lei1	lei1			
 來	開	三	支A	平	來	止	漓	漓	0	1	0	漓江	l	aʔ	2				漓江	li4	li4	lei4	lei4	lei4			
 來	開	三	支A	平	來	止	篱	籬	0	1	0									li4	li4	lei4	lei4	lei4			
-精	合	三	支A	平	精	止	剂	劑	0	0	0									zai1	zai1	zai1	zai1	zai1			
+精	合	三	支A	平	精	止	剂	劑	0	0	0		ts	ei	33					zai1	zai1	zai1	zai1	zai1			
 清	開	三	支A	平	精	止	雌	雌	0	1	0									cii1	ci1	ci1	ci1	ci1			
 從	開	三	支A	平	精	止	疵	疵	0	2	0									cii4	ci1	ci1	ci1	ci1			
 心	開	三	支A	平	精	止	斯	斯	0	0	0		s	ɿ	45					sii1	si1	si1	si1	si1			
@@ -394,12 +394,12 @@
 章	開	三	支A	上	章	止	纸	紙	0	0	0		ts	i	23					zhi2	zhi2	zi2	zi2	zi2			
 章	開	三	支A	上	章	止	咫	咫	0	2	0									zhi2	zhi2	zi2	zi2	zi2			
 章	開	三	支A	上	章	止	枳	枳	0	2	0									zhi2	zhat1	zat1	zi2	zi2			
-昌	開	三	支A	上	章	止	侈	侈	0	1	0									chi2	chi2	ci2	ci2	ci2			
+昌	開	三	支A	上	章	止	侈	侈	0	1	0		tsʰ	i	23					chi2	chi2	ci2	ci2	ci2			
 常	開	三	支A	上	章	止	是	是	0	0	0		s	ɿ	23					shi6	shi6	si6	si6	si6			
 書	開	三	支A	上	章	止	弛	弛	0	1	0									chi2	chi2	ci5	ci2	ci4			
 船	開	三	支A	上	章	止	舐	舐	0	2	0		s	ɛ	23					shaai5	shaai5	saai5	saai5	saai2			
 日	合	三	支A	上	日	止	蕊	蕊	0	1	0									njeoi5	jeoi5	jeoi6	jeoi5	jeoi5			
-日	開	三	支A	上	日	止	尔	爾	0	1	0									nji5	ji5	ji5	ji5	ji5			
+日	開	三	支A	上	日	止	尔	爾	0	1	0		ȵ	iɛ	45					nji5	ji5	ji5	ji5	ji5			
 日	開	三	支A	上	日	止	迩	邇	0	2	0									nji5	ji5	ji5	ji5	ji5			
 溪	開	三	支A	上	見	止	企	企	0	0	0		h	i	23					ki5	ki5	kei3	kei3	kei5			
 並	開	三	支A	上	幫	止	婢	婢	0	2	0									pi5	pi5	pei5	pei5	pei5			
@@ -426,7 +426,7 @@
 澄	開	三	支B	平	知	止	驰	馳	0	0	0									chi4	chi4	ci4	ci4	ci4			
 初	開	二	麻	平	莊	假	差	差	1	0	0	差別	tsʰ	a	45				差別		chaa1		caa1	caa1			
 初	開	二	佳	平	莊	蟹	差	差	1	0	0	出差	tsʰ	ɛ	45				出差	chaai1	chaai1	caai1	caai1	caai1			
-初	開	三	支B	平	莊	止	差	差	1	0	0	參差							參差		ci1		ci1	ci1			
+初	開	三	支B	平	莊	止	差	差	1	0	0	參差	tsʰ	ɿ	45				參差		ci1		ci1	ci1			
 生	合	三	脂B	平	莊	止	衰	衰	1	0	0	衰老	s	uɛ	45				衰老	sheoi1	sheoi1	seoi1	soei1	soei1			
 初	合	三	支B	平	莊	止	衰	衰	1	0	0	齊衰							齊衰		cui1		ceoi1	coei1			
 見	開	三	支B	平	見	止	妓	妓	0	1	0									gi6	gi6	gei6	gei6	gei6			
@@ -867,6 +867,7 @@
 書	開	三	魚	平	章	遇	纾	紓	0	2	0									shyu1	shyu1	syu1	syu1	syu1			
 書	開	三	魚	平	章	遇	书	書	0	0	0		s	y	45					shyu1	shyu1	syu1	syu1	syu1			
 書	開	三	魚	平	章	遇	书	書	1	0	0	写	s	y	52				写	shyu1	shyu1	syu1	syu1	syu1			
+書	開	三	魚	平	章	遇	书	書	1	0	0	写	ts	y	45				地名，书家堡	shyu1	shyu1	syu1	syu1	syu1			
 日	開	三	魚	平	日	遇	如	如	0	0	0		j	y	21					njyu4	jyu4	jyu4	jyu4	jyu4			
 日	開	三	魚	平	日	遇	茹	茹	0	2	0									njyu6	jyu4	jyu4	jyu4	jyu4			
 見	開	三	魚	平	見	遇	车	車	1	0	0	車馬炮	k	y	45				車馬炮	gyu1	gyu1		geoi1	geoi1			
@@ -2082,7 +2083,7 @@
 見	合	一	寒	去	見	山	灌	灌	0	0	0		k	uŋ	33					gun3	gun3	gwun3	gun3	gun3			
 見	開	一	寒	去	見	山	干	幹	0	0	0		k	uɔŋ	45					gon3	gon3	gon3	gon3	gon3			
 疑	開	一	寒	去	見	山	岸	岸	0	0	0		ŋ	uɔŋ	21					ngon6	ngon6	ngon6	ngon6	ngon6			
-疑	合	一	寒	去	見	山	玩	玩	1	0	0	玩弄							玩弄	wun6	wun6	wun6		wun6			
+疑	合	一	寒	去	見	山	玩	玩	1	0	0	玩弄	w	an	21				玩笑	wun6	wun6	wun6		wun6			
 							玩	玩	1	0	0	去玩							去玩				waan4	waan4	waan2		
 曉	合	一	寒	去	影	山	奂	奐	0	2	0									wun6	wun6	wun6	wun6	wun6			
 曉	合	一	寒	去	影	山	唤	喚	0	0	0									fun3	fun3	wun6	fun3	wun6			
@@ -2614,6 +2615,7 @@
 影	開	一	豪	上	影	效	懊	懊	0	1	0									ou2	ou2	ou3	ou3	ou3			
 幫	開	一	豪	上	幫	效	宝	寶	0	0	0		p	ou	23					bou2	bou2	bou2	bou2	bou2			
 幫	開	一	豪	上	幫	效	堡	堡	0	0	0		p	ou	23					bou2	bou2	bou2	bou2	bou2			
+幫	開	一	豪	上	幫	效	堡	堡	1	0	0		pʰ	u	33				地名，书家堡	bou2	bou2	bou2	bou2	bou2			
 幫	開	一	豪	上	幫	效	保	保	0	0	0		p	ou	23					bou2	bou2	bou2	bou2	bou2			
 幫	開	一	豪	上	幫	效	葆	葆	0	2	0									bou2	bou2	-	bou2	bou2			
 幫	開	一	豪	上	幫	效	褓	褓	0	2	0									bou2	bou2	bou2	bou2	bou2			
@@ -4177,6 +4179,7 @@
 初	開	三	侵B	平	莊	深	参	參	1	0	0	參差	tsʰ	əŋ	45				參差					cam1			
 心	開	一	談	平	精	咸	参	參	1	0	1	三的大寫												saam1			
 見	開	三	侵B	平	見	深	金	金	0	0	0		k	əŋ	45					gam1	gam1	gam1	gam1	gam1			
+見	開	三	侵B	平	見	深	金	金	1	0	0		ts	ɿ	23				桃金娘	gam1	gam1	gam1	gam1	gam1			
 見	開	三	侵B	平	見	深	襟	襟	0	1	0									kam1	kam1	kam1	kam1	kam1			
 見	開	三	侵B	平	見	深	今	今	0	0	0		k	əŋ	45					gam1	gam1	gam1	gam1	gam1			
 見	開	三	侵B	去	見	深	禁	禁	1	0	0	禁止	k	əŋ	33				禁止		gam3		gam3	gam3			
@@ -4744,7 +4747,7 @@
 -	-	-	-	-	-	-	账	賬	0	1	0		ts	uɔŋ	33					zhoeng3	zhoeng3	zoeng3	zoeng3	zoeng3			
 -	-	-	-	-	-	-	赚	賺	0	0	0		ts	an	21					zhaam6	zhaam6	zaam6	zaan6	zaan6			
 -	-	-	-	-	-	-	做	做	0	0	0		ts	uɔ	33					zu6	zou6	zou6	zou3	zou6			
--	-	-	-	-	-	-	做	做	1	0	0		ts	ɿ	33					zu6	zou6	zou6	zou3	zou6			
+-	-	-	-	-	-	-	做	做	1	0	0		ts	ɿ	33				叫做	zu6	zou6	zou6	zou3	zou6			
 -	-	-	-	-	-	-	窝	窩	0	0	0		w	ɔ	45					wo1	wo1	wo1	wo1	wo1			
 -	-	-	-	-	-	-	俐	俐	0	1	0									li6	li6	lei6	lei6	lei6			
 -	-	-	-	-	-	-	玫	玫	0	1	0		m	ei	21					mui4	mui4	mui4	mui4	mui4			
@@ -5649,7 +5652,7 @@
 							□	□				〔大頭～〕蝌蚪$	p	an	23				〔大頭～〕蝌蚪$								
 							□	□				〔～兩～〕甩一甩（水）$	p	əŋ	23				〔～兩～〕甩一甩（水）$								
 							□	□				鳥屎～〕一點點$	p	ʊŋ	33				鳥屎～〕一點點$								
-							粘	□					ȵ	ia	45				〔～can2〕大杜鵑（布穀鳥）$								
+							粘	粘					ȵ	ia	45				〔～can2〕大杜鵑（布穀鳥）$								
 							□	□				〔～can2〕大杜鵑（布穀鳥）$	k	uɔ	21				〔～can2〕大杜鵑（布穀鳥）$								
 							□	□				〔guo4～〕大杜鵑（布穀鳥）$	tsʰ	an	23				〔guo4～〕大杜鵑（布穀鳥）$								
 							□	□				〔打～口〕打哈欠$	ŋ	a	33				〔打～口〕打哈欠$								
@@ -5690,14 +5693,14 @@
 							□	□				轉彎，調頭	ts	iɔ	21				轉彎，調頭								
 							□	□				〔狗頭～〕（細蚊兒）過生日$	l	ʊŋ	45				〔狗頭～〕（細蚊兒）過生日$								
 							□	□				浪費：『糧食挨～了』$	ts	ou	45				浪費：『糧食挨～了』$								
-							渡	□				地名用字：岩～冲(陽朔地名)$	t	i	23				地名用字：岩～冲(陽朔地名)$								
-							呀	□				{1}〔老bi1～〕菩薩魚；{2}（罵人）又醜又老$	ts	a	45				{1}〔老bi1～〕菩薩魚；{2}（罵人）又醜又老$								
-							飞	□				{1}〔老～zaa1〕菩薩魚；{2}（罵人）又醜又老$	p	i	45				{1}〔老～zaa1〕菩薩魚；{2}（罵人）又醜又老$								
-							斯	□				〔～羹〕勺子$	pʰ	i	21				〔～羹〕勺子$								
+							渡	渡				地名用字：岩～冲(陽朔地名)$	t	i	23				地名用字：岩～冲(陽朔地名)$								
+							呀	呀				{1}〔老bi1～〕菩薩魚；{2}（罵人）又醜又老$	ts	a	45				{1}〔老bi1～〕菩薩魚；{2}（罵人）又醜又老$								
+							飞	飞				{1}〔老～zaa1〕菩薩魚；{2}（罵人）又醜又老$	p	i	45				{1}〔老～zaa1〕菩薩魚；{2}（罵人）又醜又老$								
+							斯	斯				〔～羹〕勺子$	pʰ	i	21				〔～羹〕勺子$								
 							□	□				〔蝞蝞～〕蜻蜓$	j	an	21				〔蝞蝞～〕蜻蜓$								
-							呀	□				〔si3bi3～〕蟬$	j	ia	21				〔si3bi3～〕蟬$								
-							飞	□				si3～jaa4〕蟬$	p	i	33				si3～jaa4〕蟬$								
-							斯	□				～bi3jaa4〕蟬$	s	i	33				～bi3jaa4〕蟬$								
+							呀	呀				〔si3bi3～〕蟬$	j	ia	21				〔si3bi3～〕蟬$								
+							飞	飞				si3～jaa4〕蟬$	p	i	33				si3～jaa4〕蟬$								
+							斯	斯				～bi3jaa4〕蟬$	s	i	33				～bi3jaa4〕蟬$								
 							□	□				〔～蔥〕蕎頭$	p	u	23				〔～蔥〕蕎頭$								
 							□	□				喫：『～飽飯了』$	l	iɛʔ	5				喫：『～飽飯了』$								
 							□	□				〔～seei3〕總是：『長年～到外低做事』$	k	u	23				〔～seei3〕總是：『長年～到外低做事』$								
@@ -5734,15 +5737,15 @@
 							□	□				no1suong1，嫌弃	s	uɔŋ	45				no1suong1，嫌弃								
 							□	□				ngah3，意思是腥	ŋ	ɐʔ	3				ngah3，意思是腥								
 							□	□				tuei1奸，偷懒	tʰ	uei	45				tuei1奸，偷懒								
-							老	□				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	l	ɔ	45				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
-							虎	□				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	h	u	45				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
-							大	□				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	t	a	23				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
-							舅	□				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	k	iou	23				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
+							老	老				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	l	ɔ	45				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
+							虎	虎				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	h	u	45				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
+							大	大				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	t	a	23				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
+							舅	舅				螳螂读lo1hu1daa2gio2，老虎大舅，官话音	k	iou	23				螳螂读lo1hu1daa2gio2，老虎大舅，官话音								
 							□	□				塞牙,sieh3牙	s	iɛʔ	3				塞牙,sieh3牙								
 							□	□				faah3,拍	f	aʔ	3				faah3,拍								
 							□	□				用工具把表皮剥开	tsʰ	iŋ	45				用工具把表皮剥开								
 							□	□				kyu1靠,用身体压着	kʰ	y	45				kyu1靠,用身体压着								
-							背	□				红背bu2菜	p	u	23				红背bu2菜								
+							背	背				红背bu2菜	p	u	23				红背bu2菜								
 							□	□				水杨梅 水bi1zi1	p	i	45				水杨梅 水bi1zi1								
 							□	□				水杨梅 水bi1zi1	ts	i	45				水杨梅 水bi1zi1								
 							□	□				冻疮	t	ʊŋ	21				冻疮								
@@ -5756,9 +5759,9 @@
 							□	□				①feang4liang4（边横）边横	l	iaŋ	21				①feang4liang4（边横）边横								
 							□	□				底横竹（内横）waan4luong3	w	an	21				底横竹（内横）waan4luong3								
 							□	□				底横竹（内横）waan4luong3	l	uɔŋ	21				底横竹（内横）waan4luong3								
-							猄	□					k	əŋ	45												
-							麂	□					k	i	23												
-							鳡	□					k	əŋ	23												
+							猄	猄					k	əŋ	45												
+							麂	麂					k	i	23												
+							鳡	鳡					k	əŋ	23												
 							□	□				惨白，lia白	l	ia	33				惨白，lia白								
 							□	□				密封的包好	k	u	23				密封的包好								
 							□	□				睾丸	kʰ	ɔ	45				睾丸								
@@ -5773,3 +5776,7 @@
 							□	□				～～,不停	m	i	21				～～,不停								
 							□	□				动词+～，动词个不停	m	ei	21				动词+～，动词个不停								
 							□	□				回声		ʊŋ	33				回声								
+							□	□				桃金娘，za2si4崽	ts	a	23				桃金娘，za2si4崽								
+							□	□				桃金娘，za2si4崽	s	i	21				桃金娘，za2si4崽								
+							冇	冇					m	ou	23												
+							佢	佢					h	i	33												

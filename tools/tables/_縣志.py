@@ -172,6 +172,10 @@ class 表(_表):
 		elif 名 in ("通州鄉音字匯",):
 			if 行.startswith("#"): return
 			行 = 自.增加調類(行)
+		elif 名 in ("義烏佛堂",):
+			if 行.startswith("声母"): return
+			行 = 行.replace("\t", "", 1)
+			行 = 自.增加調類(行).replace("[0]", "[10]").replace("[9]", "[0]").replace("[10]", "[9]")
 		elif 名 in ("井陘",):
 			if 行.startswith("韵母"): return
 			列 = 行.split("\t", 2)
