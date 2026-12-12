@@ -74561,7 +74561,7 @@
       "type": "Feature",
       "properties": {
         "marker-color": "#A5C24E",
-        "marker-size": "medium",
+        "marker-size": "small",
         "marker-symbol": "h",
         "title": "深圳橫崗",
         "語言": "深圳龍崗橫崗客家話",
@@ -74578,6 +74578,31 @@
         "coordinates": [
           114.215407,
           22.65441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#A5C24E",
+        "marker-size": "large",
+        "marker-symbol": "h",
+        "title": "深圳客家話",
+        "語言": "深圳客家話",
+        "地點": "廣東/深圳",
+        "地圖集二分區": "客家話－粤臺片－梅惠小片",
+        "音典分區": "閩－閩西－方言島",
+        "方言島": true,
+        "版本": "2026-12-10",
+        "作者": "陳志明",
+        "錄入人": "到格拉夫კ",
+        "字表來源": "《客家話大辭典寶安腔》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          113.88311,
+          22.55371
         ]
       }
     },
