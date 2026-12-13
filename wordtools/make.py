@@ -19,10 +19,11 @@ PROJECT = WORDTOOLS.parent
 sys.path.insert(0, str(PROJECT))
 
 from wordtools.tables._pipeline import read_source
-from wordtools.tables.source import text, validate_label, validate_source_filename
-from wordtools.tables.registry import ACTIVE, find_registry, ordered
+from wordtools.tables.source import ACTIVE, ordered, text, validate_label, validate_source_filename
 
 TABLES = WORDTOOLS / 'tables'
+REVIEW_FILENAME = '待校對.tsv'
+DETAILS_FILENAME = '_詞表詳情.json'
 DEFAULT_DB = PROJECT / 'app/src/main/assets/databases/worddict.db'
 INFO_FIELDS = ('語言', '簡稱', '地點', '方言島', '省', '市', '縣', '鎮', '村', '自然村',
                '行政區級別', '推薦人', '作者', '錄入人', '維護人', '詞條數')
@@ -196,8 +197,16 @@ def create_database(path, manifest, languages, entries, source_contents):
 
 
 def write_wordlists(directory, database, labels):
-    # Keep the original three fields; optional spelling is always the fourth.
+    filenames = {f'{label}.tsv'.casefold() for label in labels}
+    if REVIEW_FILENAME.casefold() in filenames or len(filenames) != len(labels):
+        raise ValueError('詞表簡稱會產生重複檔名或與待校對清單同名')
+
     directory.mkdir(parents=True, exist_ok=True)
+    try:
+        previous_labels = json.loads((directory / DETAILS_FILENAME).read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError):
+        previous_labels = {}
+
     with tempfile.TemporaryDirectory(prefix='tsv-', dir=directory) as staging:
         with closing(sqlite3.connect(database)) as db:
             for label in labels:
@@ -206,12 +215,17 @@ def write_wordlists(directory, database, labels):
                     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
                     writer.writerow(('#詞語', '音標', '解釋','拼音'))
                     writer.writerows(rows)
-        files = {path.name for path in Path(staging).iterdir()}
-        for name in files:
-            os.replace(Path(staging) / name, directory / name)
+        for path in Path(staging).iterdir():
+            os.replace(path, directory / path.name)
+
+    # The directory also contains reports and may contain files placed there by hand.
+    # Remove stale exports only when the previous build recorded that language.
+    if isinstance(previous_labels, dict):
         for path in directory.glob('*.tsv'):
-            if path.name not in files:
-                path.unlink()
+            if (path.name.casefold() not in filenames
+                    and path.name.casefold() != REVIEW_FILENAME.casefold()
+                    and path.stem in previous_labels):
+                path.unlink(missing_ok=True)
 
 
 def write_report(directory, summaries, review, languages, digest):
@@ -221,8 +235,8 @@ def write_report(directory, summaries, review, languages, digest):
                                     for row in summaries if row.get('skipped')],
                'languages': summaries, 'database_sha256': digest}
     (directory / 'build_report.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    (directory / '_詞表詳情.json').write_text(json.dumps(languages, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    with (directory / '待校對.tsv').open('w', encoding='utf-8-sig', newline='') as stream:
+    (directory / DETAILS_FILENAME).write_text(json.dumps(languages, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    with (directory / REVIEW_FILENAME).open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.writer(stream, delimiter='\t')
         writer.writerow(('簡稱', '來源檔案', '來源位置', '分類', '原因', '原文'))
         for label, filename, reason, origin in review:
@@ -231,6 +245,9 @@ def write_report(directory, summaries, review, languages, digest):
 
 def build(data, corrections, output, report_dir, source_base_url=''):
     data = data.resolve()
+    report_dir = report_dir.resolve()
+    if report_dir == data:
+        raise ValueError('詞表輸出目錄不能與來源目錄相同')
     languages, entries, review, summaries, source_contents = load_sources(data, corrections, source_base_url)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='worddict-', dir=output.parent) as staging:
@@ -239,7 +256,7 @@ def build(data, corrections, output, report_dir, source_base_url=''):
         digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
         checksum = candidate.with_suffix('.sha256')
         checksum.write_text(digest + '\n', encoding='ascii')
-        write_wordlists(report_dir / '詞表', candidate, languages)
+        write_wordlists(report_dir, candidate, languages)
         write_report(report_dir, summaries, review, languages, digest)
         os.replace(candidate, output)
         os.replace(checksum, output.with_suffix('.sha256'))
@@ -252,15 +269,22 @@ def main():
     parser.add_argument('--registry', type=Path, help='主工作簿或詞表檔案JSON；自動檢查更新並匹配來源')
     parser.add_argument('--corrections', type=Path, default=TABLES / '校對.tsv')
     parser.add_argument('--output', type=Path, default=DEFAULT_DB)
-    parser.add_argument('--report-dir', type=Path, default=TABLES / 'output')
+    parser.add_argument('--report-dir', type=Path, default=TABLES / 'output',
+                        help='整理後的各語言詞表及建庫報告目錄')
     parser.add_argument('--source-base-url', default='', help='已發布的來源 TXT／TSV 目錄網址（GitHub blob 路徑）')
     args = parser.parse_args()
     base_url = args.source_base_url.strip()
     try:
-        registry=args.registry or (find_registry() if args.data.resolve()==(TABLES/'data').resolve() else None)
-        if registry is not None:
+        has_local_converter = (WORDTOOLS / 'convert.py').is_file()
+        if args.registry is not None and not has_local_converter:
+            raise ValueError('指定檔案工作簿需要本機轉檔工具，版本庫可直接使用 data/_來源.json')
+        if has_local_converter and (args.registry is not None or args.data.resolve() == (TABLES / 'data').resolve()):
             from wordtools.convert import convert
-            convert(registry,WORDTOOLS/'originals',args.data,from_tsv=True)
+            from wordtools.tables.registry import find_registry
+
+            registry = args.registry or find_registry()
+            if registry is not None:
+                convert(registry, WORDTOOLS / 'originals', args.data, from_tsv=True)
         if base_url:
             parsed = urlsplit(base_url)
             if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.query or parsed.fragment:

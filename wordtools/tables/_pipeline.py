@@ -6,9 +6,7 @@ from itertools import groupby
 
 from .source import Entry, ImportResult, Origin
 from ._phonetics import HAN, TONES, CORNERS, normalize_reading, normalize_symbols, normalize_tone_numbers, reading, split_inline, syllable_count
-from .preprocess import resolve
-from .preprocess.base import Unit
-from ._jyutping import to_ipa
+from .preprocess.base import Unit, structured_tsv
 
 CATEGORY = re.compile(r'^[一二三四五六七八九十百]+[、．.]\s*(.+)$')
 
@@ -85,8 +83,15 @@ def read_source(path, metadata, corrections, content):
                 raise ValueError(f'{path.name} {position} 原文與校對表不符')
     if pending:
         raise ValueError(f'{path.name} 找不到校對位置：{", ".join(pending)}')
-    processor = resolve(path, metadata)
-    prepared = processor(units, metadata)
+    profile = metadata.get('預處理') or metadata.get('解析器') or metadata.get('詞表解析器')
+    if metadata['詞表格式'].upper() == 'TSV' and not profile:
+        prepared = structured_tsv(units, metadata)
+    else:
+        try:
+            from .preprocess import resolve
+        except ImportError as error:
+            raise ValueError('此來源需要本機預處理，請先整理為標準 TSV') from error
+        prepared = resolve(path, metadata)(units, metadata)
     result = ImportResult(review=prepared.review, excluded=excluded + prepared.excluded,
                           preprocessor=prepared.name, operations=prepared.operations,spelling_system=prepared.spelling_system)
     for candidate in prepared.candidates:
@@ -103,6 +108,7 @@ def read_source(path, metadata, corrections, content):
             head, ipa, note = (v.strip() for v in (head, ipa, note))
             spelling=candidate.spelling.strip()
             if candidate.reading_system=='jyutping':
+                from ._jyutping import to_ipa
                 spelling=ipa
                 try:
                     ipa=to_ipa(spelling)

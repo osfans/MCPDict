@@ -2,6 +2,9 @@
 from dataclasses import dataclass, field
 
 
+ACTIVE = {'已做', '重做'}
+
+
 @dataclass(frozen=True)
 class Origin:
     location: str
@@ -30,6 +33,10 @@ class ImportResult:
 
 def text(value):
     return '' if value is None else str(value).replace('\r\n', '\n').replace('\r', '\n').strip()
+
+
+def ordered(records):
+    return sorted(records, key=lambda record: text(record.get('音典排序')))
 
 
 def validate_label(label):
