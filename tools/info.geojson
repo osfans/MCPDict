@@ -7926,6 +7926,213 @@
       "type": "Feature",
       "properties": {
         "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城張集",
+        "語言": "虞城張集話",
+        "地點": "河南/商丘/虞城/張集",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-07-28",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.135221,
+          34.535335
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城大楊集",
+        "語言": "虞城大楊集話",
+        "地點": "河南/商丘/虞城/大楊集",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-07-29",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.09348,
+          34.477335
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城李老家",
+        "語言": "虞城李老家話",
+        "地點": "河南/商丘/虞城/李老家",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-07-30",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.885931,
+          34.459163
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城田廟",
+        "語言": "虞城田廟話",
+        "地點": "河南/商丘/虞城/田廟",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-07-31",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.978006,
+          34.570468
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城鄭集",
+        "語言": "虞城鄭集話",
+        "地點": "河南/商丘/虞城/鄭集",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-08-01",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.94686,
+          34.38171
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城站集",
+        "語言": "虞城站集話",
+        "地點": "河南/商丘/虞城/站集",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-08-02",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.870743,
+          34.227825
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城店集",
+        "語言": "虞城店集話",
+        "地點": "河南/商丘/虞城/店集",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-08-03",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.736432,
+          34.251455
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "虞城芒種橋",
+        "語言": "虞城芒種橋話",
+        "地點": "河南/商丘/虞城/芒種橋",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2026-08-04",
+        "錄入人": "DaiDzao",
+        "字表來源": "《虞城方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.723986,
+          34.300573
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
+        "marker-size": "medium",
+        "marker-symbol": "b",
+        "title": "永城",
+        "語言": "永城話",
+        "地點": "河南/商丘/永城",
+        "地圖集二分區": "中原官話－商阜片",
+        "音典分區": "華北－淮海－徐淮",
+        "版本": "2025-06-07",
+        "錄入人": "ResoundYB",
+        "字表來源": "#语保工程采录展示平台#"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.467349,
+          33.940313
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F5B3B3",
         "marker-size": "medium",
         "marker-symbol": "b",
         "title": "長垣",
@@ -8411,29 +8618,6 @@
         "marker-color": "#F5B3B3",
         "marker-size": "medium",
         "marker-symbol": "b",
-        "title": "永城",
-        "語言": "永城話",
-        "地點": "河南/商丘/永城",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2025-06-07",
-        "錄入人": "ResoundYB",
-        "字表來源": "#语保工程采录展示平台#"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          116.467349,
-          33.940313
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "medium",
-        "marker-symbol": "b",
         "title": "界首",
         "語言": "界首話",
         "地點": "安徽/阜陽/界首/田營",
@@ -8727,190 +8911,6 @@
         "coordinates": [
           114.749753,
           32.350422
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城張集",
-        "語言": "虞城張集話",
-        "地點": "河南/商丘/虞城/張集",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-07-28",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          116.135221,
-          34.535335
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城大楊集",
-        "語言": "虞城大楊集話",
-        "地點": "河南/商丘/虞城/大楊集",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-07-29",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          116.09348,
-          34.477335
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城李老家",
-        "語言": "虞城李老家話",
-        "地點": "河南/商丘/虞城/李老家",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-07-30",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.885931,
-          34.459163
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城田廟",
-        "語言": "虞城田廟話",
-        "地點": "河南/商丘/虞城/田廟",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-07-31",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.978006,
-          34.570468
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城鄭集",
-        "語言": "虞城鄭集話",
-        "地點": "河南/商丘/虞城/鄭集",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-08-01",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.94686,
-          34.38171
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城站集",
-        "語言": "虞城站集話",
-        "地點": "河南/商丘/虞城/站集",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-08-02",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.870743,
-          34.227825
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城店集",
-        "語言": "虞城店集話",
-        "地點": "河南/商丘/虞城/店集",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-08-03",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.736432,
-          34.251455
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#F5B3B3",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "虞城芒種橋",
-        "語言": "虞城芒種橋話",
-        "地點": "河南/商丘/虞城/芒種橋",
-        "地圖集二分區": "中原官話－商阜片",
-        "音典分區": "華北－河南－豫東",
-        "版本": "2026-08-04",
-        "錄入人": "DaiDzao",
-        "字表來源": "《虞城方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.723986,
-          34.300573
         ]
       }
     },
@@ -71749,6 +71749,28 @@
         "coordinates": [
           116.676183,
           25.734914
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#A5C24E",
+        "marker-size": "small",
+        "marker-symbol": "h",
+        "title": "連城朱餘",
+        "語言": "連城隔川朱餘話",
+        "地點": "福建/龍巖/連城/隔川/朱餘",
+        "地圖集二分區": "客家話－汀州片",
+        "音典分區": "閩－閩西－中",
+        "錄入人": "anaqala,adsin,tomzzy,兔囝",
+        "字表來源": "《A Gerchuan Juyu Dialect Notebook》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.753882,
+          25.754097
         ]
       }
     },
