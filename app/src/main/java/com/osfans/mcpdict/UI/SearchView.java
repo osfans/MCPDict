@@ -34,6 +34,7 @@ public class SearchView extends ConstraintLayout {
     private final MultiAutoCompleteTextView editText;
     private final View clearButton, searchButton;
     private final ImageButton buttonKeyboard;
+    private boolean persistQuery = true;
 
     public SearchView(Context context) {
         this(context, null);
@@ -186,7 +187,20 @@ public class SearchView extends ConstraintLayout {
     }
 
     private void saveQuery(String query) {
-        Pref.putInput(query);
+        if (persistQuery) Pref.putInput(query);
+    }
+
+    public void setPersistQuery(boolean persist) {
+        persistQuery = persist;
+    }
+
+    public void setAutoCompleteEnabled(boolean enabled) {
+        editText.setAdapter(enabled ? new HzAdapter(getContext()) : null);
+        editText.setTokenizer(enabled ? new HanZi.Tokenizer() : null);
+    }
+
+    public void setHintResource(int resId) {
+        editText.setHint(resId);
     }
 
     public void setHint(int position) {

@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Word-list page (separate future database) -->
     <string name="wordlist">📚 詞表</string>
     <string name="wordlist_back_to_dictionary">↩️ 字表</string>
-    <string name="wordlist_database_pending">數據庫正在建設中……</string>
-    <string name="wordlist_exit_compact">退出精簡界面</string>
     <string name="search_word_hint">輸入漢字或解釋</string>
+    <string name="word_globe" translatable="false">🌏</string>
+    <string name="word_head_map_label">查看「%1$s」的方言分布</string>
+    <string name="word_no_matches">未找到符合條件的詞條。</string>
     <string name="word_island">方言島</string>
-    <string name="word_mode_by_word">按詞條顯示</string>
-    <string name="word_mode_by_language">按語言顯示</string>
+    <string name="pref_key_word_input" translatable="false">WORD_INPUT</string>
+    <string name="pref_key_word_language" translatable="false">WORD_LANGUAGE</string>
+    <string name="pref_key_word_filter" translatable="false">WORD_FILTER</string>
+    <string name="pref_key_word_island" translatable="false">WORD_ISLAND</string>
     <string name="pref_key_word_fullscreen" translatable="false">WORD_FULLSCREEN</string>
+    <string name="pref_key_word_province" translatable="false">WORD_PROVINCE</string>
+    <string name="pref_key_word_area_level" translatable="false">WORD_AREA_LEVEL</string>
+    <string name="pref_key_word_division" translatable="false">WORD_DIVISION</string>
+    <string name="pref_key_word_recommend" translatable="false">WORD_RECOMMEND</string>
+    <string name="pref_key_word_editor" translatable="false">WORD_EDITOR</string>
     <string-array name="pref_entries_word_filters">
         <item>顯示全部</item>
         <item>當前語言</item>
@@ -18,4 +27,20 @@
         <item>行政區</item>
         <item>維護人</item>
     </string-array>
+    <string name="word_load_error">詞表查詢失敗，請檢查資料庫與查詢條件。</string>
+    <string name="word_scheme_store" translatable="false">WORD_SCHEMES</string>
+    <string name="word_scheme_current" translatable="false">WORD_SCHEME_CURRENT</string>
+    <string name="word_scheme_scope" translatable="false">WORD_SCHEME_SCOPE</string>
+    <string name="word_scheme_colors" translatable="false">WORD_SCHEME_COLORS</string>
+    <string name="word_display_by_language" translatable="false">WORD_DISPLAY_BY_LANGUAGE</string>
+    <string name="word_show_spelling" translatable="false">WORD_SHOW_SPELLING</string>
+    <string name="word_show_spelling_title">顯示拼音</string>
+    <string name="word_mode_by_word">按詞條顯示</string>
+    <string name="word_mode_by_language">按語言顯示</string>
+    <string name="wordlist_languages">已收錄詞表</string>
+    <string name="wordlist_view_complete">查看完整詞表</string>
+    <string name="wordlist_complete_title">%1$s・完整詞表</string>
+    <string name="wordlist_save_tsv">儲存 TSV</string>
+    <string name="wordlist_saved">已儲存完整詞表。</string>
+    <string name="wordlist_save_failed">無法儲存完整詞表。</string>
 </resources>

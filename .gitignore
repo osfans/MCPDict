@@ -25,3 +25,7 @@ __pycache__
 info.html
 sim.html
 signingkey.jks
+wordtools/.registry-source
+wordtools/originals/
+wordtools/tables/output/
+app/src/main/assets/databases/worddict.sha256

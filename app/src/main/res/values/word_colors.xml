@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="word_head_color">#B71C1C</color>
+    <color name="word_inline_head_color">#1565C0</color>
+</resources>
