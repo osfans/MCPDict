@@ -20,6 +20,8 @@ import org.osmdroid.views.MapView;
 public class Marker extends org.osmdroid.views.overlay.Marker {
     TextPaint mIPAPaint;
     String mIPA;
+    private boolean countLabel;
+    private boolean dotOnly;
     int mSize;
     Drawable mIconDot, mIconName;
     float mBaseline;
@@ -121,6 +123,18 @@ public class Marker extends org.osmdroid.views.overlay.Marker {
         makeIcon();
     }
 
+    /** Word maps display only an integer below the point at every zoom level. */
+    public void setCountLabel(int count) {
+        mIPA=Integer.toString(Math.max(0,count));
+        countLabel=true;
+    }
+
+    /** Keep the dot at all zoom levels for a single headword's distribution. */
+    void setDotOnly() {
+        dotOnly = true;
+        setIcon(mIconDot);
+    }
+
     private boolean isIPAVisible(double d) {
         return d >= 11 - mSize * mSize / 7d;
     }
@@ -131,6 +145,7 @@ public class Marker extends org.osmdroid.views.overlay.Marker {
 
     public void draw(final Canvas c, final MapView mapView, boolean shadow) {
         super.draw(c, mapView, shadow);
+        if (dotOnly) return;
         Point p = this.mPositionPixels;  // already provisioned by Marker
         double level = mapView.getZoomLevelDouble();
         boolean visible = isIPAVisible(level);
@@ -139,7 +154,7 @@ public class Marker extends org.osmdroid.views.overlay.Marker {
             setIcon(newIcon);
         }
         if (TextUtils.isEmpty(mIPA)) return;
-        if (isIPAVisible(level + 1.5)) {
+        if (countLabel || isIPAVisible(level + 1.5)) {
             c.drawText(mIPA, p.x, p.y + getTextLabelFontSize() + mBaseline / 2, mIPAPaint);
         }
     }

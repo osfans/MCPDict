@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import json, os, re, sys
+import json, os, re, sys, glob
 from openpyxl import load_workbook
 from .__init__ import s2t
 
@@ -14,6 +14,19 @@ FeatureCollection = {
 	"type": "FeatureCollection",
 	"features": []
 }
+
+def findSourceFiles(name):
+	"""Shared filename candidates; preserve the character reader's sequence."""
+	候選 = [name, name.replace("\\[", "[").replace("\\]", "]"),
+		name.replace("[[]", "[").replace("[]]", "]")]
+	for n in 候選:
+		if g := glob.glob(n): return g
+		if g := glob.glob(glob.escape(n)): return g
+		for suffix in ("([0-9])", "([0-9][0-9])", " ([0-9])", " ([0-9][0-9])", "[0-9]*", "*"):
+			if g := glob.glob(re.sub(r"(\.[^.]+)$", suffix + r"\1", n)): return g
+		if g := glob.glob(re.sub(r"(\.[^.]+)$", r"*\1", glob.escape(n))): return g
+	return None
+
 
 def 過時():
 	if not os.path.exists(spath): return False
@@ -146,13 +159,15 @@ def refreshXlsx(filename):
 def normFQ(s):
 	return s2t(s).rstrip("-").replace("-", "－")
 
-def 加載(省=None):
-	if not 省 and not 過時():
+def 加載(省=None, *, workbook=None, sheet=None, save=True):
+	# Wordlists call this exact same normalization with an in-memory worksheet.
+	if workbook is None and not 省 and not 過時():
 		return json.load(open(tpath,encoding="U8"))
 	d = dict()
 	# refreshXlsx(spath)
-	wb = load_workbook(spath)
-	sheet = wb.worksheets[0]
+	wb = workbook if workbook is not None else load_workbook(spath)
+	sheet = sheet if sheet is not None else wb.worksheets[0]
+	features = FeatureCollection if workbook is None else {"type": "FeatureCollection", "features": []}
 	lineCount = 0
 	fields = []
 	# 音典顔色分區 = dict()
@@ -188,7 +203,8 @@ def 加載(省=None):
 		字聲韻調註列名 = 列["字聲韻調註列名"].upper().replace("[", ",").replace("]", ",")
 		字表格式 = 列["字表格式"]
 		if 字表格式 == "縣志" and 字聲韻調註列名: 字表格式 = "跳跳老鼠"
-		經緯度 = normJW(語言, 列["百度經緯度"])
+		# 舊版詞表檔案使用「經緯度」，新版檔案優先採用百度經緯度。
+		經緯度 = normJW(語言, 列["百度經緯度"] if "百度經緯度" in 列 else 列["經緯度"])
 		方言島 = 列["方言島"] == "☑"
 		作者 = normNames(列["出處作者(錄入人不是作者)"])
 		錄入人 = normNames(列["錄入人"])
@@ -338,9 +354,10 @@ def 加載(省=None):
 		for i in ["語言", "地點", "地圖集二分區", "音典分區", "歷史音", '方言島', '版本', '作者', '錄入人', '維護人', "發音合作人", '字表修改情況', '字表品質', '字表品質説明', '字表來源', '參考文獻', '補充閲讀']:
 			if d[簡稱].get(i):
 				Feature["properties"][i] = d[簡稱][i]
-		FeatureCollection["features"].append(Feature)
+		features["features"].append(Feature)
 	geojsonpath = os.path.join(curdir, "..", "info.geojson")
-	if os.path.exists(geojsonpath):
-		json.dump(FeatureCollection, fp=open(geojsonpath, "w",encoding="U8",newline="\n"),ensure_ascii=False,indent=2)
-	json.dump(d, fp=open(tpath,"w",encoding="U8",newline="\n"),ensure_ascii=False,indent=2)
+	if save:
+		if os.path.exists(geojsonpath):
+			json.dump(features, fp=open(geojsonpath, "w",encoding="U8",newline="\n"),ensure_ascii=False,indent=2)
+		json.dump(d, fp=open(tpath,"w",encoding="U8",newline="\n"),ensure_ascii=False,indent=2)
 	return d

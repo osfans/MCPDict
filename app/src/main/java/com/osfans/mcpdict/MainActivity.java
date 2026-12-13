@@ -21,6 +21,7 @@ import com.osfans.mcpdict.UI.MapView;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.Favorite.UserDB;
 import com.osfans.mcpdict.Util.App;
+import com.osfans.mcpdict.wordlist.WordFragment;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -39,15 +40,41 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
+        boolean inWordList = mPager != null && mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
         MenuItem wordList = menu.findItem(R.id.menu_item_wordlist);
         if (wordList != null) {
-            wordList.setTitle(isWordListPage() ? R.string.wordlist_back_to_dictionary : R.string.wordlist);
+            wordList.setTitle(inWordList ? R.string.wordlist_back_to_dictionary : R.string.wordlist);
         }
+        prepareWordToolbarAction(menu.findItem(R.id.menu_item_info), inWordList);
+        prepareWordToolbarAction(menu.findItem(R.id.menu_item_home), inWordList);
         return super.onPrepareOptionsMenu(menu);
     }
 
-    private boolean isWordListPage() {
-        return mPager != null && mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
+    private void prepareWordToolbarAction(MenuItem item, boolean inWordList) {
+        if (item == null) return;
+        if (!inWordList) {
+            item.setActionView(null);
+            item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+            return;
+        }
+        android.widget.TextView action = new androidx.appcompat.widget.AppCompatTextView(this);
+        action.setTextAppearance(androidx.appcompat.R.style.TextAppearance_AppCompat_Widget_ActionBar_Menu);
+        action.setText(item.getTitle());
+        action.setGravity(android.view.Gravity.CENTER);
+        int size = Math.round(48 * getResources().getDisplayMetrics().density);
+        action.setLayoutParams(new android.view.ViewGroup.LayoutParams(size,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        action.setMinHeight(size);
+        android.util.TypedValue background = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(androidx.appcompat.R.attr.selectableItemBackgroundBorderless, background, true)) {
+            action.setBackgroundResource(background.resourceId);
+        }
+        action.setContentDescription(item.getTitle());
+        action.setFocusable(true);
+        action.setOnClickListener(view -> onOptionsItemSelected(item));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(action, item.getTitle());
+        item.setActionView(action);
+        item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
     }
 
     @Override
@@ -60,7 +87,8 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_info) {
-            App.info(this, "");
+            if (getCurrentFragment() instanceof WordFragment wordFragment) wordFragment.showInfo();
+            else App.info(this, "");
             return true;
         }
         if (id == R.id.menu_item_help) {
@@ -79,14 +107,17 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_map) {
-            new MapView(this, "").show();
+            if(getCurrentFragment() instanceof WordFragment wordFragment)wordFragment.showMap();
+            else new MapView(this, "").show();
+            return true;
         }
         if (id == R.id.menu_item_favorite) {
             if (mPager.getCurrentItem() != PagerAdapter.PAGE.FAVORITE.ordinal()) mPager.setCurrentItem(PagerAdapter.PAGE.FAVORITE.ordinal());
             return true;
         }
         if (id == R.id.menu_item_wordlist) {
-            PagerAdapter.PAGE target = isWordListPage() ? PagerAdapter.PAGE.DICTIONARY : PagerAdapter.PAGE.WORD;
+            boolean inWordList = mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
+            PagerAdapter.PAGE target = inWordList ? PagerAdapter.PAGE.DICTIONARY : PagerAdapter.PAGE.WORD;
             mPager.setCurrentItem(target.ordinal(), false);
             return true;
         }
@@ -151,9 +182,7 @@ public class MainActivity extends AppCompatActivity {
         mPager = findViewById(R.id.pager);
         mPager.setUserInputEnabled(true);
         mPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override public void onPageSelected(int position) {
-                invalidateOptionsMenu();
-            }
+            @Override public void onPageSelected(int position) { invalidateOptionsMenu(); }
         });
         initAdapter();
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Change this value to adjust word headings without changing character results. -->
+    <dimen name="word_head_text_size">18sp</dimen>
+    <dimen name="word_text_size">14sp</dimen>
+    <dimen name="word_label_width">56sp</dimen>
+    <dimen name="word_label_height">24sp</dimen>
+    <!-- Extra space between result text and the right edge, in both display modes. -->
+    <dimen name="word_result_padding_end">9dp</dimen>
+</resources>

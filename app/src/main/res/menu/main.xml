@@ -1,6 +1,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/menu_item_map"
+        android:title="@string/map"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_item_info"
         android:title="@string/info"
         app:showAsAction="ifRoom" />
@@ -13,10 +17,6 @@
         app:showAsAction="never"
         android:icon="@android:drawable/ic_menu_preferences"
         android:title="@string/settings" />
-    <item
-        android:id="@+id/menu_item_map"
-        android:title="@string/map"
-        app:showAsAction="never" />
     <item
         android:id="@+id/menu_item_favorite"
         android:title="@string/favorite"

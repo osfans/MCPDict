@@ -945,9 +945,38 @@ public class DB extends SQLiteAssetHelper {
         return getFieldByLabel(label, LANGUAGE);
     }
 
+    /** Shared language-info layout, originally used by the character-table introduction. */
+    public static String formatLanguageInfo(String language, Iterable<String> fields,
+            java.util.function.Function<String, String> readField,
+            java.util.function.BiFunction<String, String, String> renderValue) {
+        StringBuilder result = new StringBuilder();
+        result.append(String.format(Locale.getDefault(), "<b>%s</b>：%s<br>",
+                Pref.getString(R.string.name), language));
+        for (String field : fields) {
+            if (TextUtils.isEmpty(field)) {
+                result.append("<br>");
+                continue;
+            }
+            String value = readField.apply(field);
+            if (TextUtils.isEmpty(value) || value.contentEquals("/")) continue;
+            if (field.endsWith(_FQ)) {
+                value = value.replace(",", " ,").trim();
+                if (!field.contentEquals("音典分區")) value = value.split(",")[0].trim();
+                if (TextUtils.isEmpty(value)) continue;
+            }
+            result.append(String.format(Locale.getDefault(), "<b>%s</b>：%s<br>",
+                    field, renderValue.apply(field, value)));
+        }
+        return result.toString();
+    }
+
     public static String getIntro(String language) {
+        return getIntro(language, true);
+    }
+
+    private static String getIntro(String language, boolean respectCharacterFilter) {
         if (db == null) return "";
-        if (TextUtils.isEmpty(language) || Pref.getFilter() == FILTER.HZ) language = HZ;
+        if (TextUtils.isEmpty(language) || (respectCharacterFilter && Pref.getFilter() == FILTER.HZ)) language = HZ;
         String intro = TextUtils.isEmpty(language) ? "" : getFieldByLanguage(language, "說明");
         if (isLanguageHZ(language)) {
             StringBuilder sb = new StringBuilder();
@@ -958,32 +987,15 @@ public class DB extends SQLiteAssetHelper {
             sb.append(intro);
             intro = sb.toString();
         } else {
-            StringBuilder sb = new StringBuilder();
-            sb.append(String.format(Locale.getDefault(), "<b>%s</b>：%s<br>", Pref.getString(R.string.name), language));
+            String selectedLanguage = language;
             ArrayList<String> fields = new ArrayList<>(Arrays.asList("地點", "經緯度"));
             fields.addAll(Arrays.asList(FQ_COLUMNS));
             fields.addAll(Arrays.asList("音典過渡分區", "字數", "□數", SYLLABLES, "不帶調音節數", "", "作者", "錄入人", "維護人", "版本", "文件名", "字表來源", "參考文獻", "補充閲讀", "發音合作人", "字表修改情況", "字表品質", "字表品質説明", ""));
-            for (String field: fields) {
-                if (TextUtils.isEmpty(field)) sb.append("<br>");
-                String value = getFieldByLanguage(language, field);
-                if (!TextUtils.isEmpty(value) && !value.contentEquals("/")) {
-                    if (field.endsWith(_FQ)) {
-                        value = value.replace(","," ,").trim();
-                        if (!field.contentEquals("音典分區")) value = value.split(",")[0].trim();
-                        if (TextUtils.isEmpty(value)) continue;
-                    }
-                    String s = value;
-                    if (field.contentEquals("文件名")) {
-                        try {
-                            s = String.format("<a href=\"https://github.com/osfans/MCPDict/blob/master/tools/tables/data/%s\">%s</a>", value, value);
-                        } catch (Exception ignore) {
-                        }
-                    }
-                    sb.append(String.format(Locale.getDefault(), "<b>%s</b>：%s<br>", field, s));
-                }
-            }
-            sb.append(intro.replace("\n", "<br>"));
-            intro = sb.toString();
+            intro = formatLanguageInfo(language, fields,
+                    field -> getFieldByLanguage(selectedLanguage, field),
+                    (field, value) -> field.contentEquals("文件名")
+                            ? String.format("<a href=\"https://github.com/osfans/MCPDict/blob/master/tools/tables/data/%s\">%s</a>", value, value)
+                            : value) + intro.replace("\n", "<br>");
         }
         return intro;
     }
@@ -1085,9 +1097,17 @@ public class DB extends SQLiteAssetHelper {
     }
 
     public static String getLanguageIntro(String language) {
+        return getLanguageIntro(language, true);
+    }
+
+    public static String getLanguageIntroForWord(String language) {
+        return getLanguageIntro(language, false);
+    }
+
+    private static String getLanguageIntro(String language, boolean respectCharacterFilter) {
         initArrays();
         if (TextUtils.isEmpty(language)) language = Pref.getLanguage();
-        String intro = getIntro(language);
+        String intro = getIntro(language, respectCharacterFilter);
         StringBuilder sb = new StringBuilder().append(intro);
         String[] fields = new String[]{"音系說明", "解析日志", "同音字表"};
         for (String field: fields) {

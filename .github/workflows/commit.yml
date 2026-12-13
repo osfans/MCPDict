@@ -44,7 +44,15 @@ jobs:
         touch tables/output/_詳情.json
         python3 make.py -c -i
         popd
-    
+
+    - name: Create word database
+      env:
+        WORD_SOURCE_BASE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/wordtools/tables/data/
+      run: |
+        python3 -m pip install -r wordtools/requirements.txt
+        python3 wordtools/convert.py --from-tsv
+        python3 wordtools/make.py --source-base-url "$WORD_SOURCE_BASE_URL"
+
     - name: Git Status
       run: |
         git config --global core.quotepath false

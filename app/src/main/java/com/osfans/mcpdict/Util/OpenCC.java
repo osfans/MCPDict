@@ -15,6 +15,7 @@ import java.util.Set;
 
 public class OpenCC {
     private static final String NAME = "opencc";
+    private static boolean initialized;
     private static final String[] CONFIGS = new String[] {
             "hk2s","hk2t","s2hk","s2t","s2tw","s2twp","t2hk","t2s","t2tw","tw2s","tw2sp","tw2t"
     };
@@ -35,6 +36,7 @@ public class OpenCC {
     }
 
     public static String[] convertAll(String input) {
+        initOpenCC();
         Set<String> set = new HashSet<>();
         if (TextUtils.isEmpty(input)) input = "";
         set.add(input);
@@ -51,7 +53,8 @@ public class OpenCC {
         System.loadLibrary(NAME);
     }
 
-    public static void initOpenCC() {
+    public static synchronized void initOpenCC() {
+        if(initialized) return;
         try {
             AssetManager assetManager = App.getContext().getAssets();
             String[] names = assetManager.list(NAME);
@@ -71,6 +74,7 @@ public class OpenCC {
                     if (!ret) Log.e(NAME, "delete failed.");
                 }
             }
+            initialized=true;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

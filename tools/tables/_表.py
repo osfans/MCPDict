@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from tables import *
+from tables._詳情 import findSourceFiles
 import os, re, sys
 import logging
 from collections import defaultdict, OrderedDict
@@ -274,21 +275,7 @@ class 表:
 			if g := 自.find(name): return g
 		if os.sep not in name:
 			name = 自.全路徑(name)
-		候選 = [
-			name,
-			name.replace("\\[", "[").replace("\\]", "]"),
-			name.replace("[[]", "[").replace("[]]", "]"),
-		]
-		for n in 候選:
-			if g := glob.glob(n): return g
-			if g := glob.glob(glob.escape(n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", "([0-9])\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", "([0-9][0-9])\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", " ([0-9])\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", " ([0-9][0-9])\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", "[0-9]*\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", "*\\1", n)): return g
-			if g := glob.glob(re.sub("(\\.[^.]+)$", "*\\1", glob.escape(n))): return g
+		if g := findSourceFiles(name): return g
 		if isValidSrc(name) and 自.文件名:
 			tmp = 自.文件名
 			自.文件名 = getSrcName(自.文件名, 自.頁名)

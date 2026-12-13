@@ -51,6 +51,7 @@ public class MapView extends org.osmdroid.views.MapView {
     List<String> levels = Arrays.asList("province", "city"); //"district"
     final transient Object lock = new Object();
     private JSONArray mComparisonData = null;
+    private java.util.function.Consumer<String> wordPointClick;
     private static final int HISTORICAL_LAYER = 1;
     private static final int ISLAND_LAYER = 2;
     private boolean thematicMap;
@@ -155,6 +156,13 @@ public class MapView extends org.osmdroid.views.MapView {
     public static void showComparisonThematic(Context context, JSONArray points, CharSequence title,
                                               String[] labels, int[] colors) {
         new MapView(context, points, true, labels.length).showDialog(title, labels, colors);
+    }
+
+    public static void showWords(Context context,JSONArray points,CharSequence title,
+                                 java.util.function.Consumer<String> pointClick) {
+        MapView map=new MapView(context,points);
+        map.wordPointClick=pointClick;
+        map.showDialog(title,new String[0],new int[0]);
     }
 
     public void show() {
@@ -551,14 +559,17 @@ public class MapView extends org.osmdroid.views.MapView {
                         coordinate,
                         size,
                         color,
-                        color,
+                        row.optInt("subColor",color),
                         "",
                         detail
                 );
 
+                if (row.has("matchCount")) marker.setCountLabel(row.optInt("matchCount"));
+                else if (row.has("wordLabel")) marker.setDotOnly();
                 org.json.JSONArray parts=row.optJSONArray("colors");
                 if(parts!=null){java.util.List<Integer> palette=new java.util.ArrayList<>();for(int j=0;j<parts.length();j++)palette.add(parts.optInt(j));marker.setThematicColors(palette);}
                 marker.setOnMarkerClickListener((marker1, mapView) -> {
+                    if(wordPointClick!=null&&row.has("wordLabel")){wordPointClick.accept(row.optString("wordLabel"));return true;}
                     android.app.Dialog detailDialog=new AlertDialog.Builder(getContext())
                             .setTitle(marker1.getTitle())
                             .setMessage(marker1.getSnippet())
