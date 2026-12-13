@@ -26,6 +26,8 @@ import java.util.*;
 
 /** Independent, read-only word database. All language metadata comes from its registry. */
 public final class WordDB {
+    public enum SearchField { HEADWORD, READING, COMMENT }
+
     public static final int COL_WORD=0, COL_LANG=1, COL_IPA=2, COL_NOTE=3, COL_SPELLING=4;
     private static SQLiteDatabase database;
     private static final Map<String,Map<String,String>> info=new LinkedHashMap<>();
@@ -184,26 +186,98 @@ public final class WordDB {
         if(normalized.equals("村級")) return actual.equals("村");
         return false;
     }
+    private static String resolveLanguage(String name) {
+        if (name.isEmpty()) return null;
+        Set<String> variants = new HashSet<>(Arrays.asList(OpenCC.convertAll(name)));
+        String matched = null;
+        for (Map.Entry<String,Map<String,String>> entry : info.entrySet()) {
+            if (variants.contains(entry.getKey()) || variants.contains(entry.getValue().get("語言"))) {
+                if (matched != null) return null;
+                matched = entry.getKey();
+            }
+        }
+        return matched;
+    }
+
+    private static final String TONE_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+    private static final String TONE_MARKS = "0123456789" + TONE_DIGITS + "˥˦˧˨˩꜒꜓꜔꜕꜖꜀꜁꜂꜃꜄꜅꜆꜇";
+    // A leading ] in a SQLite GLOB set is literal. Pad each reading so its ends also match a space.
+    private static final String SOUND_BOUNDARY = "[] [()（）/;；,，、…—⁽⁾.。·•∙|｜⁻-]";
+
+    private static void readingCondition(StringBuilder sql, List<String> args, String input) {
+        Set<String> patterns = new LinkedHashSet<>();
+        for (String token : input.split("[\\s,，]+")) {
+            if (token.endsWith("?")) token = token.substring(0, token.length() - 1);
+            if (token.isEmpty()) continue;
+            StringBuilder pattern = new StringBuilder();
+            boolean toned = false;
+            for (int i = 0; i < token.length(); i++) {
+                char c = token.charAt(i);
+                toned |= TONE_MARKS.indexOf(c) >= 0;
+                int digit = Character.digit(c, 10);
+                if (digit < 0) digit = TONE_DIGITS.indexOf(c);
+                if (digit >= 0) {
+                    pattern.append('[').append(digit).append(TONE_DIGITS.charAt(digit)).append(']');
+                } else if (c == 'g' || c == 'ɡ') {
+                    pattern.append("[gɡ]");
+                } else if (c == '-' || c == '⁻') {
+                    pattern.append("[⁻-]");
+                } else if (c == '*' || c == '?' || c == '[') {
+                    pattern.append('[').append(c).append(']');
+                } else {
+                    pattern.append(c);
+                }
+            }
+            String start = "*" + SOUND_BOUNDARY;
+            patterns.add(start + pattern + SOUND_BOUNDARY + "*");
+            if (!toned) {
+                patterns.add(start + pattern + "[" + TONE_MARKS + "]*");
+                patterns.add(start + "[꜀꜁꜂꜃]" + pattern + SOUND_BOUNDARY + "*");
+            }
+        }
+        if (patterns.isEmpty()) {
+            sql.append(" AND 0");
+            return;
+        }
+        sql.append(" AND EXISTS (SELECT 1 FROM json_each(?) AS pattern")
+                .append(" WHERE (' ' || w.讀音 || ' ') GLOB pattern.value)");
+        args.add(new org.json.JSONArray(patterns).toString());
+    }
+
     public static final class Query {
         private final String where;
         private final String[] args;
-        private Query(String where,List<String> args) {
+        private final boolean needsLanguage;
+
+        private Query(String where,List<String> args,boolean needsLanguage) {
             this.where=where; this.args=args.toArray(new String[0]);
+            this.needsLanguage=needsLanguage;
         }
+
+        public boolean needsLanguage() { return needsLanguage; }
         Query forHeadword(String word) {
             List<String> scopedArgs = new ArrayList<>(Arrays.asList(args));
             scopedArgs.add(word);
-            return new Query(where + " AND w.詞語 = ?", scopedArgs);
+            return new Query(where + " AND w.詞語 = ?", scopedArgs, needsLanguage);
         }
     }
 
     /** One immutable selection shared by the list, map counts and point details. */
-    public static Query makeQuery(String input,String language,int island,FILTER filter,String province,String level,
+    public static Query makeQuery(SearchField searchField,String input,String language,int island,FILTER filter,String province,String level,
             String division,String recommender,String editor,Set<String> custom) {
         StringBuilder sql=new StringBuilder(" WHERE 1");
         List<String> args=new ArrayList<>();
-        if(!input.isEmpty()) textCondition(sql,args,input,"w.詞語","w.註釋");
-        else if(filter==FILTER.ALL) sql.append(" AND 0");
+        if (searchField == SearchField.READING) {
+            String label = resolveLanguage(language.trim());
+            if (label == null) return new Query(" WHERE 0", Collections.emptyList(), true);
+            sql.append(" AND w.語言=?");
+            args.add(label);
+            readingCondition(sql,args,input.trim());
+        } else if (!input.isEmpty()) {
+            textCondition(sql,args,input,searchField == SearchField.COMMENT ? "w.註釋" : "w.詞語");
+        } else if (filter == FILTER.ALL) {
+            sql.append(" AND 0");
+        }
         Set<String> selected=new LinkedHashSet<>();
         for(Map.Entry<String,Map<String,String>> entry:info.entrySet()) {
             String label=entry.getKey(); Map<String,String> row=entry.getValue();
@@ -218,17 +292,17 @@ public final class WordDB {
         }
         if(selected.isEmpty()) sql.append(" AND 0");
         else { sql.append(" AND w.語言 IN (").append(android.text.TextUtils.join(",",Collections.nCopies(selected.size(),"?"))).append(')'); args.addAll(selected); }
-        if(filter==FILTER.CURRENT) {
+        if(filter==FILTER.CURRENT && searchField!=SearchField.READING) {
             if(language.isEmpty()) sql.append(" AND 0");
             else if(labels.containsKey(language)||info.containsKey(language)) { sql.append(" AND i.簡稱=?"); args.add(getLabelByLanguage(language)); }
             else textCondition(sql,args,language,"i.語言","i.簡稱","i.地點");
         }
-        return new Query(sql.toString(),args);
+        return new Query(sql.toString(),args,false);
     }
 
     public static Cursor search(String input,String language,int island,FILTER filter,String province,String level,
             String division,String recommender,String editor,Set<String> custom,boolean byLanguage) {
-        return search(makeQuery(input,language,island,filter,province,level,division,recommender,editor,custom),byLanguage);
+        return search(makeQuery(SearchField.HEADWORD,input,language,island,filter,province,level,division,recommender,editor,custom),byLanguage);
     }
 
     public static Cursor search(Query query,boolean byLanguage) {

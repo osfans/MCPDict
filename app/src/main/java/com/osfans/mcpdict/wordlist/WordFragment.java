@@ -2,7 +2,9 @@ package com.osfans.mcpdict.wordlist;
 
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -47,6 +49,8 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private final java.util.List<AlertDialog> mapDetails=new java.util.ArrayList<>();
     private View selfView,layoutSearchOption,buttonFullscreen;
     private SearchView searchView;
+    private Spinner searchType;
+    private View languageRequired;
     private AutoCompleteTextView acSearchLang,acCustomLang;
     private LinearLayout layoutFilters;
     private WordResultFragment fragmentResult;
@@ -60,7 +64,21 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         selfView=inflater.inflate(R.layout.fragment_word,container,false); WordDB.initialize(requireContext());
 
         searchView=selfView.findViewById(R.id.search_view); searchView.setPersistQuery(false); searchView.setAutoCompleteEnabled(false);
-        searchView.setHintResource(R.string.search_word_hint); searchView.setQuery(Pref.getStr(R.string.pref_key_word_input,""),false);
+        searchView.setQuery(Pref.getStr(R.string.pref_key_word_input,""),false);
+        languageRequired = selfView.findViewById(R.id.word_language_required);
+        searchType = selfView.findViewById(R.id.spinner_word_type);
+        ((android.widget.ArrayAdapter<?>)searchType.getAdapter()).setDropDownViewResource(R.layout.spinner_item);
+        int savedType = Pref.getInt(R.string.pref_key_word_search_type, 0);
+        searchType.setSelection(savedType >= 0 && savedType < searchType.getCount() ? savedType : 0);
+        updateSearchHint();
+        searchType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                Pref.putInt(R.string.pref_key_word_search_type, position);
+                updateSearchHint();
+                refresh();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
         searchView.setSearchButtonOnClickListener(v->{ Pref.putStr(R.string.pref_key_word_input,searchView.getQuery()); searchWords(); });
 
         layoutSearchOption=selfView.findViewById(R.id.layout_options); buttonFullscreen=selfView.findViewById(R.id.button_fullscreen);
@@ -69,10 +87,26 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         acSearchLang=selfView.findViewById(R.id.text_search_lang);
         // 與音典主頁一樣使用可搜尋的 CursorAdapter；詞表端額外支持繁簡與地點匹配。
         acSearchLang.setAdapter(new WordLanguageAdapter(requireContext()));
-        acSearchLang.setText(Pref.getStr(R.string.pref_key_word_language,""));
-        acSearchLang.setOnItemClickListener((p,v,pos,id)->{ Pref.putStr(R.string.pref_key_word_language,acSearchLang.getText().toString()); refresh(); });
-        acSearchLang.setOnFocusChangeListener((v,b)->{ if(b)((AutoCompleteTextView)v).showDropDown(); });
-        selfView.findViewById(R.id.button_lang_clear).setOnClickListener(v->{ acSearchLang.setText(""); Pref.putStr(R.string.pref_key_word_language,""); acSearchLang.requestFocus(); refresh(); });
+        acSearchLang.setText(Pref.getStr(R.string.pref_key_word_language,""), false);
+        acSearchLang.setOnFocusChangeListener((view, focused) -> {
+            if (focused) showLanguageSuggestions();
+        });
+        acSearchLang.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable value) {
+                if (searchField() == WordDB.SearchField.READING) refresh();
+            }
+        });
+        acSearchLang.setOnItemClickListener((p, v, pos, id) -> {
+            if (searchField() != WordDB.SearchField.READING) refresh();
+        });
+        selfView.findViewById(R.id.button_lang_clear).setOnClickListener(v -> {
+            acSearchLang.setText("");
+            acSearchLang.requestFocus();
+            showLanguageSuggestions();
+            if (searchField() != WordDB.SearchField.READING) refresh();
+        });
 
         layoutFilters=selfView.findViewById(R.id.layout_filters);
         selfView.findViewById(R.id.layout_area).setTag(FILTER.AREA); selfView.findViewById(R.id.layout_custom).setTag(FILTER.CUSTOM);
@@ -130,6 +164,31 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         refreshFilterAdapters(); toggleLayoutFilters(currentFilter());
         if(!searchView.getQuery().trim().isEmpty()||!acSearchLang.getText().toString().trim().isEmpty()) refresh();
         return selfView;
+    }
+
+    private WordDB.SearchField searchField() {
+        return switch (searchType.getSelectedItemPosition()) {
+            case 1 -> WordDB.SearchField.READING;
+            case 2 -> WordDB.SearchField.COMMENT;
+            default -> WordDB.SearchField.HEADWORD;
+        };
+    }
+
+    private void updateSearchHint() {
+        searchView.setHintResource(switch (searchField()) {
+            case HEADWORD -> R.string.search_word_hint;
+            case READING -> R.string.search_ipa_hint;
+            case COMMENT -> R.string.search_comment_hint;
+        });
+    }
+
+    private void showLanguageSuggestions() {
+        AutoCompleteTextView input = acSearchLang;
+        String typed = input.getText().toString();
+        ((WordLanguageAdapter) input.getAdapter()).getFilter().filter(typed, count -> {
+            if (count > 0 && input.isAttachedToWindow() && input.hasFocus()
+                    && TextUtils.equals(typed, input.getText())) input.showDropDown();
+        });
     }
 
     private FILTER currentFilter(){ int i=Pref.getInt(R.string.pref_key_word_filter,0); return i>=0&&i<WORD_FILTERS.length?WORD_FILTERS[i]:FILTER.ALL; }
@@ -206,7 +265,8 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         String recommender=Pref.getStr(R.string.pref_key_word_recommend,"");
         String editor=Pref.getStr(R.string.pref_key_word_editor,"");
         // Capture UI values now; build the OpenCC/SQL selection on the query worker.
-        return ()->WordDB.makeQuery(query,language,island,filter,province,level,division,recommender,editor,custom);
+        WordDB.SearchField field = searchField();
+        return ()->WordDB.makeQuery(field,query,language,island,filter,province,level,division,recommender,editor,custom);
     }
 
     private void searchWords() {
@@ -214,6 +274,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         java.util.function.Supplier<WordDB.Query> buildQuery=captureQuery();
         boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
         int generation=++queryGeneration;
+        mapGeneration++;
         queries.execute(()->{
             if(generation!=queryGeneration) return;
             android.database.Cursor cursor;
@@ -230,6 +291,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
             main.post(()->{
                 if(generation!=queryGeneration||selfView==null||fragmentResult==null) { cursor.close(); return; }
                 if(cursor.getCount()>=2000) Toast.makeText(requireContext(),"結果最多顯示 2000 行，請縮小檢索範圍。",Toast.LENGTH_LONG).show();
+                languageRequired.setVisibility(selection.needsLanguage() ? View.VISIBLE : View.GONE);
                 displayedQuery = selection;
                 fragmentResult.setData(cursor,byLanguage);
             });
@@ -255,7 +317,8 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 main.post(()->{
                     if(generation!=mapGeneration||selfView==null||!isAdded()) return;
                     if(points.length()==0) {
-                        Toast.makeText(requireContext(),R.string.word_map_empty,Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), selection.needsLanguage()
+                                ? R.string.word_reading_language_required : R.string.word_map_empty, Toast.LENGTH_LONG).show();
                         return;
                     }
                     com.osfans.mcpdict.UI.MapView.showWords(requireContext(),points,title,

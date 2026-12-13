@@ -1,6 +1,7 @@
 """Word archive adapter over the character archive's actual normalization."""
 import json
 import os
+import re
 import sys
 import tempfile
 from io import BytesIO
@@ -18,10 +19,13 @@ DEFAULT_JSON = WORDTOOLS/'tables'/JSON_NAME
 LOCAL_SOURCE = WORDTOOLS/'.registry-source'
 ACTIVE = {'已做', '重做'}
 SOURCE_FORMATS = {'TXT', 'TSV', 'XLSX', 'DOCX', 'DOCX_INLINE', 'DOCX_EXAMPLES'}
-HEADER_ALIASES = {'詞表語言':'語言','詞表簡稱':'簡稱','詞表格式':'字表格式',
+HEADER_ALIASES = {'字音註列名':'字聲韻調註列名','詞表語言':'語言','詞表簡稱':'簡稱','詞表格式':'字表格式',
     '詞表使用調值':'字表使用調值','音典過渡色':'音典過渡分區',
     '詞表來源（母本）':'字表來源（母本）','詞表修改情況':'字表修改情況',
     '詞表品質（防踩坑指南）':'字表品質（防踩坑指南）','詞表品質説明':'字表品質説明'}
+HEADER_ALIASES.update({name[1:]: name for name in (
+    '[1]陰平', '[2]陽平', '[3]陰上', '[4]陽上', '[5]陰去',
+    '[6]陽去', '[7]陰入', '[8]陽入', '[9]變調', '[0]輕聲')})
 
 
 def owner_details():
@@ -70,7 +74,16 @@ def load_registry(path):
         if not {'語言','簡稱','文件名','是否有人在做'}.issubset(fields) or len(fields)!=len(set(fields)):
             raise ValueError('詞表檔案第一行缺少必要欄名或有重複欄名')
         helper=owner_details();extras={}
+        # Some archive exports drop the opening bracket from both tone headers
+        # and numbered tone overrides, e.g. "5]陰去" and "4]51去".
+        tone_columns = [i for i, h in enumerate(headers) if canonical[i].startswith('[') and h != canonical[i]]
+        for i in tone_columns:
+            headers[i] = canonical[i]
         for row in sheet.iter_rows(min_row=3):
+            for i in tone_columns:
+                cell = row[i]
+                if isinstance(cell.value, str) and ']' in cell.value:
+                    cell.value = re.sub(r'(^|[,，]\s*)(\d+[a-zA-Z]?)\]', r'\1[\2]', cell.value)
             raw={h:c.value for h,c in zip(headers,row) if h}
             mapped={h:c.value for h,c in zip(canonical,row) if h}
             if text(mapped.get('是否有人在做')) not in ACTIVE:continue
