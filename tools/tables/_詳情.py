@@ -2,6 +2,7 @@
 
 import json, os, re, sys, glob
 from openpyxl import load_workbook
+from coord_convert.transform import bd2wgs, gcj2wgs
 from .__init__ import s2t
 
 curdir = os.path.dirname(__file__)
@@ -94,13 +95,21 @@ def normNames(s):
 def normLangName(s):
 	return s2t(s.strip())
 
-def normJW(語言, s):
+def normJW(語言, s, coordinates):
 	if s:
 		s = s.replace(" ", "").replace("，",",").strip()
 		jd, wd = map(float, s.split(","))
+		if -180 <= jd <= 180 and -90 <= wd <= 90:
+			pass
+		elif -180 <= wd <= 180 and -90 <= jd <= 90:
+			jd, wd = wd, jd
 		if not (-180 <= jd <= 180 and -90 <= wd <= 90):
 			print(f"{語言} 經緯度錯誤: {s}")
 			return ""
+		if coordinates == "BD-09":
+			jd, wd = bd2wgs(jd, wd)
+		elif coordinates == "GCJ-02":
+			jd, wd = gcj2wgs(jd, wd)
 		s = f"{jd:.6f},{wd:.6f}"
 	return s
 
@@ -204,7 +213,12 @@ def 加載(省=None, *, workbook=None, sheet=None, save=True):
 		字表格式 = 列["字表格式"]
 		if 字表格式 == "縣志" and 字聲韻調註列名: 字表格式 = "跳跳老鼠"
 		# 舊版詞表檔案使用「經緯度」，新版檔案優先採用百度經緯度。
-		經緯度 = normJW(語言, 列["百度經緯度"] if "百度經緯度" in 列 else 列["經緯度"])
+		if "WGS-84" in 列 and 列["WGS-84"]:
+			經緯度 = normJW(語言, 列["WGS-84"], "WGS-84")
+		elif "GCJ-02" in 列 and 列["GCJ-02"]:
+			經緯度 = normJW(語言, 列["GCJ-02"], "GCJ-02")
+		elif "百度經緯度" in 列:
+			經緯度 = normJW(語言, 列["百度經緯度"], "BD-09")
 		方言島 = 列["方言島"] == "☑"
 		作者 = normNames(列["出處作者(錄入人不是作者)"])
 		錄入人 = normNames(列["錄入人"])
