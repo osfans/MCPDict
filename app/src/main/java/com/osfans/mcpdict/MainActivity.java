@@ -21,6 +21,8 @@ import com.osfans.mcpdict.UI.MapView;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.Favorite.UserDB;
 import com.osfans.mcpdict.Util.App;
+import com.osfans.mcpdict.Util.Pref;
+import com.osfans.mcpdict.audio.IpaSpeechPlayer;
 import com.osfans.mcpdict.wordlist.WordFragment;
 
 import java.util.concurrent.ExecutorService;
@@ -29,6 +31,8 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private ViewPager2 mPager;
+    private IpaSpeechPlayer ipaSpeech;
+    private Boolean ipaSpeechAvailable;
     ExecutorService mExecutorService;
 
     @Override
@@ -187,8 +191,27 @@ public class MainActivity extends AppCompatActivity {
         initAdapter();
     }
 
+    public boolean showIpaSpeechButtons() {
+        if (!Pref.getBool(R.string.pref_key_ipa_voice, false)) return false;
+        if (ipaSpeechAvailable == null) ipaSpeechAvailable = IpaSpeechPlayer.isAvailable(this);
+        return ipaSpeechAvailable;
+    }
+
+    public void playIpa(String language, String reading, String preferred) {
+        if (!showIpaSpeechButtons()) return;
+        if (ipaSpeech == null) ipaSpeech = new IpaSpeechPlayer(this);
+        ipaSpeech.play(language, reading, preferred);
+    }
+
+    @Override
+    protected void onStop() {
+        if (ipaSpeech != null) ipaSpeech.stop();
+        super.onStop();
+    }
+
     @Override
     protected void onDestroy() {
+        if (ipaSpeech != null) ipaSpeech.close();
         super.onDestroy();
         mExecutorService.close();
     }

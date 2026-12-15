@@ -23,12 +23,15 @@ import android.database.Cursor;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
+import android.text.Layout;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TypefaceSpan;
 import android.view.LayoutInflater;
@@ -41,6 +44,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.text.HtmlCompat;
 import androidx.core.view.MenuCompat;
@@ -62,7 +66,11 @@ import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.App;
 
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import me.zhanghai.android.fastscroll.PopupTextProvider;
 
@@ -70,6 +78,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
 
     private Cursor mCursor = null;
     boolean isMainPage;
+    private static final Pattern READING_SEPARATOR = Pattern.compile("[\\t\\r\\n]| / |、");
 
     @NonNull
     @Override
@@ -87,6 +96,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
         TextDrawable.IBuilder builder;
         String lastLang, lastHz;
         View mView, mViewLang;
+        private SpeechLink pressedSpeech;
 
         public ViewHolder(View view) {
             super(view);
@@ -103,7 +113,19 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             mTextView.setTextAppearance(R.style.FontDetail);
             FontUtil.setTypeface(mTextView);
             mTextView.setOnTouchListener((v, event) -> {
-                if (event.getAction() == MotionEvent.ACTION_UP && !((TextView) v).hasSelection()) {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) pressedSpeech = speechLinkAt(mTextView, event);
+                if (pressedSpeech != null) {
+                    if (action == MotionEvent.ACTION_UP) {
+                        SpeechLink speech = pressedSpeech;
+                        pressedSpeech = null;
+                        if (speech == speechLinkAt(mTextView, event)) speech.onClick(v);
+                    } else if (action == MotionEvent.ACTION_CANCEL) {
+                        pressedSpeech = null;
+                    }
+                    return true;
+                }
+                if (action == MotionEvent.ACTION_UP && !mTextView.hasSelection()) {
                     onClick(v);
                     v.performClick();
                 }
@@ -146,6 +168,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
         }
 
         public void set(Cursor cursor, boolean isMainPage) {
+            pressedSpeech = null;
             mTvHead.setVisibility(View.GONE);
             mViewLang.setVisibility(View.GONE);
             mTextView.setVisibility(View.GONE);
@@ -251,18 +274,119 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                     ssb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),start,ssb.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     ssb.append("] ");
                 }
-                ipa = DisplayHelper.formatIPA(lang, ipa).toString();
-                if (ipa.contains("<") && !ipa.contains(">")) ipa = ipa.replace("<", "&lt;");
-                CharSequence cs = HtmlCompat.fromHtml(ipa, HtmlCompat.FROM_HTML_MODE_COMPACT);
-                ssb.append(cs);
+                if (mView.getContext() instanceof MainActivity activity && activity.showIpaSpeechButtons()) {
+                    appendPlayableReadings(ssb, activity, lang, ipa);
+                } else {
+                    ssb.append(formatReading(lang, ipa));
+                }
                 String zs = cursor.getString(COL_ZS);
                 if (!TextUtils.isEmpty(zs)) {
                     zs = DisplayHelper.formatZS(hz, zs);
-                    cs = HtmlCompat.fromHtml(zs, HtmlCompat.FROM_HTML_MODE_COMPACT);
-                    ssb.append(cs);
+                    ssb.append(HtmlCompat.fromHtml(zs, HtmlCompat.FROM_HTML_MODE_COMPACT));
                 }
                 mTextView.setText(ssb);
                 mTextView.setVisibility(View.VISIBLE);
+            }
+        }
+
+        private static CharSequence formatReading(String language, String raw) {
+            String html = DisplayHelper.formatIPA(language, raw).toString();
+            if (html.contains("<") && !html.contains(">")) html = html.replace("<", "&lt;");
+            return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT);
+        }
+
+        private void appendPlayableReadings(SpannableStringBuilder text, MainActivity activity, String language, String raw) {
+            Matcher separators = READING_SEPARATOR.matcher(raw);
+            int start = 0;
+            while (separators.find()) {
+                appendPlayableReading(text, activity, language, raw.substring(start, separators.start()));
+                text.append(separators.group().equals("\t") ? " " : separators.group());
+                start = separators.end();
+            }
+            appendPlayableReading(text, activity, language, raw.substring(start));
+        }
+
+        private void appendPlayableReading(SpannableStringBuilder text, MainActivity activity, String language, String raw) {
+            if (raw.isBlank()) return;
+            if (language.equals(DB.GY) || language.equals(DB.ZT) || language.equals(DB.ZYYY)) {
+                appendHistoricalReadings(text, activity, language, raw);
+                return;
+            }
+            text.append(formatReading(language, raw));
+            if (raw.codePoints().anyMatch(c -> Character.isLetter(c) && Character.UnicodeScript.of(c) != Character.UnicodeScript.HAN)) {
+                appendSpeechLink(text, activity, language, raw, "");
+                text.append(' ');
+            }
+        }
+
+        private void appendHistoricalReadings(SpannableStringBuilder text, MainActivity activity, String language, String raw) {
+            String marker = "\ufdd0";
+            List<String> readings = new ArrayList<>();
+            CharSequence html = DisplayHelper.formatHistoricalIPA(language, raw, reading -> {
+                readings.add(reading);
+                return marker;
+            });
+            Spanned formatted = HtmlCompat.fromHtml(html.toString(), HtmlCompat.FROM_HTML_MODE_COMPACT);
+            String plain = formatted.toString();
+            int start = 0;
+            for (String reading : readings) {
+                int end = plain.indexOf(marker, start);
+                if (end < 0) break;
+                text.append(formatted, start, end);
+                if (!reading.isBlank()) appendSpeechLink(text, activity, language, raw, reading);
+                start = end + marker.length();
+            }
+            text.append(formatted, start, formatted.length());
+            if (start == formatted.length() && start != 0) text.append(' ');
+        }
+
+        private void appendSpeechLink(SpannableStringBuilder text, MainActivity activity,
+                                      String language, String raw, String preferred) {
+            Drawable speaker = AppCompatResources.getDrawable(activity, R.drawable.ic_ipa_speaker);
+            if (speaker == null) return;
+            int size = Math.round(mTextView.getTextSize() * 1.05f);
+            speaker.setBounds(0, 0, size, size);
+            ImageSpan icon = new ImageSpan(speaker, ImageSpan.ALIGN_BASELINE);
+            if (Build.VERSION.SDK_INT >= 30) icon.setContentDescription(activity.getString(R.string.ipa_voice_play));
+            text.append('\u00a0');
+            int start = text.length();
+            text.append('\ufffc');
+            text.setSpan(icon, start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new SpeechLink(activity, language, raw, preferred, size), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+
+        private static SpeechLink speechLinkAt(TextView view, MotionEvent touch) {
+            if (!(view.getText() instanceof Spanned text)) return null;
+            Layout layout = view.getLayout();
+            if (layout == null) return null;
+            float x = touch.getX() - view.getTotalPaddingLeft() + view.getScrollX();
+            float y = touch.getY() - view.getTotalPaddingTop() + view.getScrollY();
+            if (y < 0 || y >= layout.getHeight()) return null;
+            int line = layout.getLineForVertical((int) y);
+            for (SpeechLink link : text.getSpans(layout.getLineStart(line), layout.getLineEnd(line), SpeechLink.class)) {
+                int start = text.getSpanStart(link);
+                if (layout.getLineForOffset(start) != line) continue;
+                float left = layout.getPrimaryHorizontal(start);
+                if (x >= left && x < left + link.width) return link;
+            }
+            return null;
+        }
+
+        private static final class SpeechLink extends ClickableSpan {
+            private final MainActivity activity;
+            private final String language, reading, preferred;
+            private final int width;
+
+            SpeechLink(MainActivity activity, String language, String reading, String preferred, int width) {
+                this.activity = activity;
+                this.language = language;
+                this.reading = reading;
+                this.preferred = preferred;
+                this.width = width;
+            }
+
+            @Override public void onClick(@NonNull View view) {
+                activity.playIpa(language, reading, preferred);
             }
         }
 

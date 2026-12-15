@@ -36,6 +36,11 @@ jobs:
         keyPassword=${{ secrets.KEY_PASSWORD }}
         EOF
 
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
     - name: Create DB
       run: |
         pushd tools
@@ -62,6 +67,10 @@ jobs:
         pushd tools
         python3 sim/make.py
         popd
+
+    - name: Prepare offline IPA speech
+      run: |
+        python3 tools/prepare_ipa_tts.py --fetch "$RUNNER_TEMP/mcpdict-ipa-tts"
 
     - name: Build with Gradle
       run: |

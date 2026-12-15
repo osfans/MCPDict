@@ -48,3 +48,4 @@ wordtools/tables/output/*
 !wordtools/tables/output/*.tsv
 wordtools/tables/output/待校對.tsv
 app/src/main/assets/databases/worddict.sha256
+/app/src/main/assets/ipa_tts/engine/

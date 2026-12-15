@@ -13,6 +13,7 @@ import com.osfans.mcpdict.Orth.Orthography;
 import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Util.App;
+import com.osfans.mcpdict.audio.IpaSpeechPlayer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,6 +38,8 @@ public class SettingsActivity extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.preferences, rootKey);
+            androidx.preference.Preference voice = findPreference(getString(R.string.pref_key_ipa_voice));
+            if (voice != null) voice.setVisible(IpaSpeechPlayer.isAvailable(requireActivity()));
             ListPreference lp = findPreference(getString(R.string.pref_key_fq));
             String[] entries = DB.getFqColumns();
             if (entries != null && lp != null) {

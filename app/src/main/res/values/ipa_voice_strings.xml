@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_key_ipa_voice" translatable="false">IPA_VOICE</string>
+    <string name="pref_title_ipa_voice">顯示發音按鈕</string>
+    <string name="pref_summary_ipa_voice">在字表讀音旁顯示喇叭，點擊可離線試聽合成讀音</string>
+    <string name="ipa_voice_play">播放讀音</string>
+    <string name="ipa_voice_loading">正在準備離線語音引擎…</string>
+    <string name="ipa_voice_engine_error">離線語音引擎載入失敗</string>
+    <string name="ipa_voice_reading_error">此讀音暫時無法合成</string>
+</resources>

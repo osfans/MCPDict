@@ -83,6 +83,30 @@ public abstract class DisplayHelper {
         };
     }
 
+    /** Attach each action to the IPA scheme it plays while keeping the normal formatting. */
+    public static CharSequence formatHistoricalIPA(String lang, String raw,
+                                                    java.util.function.UnaryOperator<String> readingSuffix) {
+        DisplayHelper original = switch (lang) {
+            case DB.GY -> MiddleChinese.displayHelper;
+            case DB.ZT -> Zhongtang.displayHelper;
+            case DB.ZYYY -> ZhongyuanYinyun.displayHelper;
+            default -> throw new IllegalArgumentException(lang);
+        };
+        return new DisplayHelper() {
+            @Override public String displayOne(String source) {
+                return switch (lang) {
+                    case DB.GY -> MiddleChinese.display(source, Pref.getToneStylesIndex(R.string.pref_key_mc_display), readingSuffix);
+                    case DB.ZT -> Zhongtang.display(source, Pref.getToneStyles(R.string.pref_key_zt_display), readingSuffix);
+                    default -> ZhongyuanYinyun.display(source, Pref.getToneStyles(R.string.pref_key_zyyy_display), readingSuffix);
+                };
+            }
+
+            @Override public boolean isIPA(char c) {
+                return original.isIPA(c);
+            }
+        }.displayRich(raw, lang);
+    }
+
     public static CharSequence getIPA(String lang, String s) {
         return HtmlCompat.fromHtml(formatIPA(lang, s).toString(), HtmlCompat.FROM_HTML_MODE_LEGACY).toString();
     }

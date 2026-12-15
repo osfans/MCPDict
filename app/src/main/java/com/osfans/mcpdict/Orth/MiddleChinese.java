@@ -6,6 +6,8 @@ import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.R;
 
+import java.util.function.UnaryOperator;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +39,10 @@ public class MiddleChinese {
     };
 
     public static String display(String pys, int[] systems) {
+        return display(pys, systems, null);
+    }
+
+    static String display(String pys, int[] systems, UnaryOperator<String> readingSuffix) {
         String[] ss = pys.split("/");
 
         // Get tone first
@@ -70,7 +76,8 @@ public class MiddleChinese {
         for (int j : systems) {
             int i = Integer.parseInt(values[j]);
             if (i >= 200) continue;
-            String s = ss[j];
+            String original = ss[j];
+            String s = original;
             String name = names[j];
             if (i < 100) {
                 // 拼音
@@ -87,6 +94,7 @@ public class MiddleChinese {
                 name = name.replace("擬音", "");
             }
             sb.append(s);
+            if (readingSuffix != null && i >= 100) sb.append(readingSuffix.apply(original));
             if ((pyCount > 1 && i < 100) || (ybCount > 1 && i >= 100 && i < 200))
                 sb.append(String.format("(%s)", name));
             sb.append(" ");
