@@ -71,8 +71,8 @@
 续	ɕy	5	
 宣	ɕyã	1	
 选	ɕyã	3	
-雪	ɕyɛʔ	7	
 学	ɕye	2	
+雪	ɕyɛʔ	7	
 兄	ɕyŋ	1	
 胸	ɕyŋ	1	
 熏	ɕyŋ	1	
@@ -216,7 +216,6 @@
 杆	kã	3	
 敢	kã	3	
 感	kã	3	
-砍	kã	3	
 干	kã	5	
 改	kai	3	
 盖	kai	5	
@@ -241,6 +240,7 @@
 哥	kɤ	1	
 歌	kɤ	1	
 刊	khã	1	
+砍	khã	3	
 看	khã	5	
 开	khai	1	
 康	khɑŋ	1	
@@ -264,7 +264,8 @@
 快	khuai	5	
 筷	khuai	5	
 亏	khuei	1	
-哭	khuəʔ	1	
+哭	khuəʔ	7	
+捆	khuŋ	3	
 棵	khuo	1	
 估	ku	1	
 咕	ku	1	
@@ -296,7 +297,6 @@
 跪	kuei	5	
 谷	kuəʔ	7	
 滚	kuŋ	3	
-捆	kuŋ	3	
 锅	kuo	1	
 过	kuo	5	
 兰	lã	2	
@@ -352,7 +352,7 @@
 灵	liŋ	2	
 零	liŋ	2	
 刘	liou	2	
-柳	liou	5	
+柳	liou	3	
 六	liou	5	
 楼	lou	2	
 漏	lou	5	
@@ -446,9 +446,9 @@
 班	pã	1	
 般	pã	1	
 搬	pã	1	
-半	pã	1	
 板	pã	3	
 版	pã	3	
+半	pã	5	
 扮	pã	5	
 伴	pã	5	
 拌	pã	5	
@@ -504,6 +504,7 @@
 偏	phiã	1	
 篇	phiã	1	
 片	phiã	5	
+飘	phiɑu	1	
 拼	phiŋ	1	
 频	phiŋ	2	
 平	phiŋ	2	
@@ -527,7 +528,6 @@
 变	piã	5	
 便	piã	5	
 标	piɑu	1	
-飘	piɑu	1	
 表	piɑu	3	
 票	piɑu	5	
 漂	piɑu	5	
@@ -696,11 +696,13 @@
 强	tɕhiɑŋ	2	
 墙	tɕhiɑŋ	2	
 抢	tɕhiɑŋ	3	
+敲	tɕhiɑu	1	
 乔	tɕhiɑu	2	
 桥	tɕhiɑu	2	
 巧	tɕhiɑu	3	
 撬	tɕhiɑu	5	
 且	tɕhie	3	
+七	tɕhiəʔ	7	
 掐	tɕhiɛʔ	7	
 切	tɕhiɛʔ	7	
 亲	tɕhiŋ	1	
@@ -720,9 +722,9 @@
 权	tɕhyã	2	
 全	tɕhyã	2	
 泉	tɕhyã	2	
-缺	tɕhyɛʔ	7	
 瘸	tɕhye	2	
 屈	tɕhyəʔ	7	
+缺	tɕhyɛʔ	7	
 穷	tɕhyŋ	2	
 裙	tɕhyŋ	2	
 群	tɕhyŋ	2	
@@ -767,7 +769,6 @@
 交	tɕiɑu	1	
 茭	tɕiɑu	1	
 胶	tɕiɑu	1	
-敲	tɕiɑu	1	
 绞	tɕiɑu	3	
 皎	tɕiɑu	3	
 叫	tɕiɑu	5	
@@ -804,11 +805,11 @@
 句	tɕy	5	
 娟	tɕyã	1	
 卷	tɕyã	3	
-脚	tɕyɛʔ	7	
-决	tɕyɛʔ	7	
 吷	tɕye	2	骂人；吵架
 菊	tɕyəʔ	7	
 橘	tɕyəʔ	7	
+脚	tɕyɛʔ	7	
+决	tɕyɛʔ	7	
 军	tɕyŋ	1	
 君	tɕyŋ	1	
 灯	tɘŋ	1	
@@ -832,7 +833,7 @@
 糖	thɑŋ	2	
 趟	thɑŋ	5	
 涛	thɑu	1	
-掏	thɑu	2	
+掏	thɑu	1	
 逃	thɑu	2	
 桃	thɑu	2	
 陶	thɑu	2	
@@ -857,7 +858,6 @@
 条	thiɑu	2	
 跳	thiɑu	5	
 踢	thie	1	
-七	thiəʔ	7	
 铁	thiɛʔ	7	
 厅	thiŋ	1	
 听	thiŋ	1	
@@ -892,7 +892,6 @@
 丢	tiou	1	
 斗	tou	5	
 豆	tou	5	
-者	ts	2	
 展	tsã	3	
 战	tsã	5	
 站	tsã	5	
@@ -929,11 +928,12 @@
 镇	tsɘŋ	5	
 正	tsɘŋ	5	
 郑	tsɘŋ	5	
+者	tsɤ	2	
 餐	tshã	1	
 残	tshã	2	
 蝉	tshã	2	
-铲	tshã	2	
 惨	tshã	3	
+铲	tshã	3	
 灿	tshã	5	
 茶	tshɒ	2	
 猜	tshai	1	
@@ -1017,8 +1017,6 @@
 锤	tshuei	2	
 脆	tshuei	5	
 翠	tshuei	5	
-最	tshuei	5	
-罪	tshuei	5	
 出	tshuəʔ	7	
 从	tshuŋ	2	
 错	tshuo	5	
@@ -1060,6 +1058,8 @@
 桌	tsuɐʔ	7	
 追	tsuei	1	
 嘴	tsuei	3	
+最	tsuei	5	
+罪	tsuei	5	
 竹	tsuəʔ	7	
 住	tsuəʔ	7	
 做	tsuəʔ	7	
@@ -1123,7 +1123,7 @@
 文	vɘŋ	2	
 蚊	vɘŋ	2	
 吻	vɘŋ	3	
-稳	vɘŋ	5	
+稳	vɘŋ	3	
 问	vɘŋ	5	
 憨	xã	1	
 还	xã	2	
