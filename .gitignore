@@ -16,11 +16,10 @@ dist/
 *.pdf
 *.doc
 *.docx
-!tools/漢字音典介紹.docx
 *.pyc
 *.zip
 __pycache__
-揚州同音字表*.tsv
+count.txt
 *.cxx
 info.html
 sim.html

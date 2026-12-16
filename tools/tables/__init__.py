@@ -446,7 +446,7 @@ def getLangs(items, 參數, args):
 		if 項 not in 字.info: 字.info[項] = None
 	if 計算相似度:
 		字.info["相似度"] = None
-	字.info["說明"] = "語言數：%d\n\n%s"%(數, 字.說明)
+	字.info["說明"] = "字表數：%d\n\n%s"%(數, 字.說明)
 	省表 = sorted(省.keys(), key=普拼)
 	if "海外" in 省表:
 		省表.remove("海外")
@@ -462,6 +462,6 @@ def getLangs(items, 參數, args):
 	if 語組[-1].聲母集:
 		print("聲母表", ",".join(sorted(語組[-1].聲母集)).strip(","))
 	if not args.output:
-		print("語言數", 數)
-		if 數 >= 1000: open(f"{數}.txt", "w").write(f"{數}")
+		print("字表數", 數)
+		if 數 >= 1000: open(f"count.txt", "w").write(f"{數}")
 	return 語組, 高頻字

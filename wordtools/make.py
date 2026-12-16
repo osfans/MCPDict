@@ -295,6 +295,10 @@ def main():
         parser.exit(1, f'詞表建庫失敗：{error}\n')
     for row in summaries:
         print(f'{row["label"]} {row["entries"]} 條')
+    if summaries:
+        數 = len(summaries)
+        print("詞表數", 數)
+        open(f"{WORDTOOLS}/count.txt", "w").write(f"{數}")
     print(args.output)
 
 
