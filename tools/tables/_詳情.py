@@ -99,7 +99,9 @@ def normJW(語言, s, coordinates):
 	if s:
 		s = s.replace(" ", "").replace("，",",").strip()
 		jd, wd = map(float, s.split(","))
-		if -180 <= jd <= 180 and -90 <= wd <= 90:
+		if coordinates == "WGS-84":
+			jd, wd = wd, jd
+		elif -180 <= jd <= 180 and -90 <= wd <= 90:
 			pass
 		elif -180 <= wd <= 180 and -90 <= jd <= 90:
 			jd, wd = wd, jd
@@ -275,7 +277,7 @@ def 加載(省=None, *, workbook=None, sheet=None, save=True):
 		colors = [re.sub(r"(\w+)", "#\\1", i) for i in colors]
 
 		j = fields.index("省/自治區/直轄市")
-		places = [s2t(列[fields[i]]) if 列[fields[i]] else "" for i in range(j, j+6)]
+		places = [s2t(列[fields[i]]).strip() if 列[fields[i]] else "" for i in range(j, j+6)]
 		if 簡稱 == "普通話" and 省:
 			places = ["", "", "", "", ""]
 		elif 省 and places[0] and places[0] not in 省:
