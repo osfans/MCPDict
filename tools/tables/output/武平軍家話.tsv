@@ -1,82 +1,527 @@
 #漢字	音標	解釋
+□	tse1	(手~(手趼子))
+□	pʰan1	(摔(东西))
+□	tsan1	(走~(偏离正常,指口音不纯正))
+□	pʰen1	(表程度:~轻(指轻飘飘的没有重量))
+□	pʰu2	(一~(一堆))
+□	pʰu2	(明~仔(墨鱼))
+□	kue3	(~里(这里))
+□	hue3	(~里(哪里))
+□	ue3	(玩(耍))
+□	men3	(~头(小孩摇头))
+□	nu5	(~屎狗(搬弄是非的人))
+□	ke5	(~竹(竹的一种,形体较小))
+□	van5	(讲~渠知(告诉他))
+□	pen5	(~□paŋ⁵¹(拉扯),可AABB重叠,~~paŋ³³paŋ⁵¹,指拉拉扯扯。)
+□	mak7	(用棍子)打
+□	ŋan1	1程度副词,相当于“很”
+□	lɔŋ3	1程度副词,相当于“很”荡2涮洗
+□	ŋan3	2程度副词,相当于“很”
+□	nɔŋ3	2程度副词,相当于“很”
+□	nau5	
+□	ȵiɛʔ7	nen⁵¹(闪电)
+□	la1	~□tɕʰia²³(蜘蛛)
+□	tɕia1	~子(瘸子)
+□	o1	~糟(肮脏)
+□	pʰau1	~啊了:包圆儿
+□	nau1	~仔|①相当于“那儿”②相当于“……的时候”
+□	ɕiu1	~ɕiu²³ɕiu³³ɕiu⁵¹:可“AAAA”变调重叠,指游手好闲
+□	pʰuɛn1	~□kau⁵¹(蚌)
+□	pʰaŋ1	~乌(吹灭灯火)
+□	tsʰaŋ1	~子(一种早稻)
+□	ŋaŋ1	~~滚(形容某种声音一直在叫)
+□	liəŋ1	~走(溜走)
+□	la2	~人家(女方第一次到男方家察看家境)|~田(到田间巡视)
+□	tɕia2	~□tɕiʔ³³□kok⁴⁵(逗小孩)
+□	hɛ2	~个(哪个)
+□	po2	~屎窟(打屁股)
+□	lai2	~尿(遗尿)
+□	tsʰai2	~□ia⁵¹(昨天)
+□	tɛn2	~牯~重(沉甸甸的,指非常重)
+□	ȵiɛn2	~□ȵien⁵¹(唠叨)
+□	taŋ2	~□ten⁵¹子(冰锥)
+□	kɔŋ2	~□kai⁵¹子(蜻蜓)
+□	təŋ2	~乱(手忙脚乱)
+□	hɛ3	~人(谁
+□	ŋan3	~额(额头向前突)
+□	an3	~~覆困(趴着睡)
+□	tɕʰin3	~头(低头)|~倒(弯腰)
+□	ɔŋ3	~下仔(睡一会儿)
+□	fia5	~开来(撒开)
+□	ŋo5	~牯(傻子)
+□	məɯ5	~牯(当地人的小名)
+□	liəɯ5	~牙(翘起的牙齿)
+□	ŋan5	~子(没出息的人)
+□	tʰɛn5	~手(帮忙)|~伙(凑热闹)
+□	fiɛn5	~人(用力打人,动作较泛)
+□	iɛn5	~脚(抖腿)
+□	naŋ5	~脚(踮脚)
+□	ŋɔŋ5	~牯仔(傻瓜)
+□	tɕiɔŋ5	~仔(这么,怎么,怎样)
+□	nəŋ5	~头□□tɕi³³kʰai⁵¹(头发蓬乱)
+□	ȵiəŋ5	~角(河流的死角)
+□	ŋaʔ7	~下(眼前)
+□	kuaʔ7	~赤痢(痢疾,也用于否定别人说的话,或用于骂人)
+□	tsɛʔ7	~药(抓药)
+□	tɕʰiʔ7	~□tɕʰiək⁴⁵(回敬别人不吉利话语时的用语)
+□	kueʔ7	~沕□tɕi⁵¹(潜水)
+□	tak7	~进~出(频繁进出并开门锁门)
+□	lak7	~水(舀水)
+□	lak7	~□kuaʔ⁴⁵(没有一丁点儿瘦肉的肥肉)
+□	iak7	~手(挥手)
+□	tɔk7	~舌头(大舌头)
+□	tɔk7	~~跌(不断往下掉)
+□	kɔk7	~□kɔŋ³¹鸟(布谷鸟)
+□	tsʰək7	~上~下(走上走下,贬义)
+□	ɕiu2	ɕiu³¹~ɕiu³³ɕiu⁵¹:可“AAAA”变调重叠,指游手好闲
+□	ɕiu5	ɕiu³¹ɕiu²³ɕiu³³~,:可“AAAA”变调重叠,指游手好闲
+□	tsʰɛn5	①被车压。②擀:~面
+□	mɛʔ7	①搞,弄。②使
+□	nɛʔ7	①掐。②截留下一些本该拿给别人的东西
+□	piak7	①用巴掌打。②摔:~碗
+□	kəŋ1	□kək⁴⁵~鸟(布谷鸟)
+□	tɕʰia2	□la³¹~(蜘蛛)
+□	tau2	□lau⁵¹~(当地人的小名)
+□	tɕi5	□kueʔ⁴⁵沕~(潜水)
+□	ia5	□tsʰai²³~(昨天)
+□	kʰai5	□noŋ³³头□tɕi³³~(头发蓬乱)
+□	kau5	□pʰuən³¹~(蚌)
+□	ȵiɛn5	□ȵien²³~(唠叨)
+□	ten5	□taŋ²³~子(冰锥)
+□	paŋ5	□pen⁵¹~(拉扯。见前“□pen⁵¹”)
+□	kuaʔ7	□lak⁴⁵~(没一丁点儿瘦肉的肥肉)
+□	tɕʰiɔk7	□tɕʰiʔ⁴⁵~(回敬别人不吉利话语时的用语)
+□	ku2	不善言辞
+□	maŋ2	不,没有
+□	hɛʔ7	住
+□	lɛn5	你~(轻声,你们)
+□	nak7	做糕点时用手抓捏
+□	piak7	做事厉害
+□	aŋ5	再:~好都冇用(再好都没用)
+□	pʰiaŋ5	劈
+□	vi1	动词,撒:~肥料(撒肥料)
+□	ŋai5	动词:~鼓指戳(同上“□kʰai⁵¹五鼓戳”)
+□	ŋaʔ7	动词:~开一点(打开一点)
+□	kɔŋ5	单向~(单身汉)
+□	sɛ2	口语中表肯定
+□	kaʔ7	句子开头的发语词,无实义
+□	len5	叨念
+□	tɕia5	叽叽~~(叽叽喳喳)
+□	taŋ2	吃:~哩一餐就走了(指到别人家吃了一顿拍拍屁股就走人了)
+□	fen5	吃,指胃口好
+□	taʔ7	吃:零~(零食)
+□	ŋaʔ7	吃,诙谐说法,贬义
+□	kuaʔ7	吃,贬义,用于骂小孩
+□	tɔk7	吃(大餐)
+□	lia3	合音语气词“哩啊”
+□	tsuɛʔ7	吮吸,小孩吃奶
+□	tue5	呆~(糊涂)
+□	ləɯ5	呼叫鸡、狗等
+□	kuai3	哄(小孩)
+□	sɛn1	啮牙~齿(咬牙切齿)
+□	vai2	喊叫
+□	kʰuan1	地下打滚
+□	tsʰa1	垃~(漂浮在水面上的树枝、树叶、稻草之类的垃圾)
+□	luɛn3	多人疯抢东西
+□	kʰan3	大拇指与中指或食指张开的距离,也可读阴平
+□	vo5	大声喊叫
+□	na2	头~(头)
+□	ȵia5	头发往上翘
+□	ɕiɛʔ7	妒~(妒忌)
+□	nan5	小疖子
+□	huɛʔ7	小孩听话
+□	lɛʔ7	屑~(垃圾)
+□	pa2	屙~(胡言乱语)
+□	kɛn5	山脊梁
+□	pai1	左手左□lai²³~(左撇子)
+□	pʰiak7	左~子(左撇子)
+□	ma2	弯腰
+□	kəɯ2	弯曲
+□	peʔ7	弹:~手指(弹手指)
+□	pəŋ5	形容人精明过头,反而失算:~牯|~鬼(指精明过头的人)
+□	vɔk7	形容词,很会顶嘴
+□	nɛn2	想
+□	au1	意“~(呼称母亲)
+□	la5	手指~(手指缝)
+□	tsɛ2	打
+□	vɔŋ2	打~□voŋ⁵¹(荡秋千)
+□	vɔŋ5	打□voŋ²³~(荡秋千)
+□	aʔ7	打~气(打喷嚏)
+□	tək7	打噎~子(打嗝儿)
+□	nək7	打~(打寒噤,吓一跳)
+□	feʔ7	扔
+□	saʔ7	扛
+□	tiaŋ1	抬头
+□	pʰɔŋ1	拍桌子
+□	tɕi2	拟声词,模拟老鼠的叫声
+□	pu2	拟声词,婴儿拉屎的征兆
+□	kʰa2	拟声词,吐痰时喉咙清痰的声音
+□	pia2	拟声词:打~□pa⁵¹(见“pa⁵¹”字条解释)
+□	to2	拟声词,水流声,可“AAAA”四声变读重叠
+□	kʰau2	拟声词,啃骨头的声音
+□	kɔŋ2	拟声词:~□tɕʰia⁵¹(指锣鼓声),可AABB重叠
+□	kɔŋ2	拟声词,造土纸的声音
+□	kəŋ2	拟声词,小孩子玩水的声音
+□	pa5	拟声词,模拟把纸用劲摔在地上的声音:打□pia²³~(一种折纸游戏,把纸折叠成四方形,用劲摔到地下,看其正反面定胜负)
+□	pʰia5	拟声词,打破碗碟等器皿的声音,也可用作动词:~烂(打破)
+□	lo5	拟声,吃饭时食物大口进嘴的声音
+□	pəŋ5	拟声词,鞭炮声,枪声。
+□	tɕiu2	拧毛巾、螺丝
+□	ȵi5	指示代词,远指
+□	kue5	指示代词,近指
+□	tɕiu5	指人不太好讲话
+□	nɛn5	指人时不穷尽列举,“……~人”相当于“……等人”,也可用于指物。
+□	səŋ3	推
+□	piaŋ1	摔:~碗
+□	pɛn5	擦碰上
+□	leʔ7	擦~哩皮(蹭破了皮)
+□	tsɛn2	敲打(头):~五鼓戳(五指并拢,用指关节敲打人的头。也说“□kʰai⁵¹五鼓戳”)
+□	kʰai5	敲打(头):~五鼓戳(五指并拢,用指关节敲打人的头。也说“□tsen²³五鼓戳”或“□ŋai⁵¹鼓指戳”)
+□	lai2	有气无力
+□	ha3	未听清时反问
+□	ia1	概数,表示数量较多:几~十人(好几十人)
+□	ŋau2	歪
+□	mau5	没牙齿的人嚼食物
+□	kɛn5	淋淋~~(浑身湿透)
+□	piɛʔ7	淡~~(很淡,指没什么味道)
+□	piɛʔ7	溅
+□	pi2	烂~□pia²³(指非常烂,含贬义)
+□	pia2	烂□pi²³~(指非常烂,含贬义)
+□	sau2	焯
+□	an5	生石~(一种脚痛,碰到石头会痛)
+□	təŋ1	用头顶:~头帕(头巾)
+□	tsʰue2	用手指敲打
+□	tso2	用水淋
+□	təŋ2	用棍子捅
+□	nan5	用脚踩
+□	naŋ5	用力拉屎
+□	lak7	用刀划
+□	tʰue2	男阴
+□	ko1	相当于“现在”“正在”
+□	kau5	相当于“这里”,常用于故事结束之时:故事就讲到~哩哟
+□	kəɯ2	看
+□	kuan2	瞪大眼睛斜视
+□	an3	硌(脚)
+□	kʰai5	磨磨~~(磨磨蹭蹭)
+□	lai2	称物时秤尾低,不足秤
+□	nəɯ2	稠
+□	pʰaŋ5	空心,不实:~谷(瘪谷)
+□	ȵia5	竹~秆扫(竹扫把)
+□	kʰəŋ3	翘屁股
+□	sai2	肚子因缺油而感觉饿
+□	veʔ7	脑沟~(后脑窝子)
+□	kʰɔŋ3	臭~(米糠变质)
+□	veʔ7	臭狐~(狐臭)
+□	liɛʔ7	舔
+□	ȵi5	花~仔(花蕾)
+□	tɔk7	落~名(最后一名)
+□	tʰai1	藤状植物的苗往外生长
+□	pi1	螺丝~(螺丝刀)
+□	paʔ7	表程度:~靓(非常漂亮)
+□	tɕiʔ7	表程度:~韧
+□	pak7	表程度:鼻公~塞(鼻子气息不通)
+□	tsʰək7	被水淹
+□	tsʰəɯ3	讨债
+□	ka2	话语开头习惯性的发语词
+□	hia3	语流中表示停顿或舒缓语气
+□	pʰia1	贪心,什么都想要
+□	liəɯ5	踢:脚一~(指用脚由下往上一踢)
+□	pu1	蹲
+□	ŋau5	转动(头部)
+□	lau1	锅~糊(锅烟子)
+□	sɛn2	闭眼
+□	vɔŋ2	阿~(轻声,我们)
+□	nɛn5	雷公𥍉~(闪电)
+□	hɛn5	雷公~天(雷声很响)
+□	ȵiɛʔ7	雷公~
+□	laŋ2	鲜水~□kaŋ⁵¹(稀稀的流质物)
+□	kaŋ5	鲜水□laŋ²³~(稀稀的流质物)
+□	kʰɛn1	鸡~子(竹子编的罩鸡的器具)
+□	tɕʰia5	鸡往外扒拉的动作:鸡~(竹制的赶鸡用具)
+□	ŋɛn5	鸡生病,无精打采
+□	tsʰaʔ7	黄~(蟑螂)
+㔶	kɛn2	盖:~盖子
+㧍	paŋ1	拉,拔
+㪗	tʰəɯ1	~气(呼吸)
+㱟	tsʰak7	
+㸊	laʔ7	糊:饭烧~哩
+䌈	tʰak7	用绳子捆
+䠩	kʰi1	
+一	kʰi1	
 一	iʔ7	
-七	tsʰiʔ7	
+丁	tɛn1	
+七	tɕʰiʔ7	
 万	van1	
+丈	tsʰɔŋ1	~人公(岳父)
 三	san1	
-上	sɔŋ1	
-下	ha1	
+上	sɔŋ1	~山|~面
+上	hɔŋ1	用在名词后面表示位置:桌~
+下	ha1	~降
+下	ha1	底~
+不	pək7	
+不	pɛʔ7	白
+与	i3	
+丐	kue5	
+丑	tɕʰiu3	
+專	tsɛn1	
+且	tɕʰia1	
+丕	pʰi1	
 世	sɿ5	
-業	ȵiɛʔ7	
+丘	tɕʰiu1	
+丙	piaŋ3	
+業	ȵiɛʔ7	工~
+業	ŋuɛʔ7	毕~
+叢	tsʰəŋ2	
+叢	tɕʰiəŋ2	
 東	təŋ1	
 絲	sɿ1	
+丞	sen2	
 丢	tiu1	
-兩	liɔŋ3	
+兩	liɔŋ3	~个
+兩	liɔŋ3	几~几钱
+兩	tiɔŋ3	又
 嚴	ȵiɛn2	
+喪	sɔŋ1	婚~|~失
 个	ko5	
-中	tsəŋ1	
+个	ke5	又
+中	tsəŋ5	射~
+中	tsəŋ1	当~
 丰	fəŋ1	
+串	tsʰuɛn5	
+臨	len2	
+丸	vɛn2	
+丹	tan1	
+爲	vi5	~了
+爲	vi2	作~
 主	tsu3	
+麗	li1	
 舉	tɕi3	
+乃	nai1	
+久	tɕiu3	
 義	ȵi1	
+之	tsɿ1	
 烏	vu1	
+乍	tsa5	
+乎	fu1	
+乏	faʔ7	
+樂	lɔk7	音~|快~
+喬	tɕʰiəɯ2	
+乖	kuai1	
+乘	sen2	
+乙	vɛʔ7	
 九	tɕiu3	
+乞	tɕʰiʔ7	
+也	kʰi1	
+也	ia1	
 習	ɕiʔ7	
+鄉	ɕiɔŋ1	
 書	su1	
 買	mai3	
 亂	luɛn1	
+乳	i3	
+乾	tɕʰiɛn2	
+了	liəɯ3	~结
+予	i3	
+爭	tsɛn1=	
 爭	tsaŋ1	白
-爭	tʰɛn1	文
-事	se1	白
+事	se1-	
 事	sɿ1	文
 二	lu1	
+亍	tɕʰiɔk7	跑
+于	i2	
 虧	kʰue1	
 云	ven2	
+互	fu1	
 五	m̩3	
 井	tɕiaŋ3	
+亞	a1	
+些	ɕia1	
+亡	mɔŋ2	
+亢	kʰɔŋ5	
 交	kau1	
-產	san3	
+交	kʰau1	~手(叉着双手,指什么活也不干)
+亥	hue1	
+亦	iʔ7	
+產	san3-	
+產	tsʰan3=	
+畝	məɯ3	
+享	ɕiɔŋ3	
+京	tɕin1	
+亭	tʰen2	
 亮	liɔŋ1	
 親	tɕʰin1	
 人	ȵin2	
+億	i5	
+仆	pʰək7	
+仇	tɕʰiu2	
+今	tɕin1	
+介	tɕiai5	
+仍	len2	
+仑	len2	
 倉	tsʰɔŋ1	
+仔	tse3	
+仕	sɿ1	
+他	tʰa1	
+仗	tsɔŋ5	打~
+仗	tsʰɔŋ1	炮~(鞭炮)
 付	fu5	
+仙	ɕiɛn1	
+仟	tɕʰiɛn1	
+代	tʰue1	
+令	len1	
+以	i3	
+以	i5	又
+儀	i2	
+仰	ȵiɔŋ3	
 件	tɕʰiɛn1	
+價	ka5	
 任	in1	
+份	fen1	
+仿	fɔŋ1	相~|~佛
+企	tɕʰi5	
+伉	kʰɔŋ5	
+伊	i1	
+伍	m̩3	
+伏	pʰu1	扶富切,孵卵
+伏	fək7	文
+伏	pʰək7	白
+伐	faʔ7	
 休	ɕiu1	
+衆	tsəŋ5	
 優	iu2	
-會	fi1	
+伙	ho3	
+會	ue1	~不~
+會	kʰuai5	~计
+會	vue1	又,~不~
+會	fi1	开~
 傘	san3	
-傳	tɕʰɛn2	
-傳	tsʰuɛn1	
+偉	vi5	
+傳	tsʰɛn1	~记
+傳	tsʰɛn2	~达
+伢	ŋa5	屙~佬(婴儿)
 傷	sɔŋ1	
+倫	len2	
+伯	pak7	
+估	ku1	~计
+伴	pʰan1	
+伶	len2	
+伶	liaŋ2	~俐(干净)
+伸	tsʰen1	~腰
+伸	sen1	~冤
+似	sɿ1	
+佃	tʰiɛn1	
 位	vi1	
 低	ti1	
 住	tsʰu1	
+佐	tso3	
+佑	iu1	
+何	ho2	
+佘	tɕʰia2	
 余	i2	
 佛	feʔ7	
 作	tsɔk7	
+你	ȵi1	
+佩	pʰi5	
+佬	lau3	
+佮	kaʔ7	~本(合伙)
+佯	iɔŋ2	
+佳	ka1	
+佻	tʰiəɯ5	
 使	se3	
 侄	tsʰeʔ7	
+例	li1	
+供	tɕiəŋ1	①生:~小孩。②喂:~猪
+供	kəŋ5	上~
+供	tɕiəŋ5	又
+供	kəŋ1=	口~
+依	i1	
+俠	haʔ7	
+侶	li3	
+僥	tɕiəɯ3	
 側	tsɛʔ7	
-便	pʰiɛn1	
+僑	tɕʰiəɯ2	
+儂	nəŋ2	
+侮	vu3	
+侯	həɯ2	
+侵	tɕʰin5	
+便	pʰiɛn2	~宜
+便	pʰiɛn1	方~
+促	tsʰək7	
+俄	ŋo2	
 俊	tɕin5	
+俏	tɕʰiəɯ5	
+俐	li1	
+俐	tʰi1	伶~(干净)
+俗	ɕiək7	
+保	pau3	
+俞	i2	
+信	ɕin5	
+儉	tɕiɛn3	
 修	ɕiu1	
-借	tɕia5	
+俯	fu3	
+俱	tɕʰi1	
+俵	piəɯ3	
+俸	fəŋ1	
+俺	an1	
+倍	pʰi1	
+倒	tau5	反过来:~板(天花板)
+倒	tau1	打~|~水
+倔	tɕʰiɛʔ7	
+倘	tʰɔŋ3	
+候	həɯ1	
+倚	i3	
+借	tɕia5	~书
+借	tɕia5	~故
+倡	tsʰɔŋ1	
+倦	kʰi1	
+倦	tɕʰiɛn1	
+倩	tɕʰiɛn5	
+倭	vo1	
+值	tsʰeʔ7	
+傾	tɕʰin1	
 假	ka3	
+偋	piaŋ5	躲藏
+偏	pʰiɛn1	
 做	tso5	
 停	tʰen2	
-健	tɕʰiɛn7	
+健	tɕʰiɛn1	
+偶	ŋəɯ1	
 偷	tʰəɯ1	
-像	tɕʰiɔŋ5	相~
+償	sɔŋ2	
+傀	kue3	
+傅	fu1	
+傍	pʰɔŋ2	
+儲	tsʰu2	
+催	tsʰe1	
+傲	ŋau1	
+傻	sa1	
+僆	luɛn5	鸡~(未下蛋的小母鸡)
 像	ɕiɔŋ5	头~
+像	ɕiɔŋ1	好~
+像	tɕʰiɔŋ5	相~
+僚	liəɯ2	
 僧	sɛn1	
+僵	tɕiɔŋ1	
+僻	pʰeʔ7	
+僻	veʔ7	
+儒	lu2	
+儷	li3	
 兒	lu2	
-兄	fiaŋ1	
+兒	ə2	新
+允	in1	
+元	ȵiɛn2	
+兄	fiaŋ1-	
+兄	ɕiəŋ1=	
 充	tsʰəŋ1	
+兆	tsʰəɯ1	
 先	ɕiɛn1	
 光	kɔŋ1	
+克	kʰɛʔ7	
+免	miɛn3	
+兑	ti5	
+兔	tʰu5	
 黨	tɔŋ3	
-入	ȵiɛʔ7	
+兜	təɯ1	
 全	tɕʰiɛn2	
 八	paʔ7	
 公	kəŋ1	
@@ -84,946 +529,3533 @@
 蘭	lan2	
 共	tɕʰiəŋ1	
 關	kuan1	
-興	ɕin5	
+興	ɕin1	~旺
+興	ɕin5	高~
 兵	pen1	
+其	tɕʰi2	
+具	tɕʰi1	
 典	tiɛn3	
+兹	tsɿ1	
+養	iɔŋ3	
+兼	tɕiɛn1	
+獸	tɕʰiu5	
+内	ne1	
+冇	mau2	没有
+岡	kɔŋ1	
+册	tsʰak7	
+再	tsai5	
+冒	mau1	
 寫	ɕia3	
 軍	tɕin1	
-冤	vɛn2	
+農	nəŋ2	
+冠	kuɛn5	~军
+冤	vɛn1	
+冥	men2	
 冬	təŋ1	
+馮	pʰəŋ2	
 冰	pɛn1	
-冲	tsʰəŋ1	
 決	tɕiɛʔ7	
+况	kʰɔŋ5	
 冷	laŋ3	
 凍	təŋ5	
+冽	liɛʔ7	
+淨	tɕʰiaŋ1	
+凄	tɕʰi1	
 準	tsen3	
+涼	liɔŋ2	
+凌	len2=	
+凌	lɛn2-	~冰(冰)
 減	kan3	
-湊	tsəɯ5	
-几	tɕi3	
-鳳	fəŋ1	
+湊	tsʰəɯ5	
+凝	kʰɛn2	
+几	tɕi3	~个
+几	tɕi1	茶~
+凡	fan2	
+凭	pʰɛn1	~靠
+凭	pʰen2=	文~
+凱	kʰai1	
 凳	tɛn5	
 凶	ɕiəŋ1	
+凸	tʰeʔ7	
+凹	au1	
 出	tsʰeʔ7	
 擊	tɕiʔ7	
+函	han2	
+鑿	tsʰɔk7	
 刀	tau1	
+刁	tiəɯ1	
 分	fen1	
+切	kʰi1	
 切	tɕʰiɛʔ7	
+刊	kʰan1	
+刎	ven2	
+刑	ɕin2	
 划	vak7	
+划	fa2	~算
 列	liɛʔ7	
+劉	liu2	
+則	tsɛʔ7	
+剛	kɔŋ1	
+創	tsʰɔŋ1	
 初	tsʰu1	
+删	san5	
 判	pʰan5	
+刨	pʰau2	
+利	li1	
 别	pʰiɛʔ7	
 刮	kuaʔ7	
+到	tau5	
 制	tsɿ5	
 刷	suɛʔ7	
+券	tɕiɛn1	
+刹	saʔ7	
 刺	tsʰɿ5	
 刻	kʰɛʔ7	
+劊	kʰue5	
+刴	to5	
+劑	tɕi5	
 剃	tʰi5	
 削	ɕiɔk7	
 前	tɕʰiɛn2	
-劍	tɕaŋ5	
+剮	kua3	
+劍	tɕiɛn5	
+剔	tʰiak7	
+剖	pʰiəɯ2	
 剝	pɔk7	
 剩	sen1	
 剪	tɕiɛn3	
 副	fu5	
 割	kuɛʔ7	
 劈	pʰiak7	
-力	leʔ7	
-勸	tɕʰiɛn1	
+力	liʔ7	
+力	leʔ7	又
+勸	tɕʰiɛn5	
 辦	pʰan1	
+功	kəŋ1	
+加	ka1	
+務	vu5	
+劣	liɛʔ7	
 動	tʰəŋ1	
+助	tsʰu1	
+努	nu1	
+劫	tɕiɛʔ7	
+勵	li1	
 勁	tɕin5	
+勞	lau2	
+勢	sɿ5	
+勃	pɔk7	
+勉	miɛn3	
+勳	fen1	
+勒	lɛʔ7	
+勘	kʰan1	
+募	mu5	
 勤	tɕʰin2	
 勺	sɔk7	
+勾	kəɯ1	
+勾	kəɯ5	~当
 匀	ven2	
 包	pau1	
+匆	tsʰəŋ1	
+匈	ɕiəŋ1	
 化	fa5	
 北	pɛʔ7	
+匙	sɿ5	
+匝	tsaʔ7	
 匠	ɕiɔŋ1	
+匡	kʰɔŋ1	
+匣	haʔ7	
+匪	fi1	
+匱	kʰue5	
 匹	pʰeʔ7	
 區	tɕʰi1	
+醫	i1	
+匾	piɛn3	
 十	seʔ7	
+千	tɕʰiɛn1	
 升	sen1	
+午	m̩3	
+卉	fi5	
 半	puɛn5	
-華	fa2	
+華	fa2	~山
+華	fa2	中~
 協	ɕiɛʔ7	
+卑	pi1	
 卒	tseʔ7	
+卓	tsɔk7	
 單	tan1	
 賣	mai1	
 南	nan2	
+博	pɔk7	
+卜	pʰək7	~卦
+卜	pʰiɛʔ7	萝~
 占	tsan5	
+盧	lu2	
+卤	lu3	
+卦	kua5	
+臥	ŋo1	
 衛	vi5	
 印	in5	
 危	ŋe2	
+危	ŋi2	新
+即	tɕiʔ7	
+卻	tɕʰiɔk7	
+卵	luɛn3	
+卵	luɛn1	又
 卷	tɕiɛn3	
+卸	ɕiɛʔ7	
+卿	tɕʰin1	
 廠	tsʰɔŋ3	
-廳	tʰiaŋ1	
+厄	ak7	
 历	liʔ7	
+厲	li1	
+壓	aʔ7	
 厭	iɛn5	
+厘	li2	
 厚	həɯ1	
-原	ȵiɛn5	
+原	ȵiɛn2	
+廂	ɕiɔŋ1	
+厥	tɕʰiɛʔ7	
+厦	ha1	
+廚	tsʰu2	
+廄	tɕi5	鸡~(鸡窝)
+厮	sɿ1	
+去	kʰi1	
 去	kʰi5	
+去	kʰe5	又
+厾	tu2	用针、棍子、刀等刺、捅
 縣	fɛn1	
-参	sɛn1	
+縣	vɛn1	又
+参	tsʰan1	
+参	sɛn1	人~
+又	iu1	
+又	tsʰan1	
+叉	tsʰa1	
+叉	tsʰa5	~土(下棋时上土,即士走上去)
 及	tɕʰiʔ7	
+友	iu5	
 雙	səŋ1	
 反	fan3	
 发	faʔ7	
 叔	sək7	
 取	tɕʰi3	
+受	ɕiu1	
 變	piɛn5	
-口	kəɯ3	
+敍	ɕi1	
+叛	pan3	
+叟	səɯ1	
+疊	tʰiɛʔ7	
+口	kʰəɯ3	
 古	ku3	
 句	tɕi5	
+另	lɛn1	
+另	len1	
+叨	tau1	
+叩	kʰəɯ5	
+只	tsak7	
 叫	tɕiəɯ5	
+召	tsəɯ1	
+召	səɯ5	
+叭	paʔ7	
 可	kʰo3	
 台	tʰai2	
+史	sɿ3	
 右	iu1	
 葉	iɛʔ7	
-號	hau1	
+號	hau1	~叫
+號	hau1	呼~
+司	sɿ1	
+嘆	tʰan5	
+叼	tiəɯ1	
+嘰	tɕi1	
 吃	tɕʰiak7	
 各	kɔk7	
+吆	iəɯ1	
+合	haʔ7	
+合	kaʔ7	十~一升
 吉	tɕiʔ7	
+吊	tiəɯ5	
+同	tʰəŋ2	
 名	miaŋ2	
 后	həɯ1	
+吏	li1	
+吐	tʰu5	~痰
+吐	tʰu5	呕~
 向	ɕiɔŋ5	
-呂	li1	
+嚇	hak7	
+呂	li3	
+君	tɕin1	
 吞	tʰen1	
-含	hɛn2	白
-含	han2	文
+吟	in2	
+吠	pʰue1	
+否	fəɯ1	
+吧	pa1	
+吨	ten1	
+含	han2	
 聽	tʰiaŋ1	
+啓	tɕʰi3	
 吳	m̩2	
+吵	tsʰau3	
 吸	ɕiʔ7	
 吹	tsʰe1	
+吻	ven2	
+呃	ə1	语气词
+呆	tai1	丁来切
+呆	ŋue2	五来切:~痴
+告	kau5	
+呐	naʔ7	
+嘔	əɯ2	
+員	vɛn2	
+嗚	vu1	
+嗚	vu5	拟声词,刮风声
+呱	kua1	拟声,可“AAAA”变读重叠,形容多嘴多舌
+呱	kua2	拟声,同前
+呱	kua5	拟声,同前
 味	vi1	
-命	miaŋ1	白
-命	men1	文
+呸	pʰi5	
+呼	fu1	
+命	miaŋ1	
+命	men1=	
+咂	tsaʔ7	
+和	ho2	~气
+和	o2	~尚
+咎	tɕiu5	
+詠	iəŋ1	
+咕	ku1	
+咚	təŋ2	拟声词:~□tɕʰia⁵¹~□tɕʰia⁵¹(形容锣鼓声)
+咧	liɛʔ7	
+咧	lɛ1	语气词
+咨	tsɿ1	
+咪	mi1	
+咬	ŋau3	
+咯	ko2	拟声词,母鸡叫的声音,可四声变读重叠
+咳	kʰɛʔ7	
 咸	han2	
+哀	ai1	
 品	pʰen3	
+哄	həŋ1	乱~~
+哆	to1	
+哇	va1	
+哇	via1	拟声,可“AAAA”变读重叠,指话多,嚷嚷个不停
+哇	via2	拟声,同前
+哇	via5	拟声,同前
+哈	haʔ7	
 響	ɕiɔŋ3	
 啞	a3	
+譁	fa2	
+噥	nəŋ2	
+哥	ko1	
+哦	o1	
+哦	ŋo2	
+哦	o5	打~嗬(放声尽情喊“哦”的声音)
+哩	li3	①名词词缀,相当于“子”。②助词,相当于“了1”。③语气词,相当于“了2”
 哭	kʰək7	
+哲	tsɛʔ7	
+哽	kaŋ3	
+唆	so1	
 脣	sen2	
-唱	tsʰɔŋ5	
+唐	tʰɔŋ2	
+唔	m̩2	不
+嘮	lau2	
+喚	huɛn1	
+唧	tɕiʔ7	
+唬	fu3	
+售	ɕiu1	
+唯	vi2	
+唱	tsʰɔŋ1	
+唾	tʰo5	
+商	sɔŋ1	
+啜	tsʰɛʔ7	吮吸
+啤	pʰi2	
+啮	ŋaʔ7	
+囉	lo2	
+啷	laŋ2	
+啷	lɔŋ2	
+啼	tʰi2	
+喂	vɛ1	句中语气词,一般用于句子开头某些成分之后。
 善	sɛn1	
+喉	həɯ2	
 喊	han5	
-喜	tɕʰi3	白
+喏	ia1	唱~
+喘	tsʰuɛn3	
 喜	ɕi3	文
+喜	tɕʰi3	白
+喝	huɛʔ7	活1遽~(勤快)
+喧	ɕiɛn1	
+喳	tsa1	
+噴	pʰen5	~水
+噴	pʰəŋ5	~香
+喻	i1	
+嘍	ləɯ2	
+嗍	suɛʔ7	~鼻脓(吸溜鼻涕)
+嗒	taʔ7	
+嗓	sɔŋ3	
+嗖	səɯ1	
+嗜	sɿ1	
+嗡	vəŋ1	
+嗣	sɿ1	
+嗬	ho1	打哦~(放声尽情喊“哦”的声音)
+嗷	ŋau2	
+嗷	au2	拟声词,模拟老虎的声音
+嗽	səɯ5	
+嘈	tsʰau2	
+嘉	ka1	
+嘎	ka1	拟声词:~~蛋(鸡蛋鸭蛋,对小孩说)
+嘎	ka2	拟声词,鸡下蛋后的叫声
+嘘	ɕi1	
+嘛	ma2	
+囑	tsək7	
+嘲	tsʰəɯ2	
 嘴	tɕi3	
+噍	tɕʰiəɯ1	
+噎	ɛʔ7	
+噘	tɕʰiɛʔ7	
+嚕	lu1	
 器	tɕʰi5	
+噪	tsau5	
+嚎	hau2	
+嚓	tsʰaʔ7	
+囂	ɕiəɯ1	
+嚷	lɔŋ1	
+囊	nɔŋ2	
+囚	tɕʰiu2	
 四	sɿ5	
 回	fi2	
-園	vɛn1	
-困	kʰuen5	
+囟	ɕin5	
+因	in1	
+团	tʰuɛn2	
+囤	tʰen1	
+園	vɛn2	
+困	kʰuen5	~难
+困	kʰuen5	~眼:睡觉
+囱	tsʰəŋ1	
 圍	vi2	
+圇	len2	
+固	ku5	
 國	kuɛʔ7	
 圖	tʰu2	
 圓	vɛn2	
-圈	kʰuɛn1	白
-圈	tɕʰiɛn1	文
+圈	tɕʰiɛn1	圆~|猪~
 土	tʰu3	
+聖	sen5	
+在	tsʰai1=	
+在	tsʰe1	白
+圭	kue1	
 地	tʰi1	
+圳	tsen5	
+場	tsʰɔŋ2	
+址	tsɿ3	
 均	tɕin1	
+坎	kʰan5	
 壞	fai1	
 坐	tsʰo1	
 坑	kʰaŋ1	
 塊	kʰuai5	
-墳	fen2	
+堅	tɕiɛn1	
+坛	tʰan2	
+壢	lak7	沟~(小沟)
+壩	pa5	
+墜	tse5	
+坡	po1	
+坤	kʰuen1	
+坦	tʰan1	
+坦	tʰan3	
+坪	pʰiaŋ2	
+坯	pʰue1	
+坳	au5	
+坼	tsʰak7	
 垂	tsʰe2	
-墊	tʰiɛn1	又
-墊	tʰiɛʔ7	又
+垃	la1	~□tsʰa³¹(漂浮在水面上的树枝、树叶、稻草之类的垃圾)
+壟	ləŋ3	
+型	ɕin2	
+垢	kəɯ5	
+墊	tʰiɛn1	
+墊	tʰiɛʔ7	~坐(用东西铺或衬,使坐处加高、加厚或平正。)
+垮	kʰua1	
+埃	ai1	
 埋	mai2	
 城	saŋ2	
+域	iʔ7	
+埠	pʰu1	
+培	pʰi2	
+基	tɕi1	
+堂	tʰɔŋ2	
+堆	tue1	
+墮	to5	
+堡	pau1	
+堤	tʰi2	
+堪	kʰan1	
+堰	iɛn5	
+堵	tu3	
+塌	tʰaʔ7	
+塍	sen2	田~(田埂)
+塑	sɔk7	
 塔	tʰaʔ7	
+塘	tʰɔŋ2	
 塞	sɛʔ7	
+填	tʰiɛn2	
+境	tɕin5	
+墓	mu5	
+牆	tɕʰiɔŋ2	
+增	tsɛn1	
+墟	ɕi1	
 墨	mɛʔ7	
 墩	ten1	
 壁	piak7	
-壯	tsɔŋ5	
+壤	lɔŋ1	
+士	sɿ1	
+壬	in1	
+聲	kʰi1	
 聲	saŋ1	
 殼	kʰɔk7	
 壺	fu2	
+處	tsʰu5	~所
+處	tsʰu5	相~
+備	pʰi1	
+复	fək7	
 夏	ha1	
-外	ŋai1	
+夕	ɕiʔ7	
+外	ŋai1-	~头
+外	ŋue1=	另~
 多	to1	
 夜	ia1	
 够	kəɯ5	
 大	tʰai1	
 天	tʰiɛn1	
+太	tʰai5	
+夫	fu1	
+央	iɔŋ1	
+夯	haŋ1	
 失	seʔ7	
 頭	tʰəɯ2	
+夷	i2	
+夸	kʰua1	
 夾	tɕiɛʔ7	
 奪	tʰuɛʔ7	
+奇	tɕʰi2	
+奈	nai1	
+奉	fəŋ1	
+奮	fen5	
+奎	kʰue2	
+奏	tsəɯ5	
 契	kʰi5	
+奔	pɛn1	
+獎	tɕiɔŋ3	
+套	tʰau5	
+奠	tʰiɛn1	
+奢	sa1	
+奧	au5	
 女	ȵi3	
 奴	nu2	
+奶	nai2	
 奸	tɕiɛn1	
-好	hau3	
+她	tʰa1	
+好	hau3	~坏
+好	hau5	喜~
 如	lu2	
+妃	fi1	
+妄	vɔŋ5	
 婦	fu1	
-妹	muɛ1	
+媽	ma2	
+妍	iɛn2	
+妒	tu5	
+妓	tɕi5	
+妖	iəɯ1	
+妙	miəɯ1	
+妞	ȵiu1	
+妥	tʰo3	
+妨	fɔŋ2	
+嫗	əɯ3	
+妹	mue1	
+妹	mue5	又
+妻	tɕʰi1	
+妾	tɕʰiɛʔ7	
+姆	mu3	
+姊	tsɿ3	
+始	sɿ5	
 姐	tɕia3	
+姑	ku1	
 姓	ɕiaŋ5	
+委	vi1	
+姗	san1	
+姘	pʰen5	
+姚	iəɯ2	
 姜	tɕiɔŋ1	
+姣	tɕiəɯ1	
+姣	ɕiəɯ1	女性风骚妖冶
 姨	i2	
+姿	tsɿ1	
+威	vi1	
+娃	va1	
+婭	a1	
+嬈	ȵiəɯ2	
+嬌	tɕiəɯ1	
 娘	ȵiɔŋ2	
+娘	ȵiɔŋ5	~~(姑姑)
+娟	tɕiɛn1	
+娠	sen1	
+娥	ŋo2	
+娩	miɛn3	
+娛	i1	
+媧	va5	媪~(轻声变读,表奶奶)
+娶	tɕʰi3	
+娼	tsʰɔŋ1	
+婀	o1	
 婆	pʰo2	
 婚	fen1	
+婢	pʰi1	
+嬰	in1	
+嬸	sen3	
+婷	tʰen2	
+媒	mue2	
+媛	iɛn2	
+媼	au3	
 嫁	ka5	
 嫂	sau3	
 嫌	ɕiɛn2	
+嫖	pʰiəɯ2	
+嫚	man1	
+嫡	teʔ7	
+嫣	iɛn1	
 嫩	nen1	
+嫲	ma2	
+嬉	ɕi1	
+嬷	mo2	
+孀	sɔŋ1	
 子	tsɿ3	
-孔	kʰəŋ5	
+孔	kʰəŋ3	
+孕	in1	
 字	tsʰɿ1	
+存	tsʰen2	
 孫	sen1	
-孝	hau5	
+孜	tsɿ1	
+孝	hau1	
+孟	mɛn1	
+孢	pau1	
 季	kue5	
+孤	ku1	
+孤	veʔ7	
 學	hɔk7	
-孽	tɕiɛʔ7	
+孩	hai2	
+孵	pʰu1	
+孽	ȵiɛʔ7	
+寧	nɛn2	
+它	tʰa1	
+宇	i3	
+守	ɕiu3	
 安	uɛn1	
 宋	səŋ5	
-完	van2	
+完	vɛn2-	
+完	van2=	
+宏	fiɛn2-	
+宏	fəŋ2=	
+宕	tʰɔŋ5	~车(延误乘车时间)
+宗	tsəŋ1	
 官	kuɛn1	
 定	tʰen1	
+宛	uɛn3	
+宜	i2	
 寶	pau3	
 實	seʔ7	
+寵	tsʰəŋ1	
+審	sen1	
 客	kʰak7	
-宮	tɕiəŋ1	
-害	huɛ1	
+宣	ɕiɛn1	
+室	seʔ7	
+宦	fan5	
+宪	ɕiɛn5	
+宮	kəŋ1	
+害	hue1	
+家	ka1	
 容	iəŋ2	
-寬	kuɛn1	
-宿	siək7	
+寬	kʰuɛn1	
+賓	pen1	
+宿	ɕiək7	
+寂	tɕiʔ7	
 寄	tɕi5	
-密	mɛʔ7	
+密	meʔ7	与“疏”相对
+密	mɛʔ7	秘~
+寇	kʰəɯ5	
 富	fu5	
+寒	huɛn2	
+寓	i1	
+寢	tɕʰin5	
+寞	mɔk7	
+察	tsʰaʔ7	
+寡	kua3	
+寥	liəɯ1	
+寨	tsʰai1	
+寮	liəɯ2	
 寸	tsʰen5	
 對	ti5	
 寺	sɿ1	
 尋	tɕʰin2	
+導	tʰau1	
 壽	ɕiu1	
 封	fəŋ1	
 射	sa1	
+將	tɕiɔŋ1	~来
+將	tɕiɔŋ5	大~
+尉	vi5	
+尊	tsen1	
+小	kʰi1	
 小	ɕiəɯ3	
+少	səɯ5	~年
+少	səɯ3	多~
 尖	tɕiɛn1	
-嘗	sɔŋ2	
-尺	tsʰak7	
+塵	tsʰen2	
+尚	tsʰɔŋ1-	
+尚	sɔŋ1=	
+尤	iu2	
+堯	iəɯ2	
+尬	kai5	
+就	tɕʰiu1	
+尷	kan1	
+屍	sɿ1	
+尹	in1	
+尼	ne2	
+尽	tɕʰin1	
 尾	mi3	
+尿	ȵiəɯ1	
 局	tɕʰiək7	
 屁	pʰi5	
 層	tsʰɛn2	
+居	tɕi1	
+屈	tɕʰiʔ7=	
+屈	kʰueʔ7	白。~尾(短尾)|~手~脚(缺胳膊短腿)
+屆	kai5	
 屋	vək7	
+屎	sɿ3	
+屏	pʰen2	
+屐	tɕʰiak7	木~
+屑	ɕiɛʔ7	
+展	tsɛn3	
+屙	o1	
 屬	sək7	
+屠	tʰu2	
+屢	li1	
+履	li1	
+屯	tʰen2	
 山	san1	
 歲	ɕi5	
+豈	tɕʰi3	
+岐	tɕʰi2	
+岑	tsʰen2	
+岔	tsʰa5	
+崗	kɔŋ1	
+嵐	lan2	
+島	tau3	
 巖	ŋan2	
+巖	ŋai1	~婆(老鹰)
+嶺	liaŋ3	
+岱	tʰue1	
+岳	ŋɔk7	
 岸	ŋan1	
-州	tɕiu1	
+峽	haʔ7	
+嶠	tɕʰiəɯ2	
+巒	luɛn2	
+峰	fəŋ1	
+崇	tsʰəŋ2	
+崎	tɕʰi2	
+崑	kʰuen1	
+崖	ŋa2	
+崖	ŋai2	
+崠	təŋ5	
+崩	pɛn1	
+嶄	tsan3	
+崽	tse3	
+嶸	iəŋ2	
+嵩	səŋ1	
+川	tsʰuɛn1	
+巡	ɕin2	
+巢	tsʰau2	
+巢	sau2	
+工	kəŋ1	
 左	tso3	
-幣	pʰi1	
+巧	kʰau3	
+巨	tɕi1	
+鞏	kəŋ3	
+巫	vu1	
+差	tsʰa1	~别|~不多
+差	tsʰai1	出差
+差	tsa1	欠,少:~五角钱
+己	tɕi3	
+巳	sɿ1	
+巴	pa1	
+巷	hɔŋ1	
+巾	tɕin1	
+幣	pi5	
 市	sɿ1	
 布	pu5	
+帥	sai5	
+帆	fan2	
 師	sɿ1	
 希	ɕi1	
+帳	tsɔŋ5	
+帕	pʰa5	
+帖	tʰiɛʔ7	
+帘	liɛn2	
+帛	pʰak7	
 帶	tai5	
-席	tɕʰiak7	白
-席	ɕiʔ7	文
+席	tɕʰiak7	~子
+席	ɕiʔ7	主~
 幫	pɔŋ1	
+常	sɔŋ2	
 帽	mau1	
-平	pʰiaŋ2	白
-平	pʰen1	文
+幅	fək7	
+幔	man1	
+幕	mɔk7	
+干	kuɛn1	~湿
+干	kuɛn5	~部
+平	pʰiaŋ2-	
+平	pʰen2=	
 年	ȵiɛn2	
+年	tsai3	
+并	pʰen1	
+并	pen5	
+幸	hɛn1	
+幻	fan5	
 幼	iu5	
+幽	iu1	
+廣	kɔŋ3	
+莊	tsɔŋ1	
 慶	tɕʰin5	
+庇	pʰi5	
 牀	sɔŋ2	
+序	ɕi1	
+廬	lu2	
+庫	kʰu5	
+應	ɛn5	~答
+應	in5	~该|~用|响~
+底	ti3	
+底	tək7	
 店	tiɛn5	
 廟	miəɯ1	
+庚	kaŋ1	
 府	fu3	
+龐	pʰaŋ2	
+龐	pʰɔŋ2	
+廢	kʰi1	
+廢	fi5	
+度	tʰu1	
+座	tsʰo1	
+庭	tʰen2	
+庵	an1	
+庶	su5	
+康	kʰɔŋ1	
+庸	iəŋ1	
+廉	liɛn2	
+廊	lɔŋ2	
+廓	kɔk7	
+廖	liəɯ1	
 延	iɛn2	
+廷	tʰen2	
 建	tɕiɛn5	
-開	kʰuɛ1	
+開	kʰue1	
+异	i1	
+弃	tɕʰi5	
 弄	ləŋ1	
+弊	pi5	
 式	seʔ7	
+弓	kəŋ1	
+弓	tɕiəŋ1	
+引	in1	
 引	in3	
+弘	fəŋ2	
+弛	tsʰɿ2	
 弟	tʰi1	
 張	tsɔŋ1	
+弥	mi2	
+弦	ɕiɛn2	
+弧	fu2	
 彎	van1	
 弱	ȵiɔk7	
-彈	tʰan2	
+彈	tʰan2	~琴
+彈	tʰan1	子~
+强	tɕʰiɔŋ2	~大
+强	tɕʰiɔŋ1	勉~
+弼	peʔ7	
+歸	kue1	
+當	tɔŋ5	~铺
+當	tɔŋ1	应~|~作
+录	liək7	
 形	ɕin2	
+彦	iɛn5	
+彩	tsʰai3	
+彪	piəɯ1	
+彬	pen1	
+彭	pʰaŋ2	
 影	iaŋ3	
+役	iʔ7	
+徹	tsʰɛʔ7	
+往	vɔŋ1	
+征	tsen1	
+徑	kaŋ5	
+待	tʰai1	
+很	hɛn3	
 律	liʔ7	
 徐	tɕʰi2	
+徒	tʰu2	
 得	tɛʔ7	
+徛	tɕʰi1	站立
+循	ɕin2	
+微	vi1	
+德	tɛʔ7	
+徽	vi1	
 心	ɕin1	
+必	peʔ7	
+忌	tɕi5	
+忍	ȵin1	
+忒	tʰiɛʔ7	~大(太大)
+志	tsɿ5	
+忘	mɔŋ3	
 忙	mɔŋ2	
+忠	tsəŋ1	
+憂	iu2	
 快	kʰuai5	
 念	ȵiɛn1	
+忽	feʔ7	
+忿	fen5	
 懷	fai2	
+態	tʰai5	
+慫	tsʰəŋ1	~恿
+慪	əɯ5	
+怒	nu1	
+怕	pʰa5	
+怖	pu5	
+憐	liɛn2	
+思	sɿ1	
+怠	tʰue1	
 急	tɕiʔ7	
+性	ɕiaŋ5-	
+性	ɕin5=	
+怨	vɛn5	
 怪	kuai5	
+怯	tɕʰiɛʔ7	
+總	tsəŋ3	
+恃	sɿ1	
+戀	liɛn1	
+恐	kʰəŋ1	
+恆	hɛn2	
+恕	su5	
+恢	hue1	
+恤	ɕiʔ7	
+恨	hɛn1	
 恨	hɛn3	
 恩	ɛn1	
+恬	tʰiɛn2	
 恭	kəŋ1	
 息	ɕiʔ7	
+恰	kʰaʔ7	
+懇	kʰɛn3	
 恶	ɔk7	
-惜	ɕiak7	白
-惜	ɕiʔ7	文
+愷	kʰai1	
+惱	nau3	
+悄	ɕiəɯ1	
+悉	ɕiʔ7	
+悔	fi5	
+悟	m̩1	
+悠	iu1	
+患	fan1	
+悦	iɛʔ7	
+懸	ɕiɛn2	
+悲	pi1	
+情	tɕʰin2	
+惆	tɕʰiu2	
+驚	tɕiaŋ1	
+惑	fɛʔ7	
+惜	ɕiʔ7=	可惜
+惜	ɕiak7	白。疼~
+惟	vi2	
+惠	fi5	
+懼	tɕʰi1	
+慘	tsʰan1	
+慚	tsʰan2	
 慣	kuan5	
+惰	tʰo1	
 想	ɕiɔŋ3	
+惹	ȵia3	
 愁	səɯ2	
+愈	i1	
+愉	i1	
 意	i5	
+愚	i2	
 感	kan3	
+憤	fen5	
+憒	kʰue5	
+愧	kʰue5	
+願	ȵiɛn1	
+慈	tsʰɿ2	
 慌	fɔŋ1	
+慎	sen1	
+慕	mu5	
 慢	man1	
+慢	nau5	
+慧	fi5	
+慨	kʰai1	
+慰	vi5	
+慷	kʰɔŋ1	
 憋	piɛʔ7	
+憾	han1	
 懂	təŋ3	
+懊	au5	
 懶	lan3	
+懦	no1	
+懵	məŋ1	
+戈	ko1	
+戌	ɕiʔ7	
+戍	su5	
+戎	iəŋ2	
 戲	tɕʰi5	
-戒	kai5	白
-戒	tɕiai5	文
+成	tsʰen2=	
+成	sen2	年~
+成	saŋ2	白
+我	a1	
+戒	tɕiai5=	~酒
+戒	kai5-	金~指
 或	fɛʔ7	
+戰	tsan5	
 戰	tsɛn5	
+戚	tɕiʔ7	
 截	tɕʰiɛʔ7	
+戳	tsʰɔk7	
+戴	tai5	
 戶	fu1	
+戽	fu5	
 房	fɔŋ2	
 所	so3	
+所	su3	又
 扁	piɛn3	
 扇	sɛn5	
 手	ɕiu3	
+才	tsʰai2	
 扎	tsaʔ7	
+扑	pʰɔk7	
+扒	pʰa2	
+扒	paʔ7	
 打	ta3	
+扔	len1	
 托	tʰɔk7	
+扛	kɔŋ1	
+扣	kʰəɯ5	
+擴	kʰɔk7	
+掃	sau5	~地|~帚
+揚	iɔŋ2	
+扭	ȵiu1	可“AAAA”变调重叠,指小孩子身体扭来扭去
+扭	ȵiu2	可“AAAA”变调重叠,指小孩子身体扭来扭去
+扭	ȵiu3	可“AAAA”变调重叠,指小孩子身体扭来扭去
+扭	ȵiu5	可“AAAA”变调重叠,指小孩子身体扭来扭去
 扮	pʰan5	
-找	tsau3	
+扯	tsʰa3	
+擾	iəɯ1	
+扳	pan1	
+扶	pʰu2	
+批	pʰi1	
+扼	ak7	
+扽	ten5	
+承	sen2	
+技	tɕʰi1	
 抄	tsʰau1	
-把	pa3	
-抓	tsa1	
+把	pa3	①~握。②量词,抓一~。③介词,引进受事对象
+投	tʰəɯ2	
 抖	təɯ3	
-折	tsɛʔ7	
+抗	kʰɔŋ5	
+折	tsɛʔ7	~断
+折	sɛʔ7	弄~了
+抛	pʰau1	
+摳	kʰəɯ1	
+掄	len2	
 搶	tɕʰiɔŋ3	
+護	fu1	
+報	pau5	
+披	pʰi1	
+抬	tʰai2	
 抱	pʰau1	
+抹	muɛʔ7	
+押	aʔ7	
 抽	tɕʰiu1	
+拂	feʔ7	
+拄	tsʰu1	
+擔	tan1	~任|挑~
 拆	tsʰak7	
+拇	mu3	
+拈	ȵiɛn2	~起来
 拉	la1	
+拌	pʰan1	
 拍	pʰɔk7	
 拐	kuai3	
+拔	pʰaʔ7	
 拖	tʰo1	
+拗	au3	
+拘	tɕi5	
+拙	tsɔk7	
+招	tsəɯ1	
 拜	pai5	
-擁	iəŋ3	
+攏	ləŋ1	
+擁	iəŋ1	
+攔	lan2	
 撥	puɛʔ7	
-擇	tʰɔk7	白
-擇	tsʰɛʔ7	文
+擇	tsʰɛʔ7=	文。选~
+擇	tʰɔk7	白。~菜
+括	kuaʔ7	
+拭	tsʰeʔ7	擦
+拯	tsen3	
+拱	kəŋ3=	
+拱	tɕiəŋ3	白
+拳	kʰuɛn2	
+拴	suɛn1	
+拷	kʰau5	
+拿	na1	
+持	tsʰɿ2	
 挂	kua5	
-指	tsɿ5	
-挖	va1	
-挖	vaʔ7	
-挺	tʰen2	
+指	tsɿ3	动词
+指	tsɿ5	手~
+按	uɛn5	
+挎	kʰua1	
+挑	tʰiəɯ1	
+挖	vaʔ7-	1
+挖	va1	文
+挖	vɛʔ7-	白2
+挾	tɕiɛʔ7	
+撓	nau2	
+擋	tɔŋ3	
+掙	tsɛn1	
+揮	fi1	
+挨	ai1	
+挪	no2	
+挫	tsʰo1	
+振	tsen3	
+挺	tʰen3	
+挽	van5	(提(篮子),背(书包)。)
+挽	van3	~救
+捅	tʰəŋ1	
+捆	kʰuen3	
+捉	tsɔk7	
+捋	luɛʔ7	
+捌	paʔ7	
+捎	sau1	
 捏	ȵiɛʔ7	
+捐	tɕiɛn1	
+捕	pʰu1	
+撈	lau2	
+損	sen1	
+撿	tɕiɛn3	
 換	huɛn1	
+捧	pəŋ3	
+据	tɕi1	
+捱	ŋa2	
+捶	tsʰe2	
+捷	tɕʰiɛʔ7	
+捺	nai5	
+捻	ȵiɛn3	
+捼	no2	~墨(研墨)
+掀	ɕiɛn1	
+掂	tiɛn1	
+掇	tuɛʔ7	
+授	ɕiu1	
+掉	tiəɯ5	
+掌	tsɔŋ3	
+掏	tʰau2	
+掐	kʰaʔ7	
 排	pʰai2	
+掖	iɛʔ7	
+掘	kʰuɛʔ7	
+掘	kʰueʔ7	
+探	tʰan5	
 接	tɕiɛʔ7	
+控	kʰəŋ5	
+推	tʰi1	
+掩	iɛn3	
+擄	lu3	
+摜	kʰuan5	(提(篮子))
+揉	ȵio1	
+揉	no2	
+揉	lo2	
+描	miəɯ2	
+提	tʰi2	
 插	tsʰaʔ7	
+揞	ɛʔ7	动词,(用手)遮捂
+揞	ɛn1	用双手按住
 握	vɔk7	
-搬	pan1	
+揪	tɕiu1	
+揭	tɕiɛʔ7	
+援	iɛn2	
+攬	lan3	
+搵	ven5	
+攙	tsʰan1	
+擱	kɔk7	
+摟	ləɯ2	
+攪	kau3	
+搉	kʰɔk7	用石头丢
+搏	pɔk7	
+搔	tsau3	
+搜	səɯ1	
+搞	kau3	
+搧	sɛn5	用巴掌打
+搬	puɛn1	
 搭	taʔ7	
+搲	va3	①动词,抓。②量词,(抓一)把
+搽	tsʰa2	
 摆	pai3	
 摇	iəɯ2	
+攤	tʰan1	
+摎	lo1	两种以上东西混杂在一起
 摘	tsak7	
-摸	mia1	白
-摸	mo1	文
+摝	lək7	搅拌
+摧	tsʰe1	
+摸	mo1=	
+摸	mia1	白。①动词:抚~。②形容词,形容做事慢
+撅	tɕʰiɛʔ7	
+撇	pʰiɛʔ7	
+撑	tsʰaŋ5	
+撕	sɿ1	
+撚	ȵiɛn3	以指~碎
 撞	tsʰɔŋ1	
-撤	tsʰiɛʔ7	
+撤	tsʰɛʔ7	
+撩	liəɯ2	
+撬	tɕʰiəɯ5	
+撮	tsʰuɛʔ7	
+撰	tsʰuɛn1	
+撴	ten5	都困切,筷子~齐来(把筷子竖立整齐)
+擼	lu3	
+撼	han1	
+擀	kuɛn3	
+操	tsʰau1	
+擒	tɕʰin2	
+擘	pak7	
 擦	tsʰaʔ7	
-改	kuɛ3	
+攘	lɔŋ1	
+支	tsɿ1	
+收	ɕiu1	
+改	kue3	
+攻	kəŋ1	
 放	fɔŋ5	
+政	tsen5	
+故	ku5	
+效	hau1	
+敵	tʰeʔ7	
+救	tɕiu5	
+敖	ŋau2	
+教	kau1	~书
+教	kau5	~育
+斂	liɛn1	
 敢	kan3	
-數	su5	
-敲	kʰau5	
-整	tsaŋ3	白
-整	tsen3	文
+散	san5	分~
+散	san3	药~
+敦	ten1	~厚
+敬	tɕin5	
+數	su5	~学
+敲	tɕʰiəɯ1	
+整	tsen3=	
+整	tsaŋ3	白。修理
+敷	fu1	
+文	ven2	
+文	pək7	
+齋	tsai1	
+斑	pan1	
+斗	təɯ5	~锄头柄
+斗	təɯ5	~争
+斗	təɯ3	一~米
 料	liəɯ1	
-斜	hia2	
-斷	tʰuɛn1	
+斜	tɕʰia2	
+斜	tɕʰia5	
+斟	tsen1	
+斤	tɕin1	
+斥	tsʰak7	
+斬	tsan3	
+斫	tsɔk7	
+斫	tɔk7	剁
+斷	tʰuɛn1	~了
+斷	tuɛn5	决~
+斯	sɿ1	
 新	ɕin1	
+新	kəŋ1	
 方	fɔŋ1	
+施	sɿ1	
+旁	pʰɔŋ2	
+旅	li3	
+旋	ɕiɛn2	
+旋	tɕʰiɛn3	头发~
 族	tsʰək7	
+旗	tɕʰi2	
+既	tɕi1	
 日	ȵiʔ7	
-舊	kʰəɯ1	白
-舊	tɕʰiu1	文
+旦	tan5	
+舊	kʰəɯ1-	
+舊	tɕʰiu1=	
+旨	tsɿ5	
 早	tsau3	
+旬	ɕin2	
+旱	huɛn1	
 時	sɿ2	
-旺	vɔŋ5	
-明	miaŋ2	白
-明	men2	文
+曠	kʰɔŋ5	
+旺	vɔŋ1	
+旺	iɔŋ1	热闹
+昀	ven2	
+昂	ŋɔŋ3	
+昂	ɔŋ3	~直背(挺直胸膛)
+昆	kʰuen1	
+昊	hau5	
+昌	tsʰɔŋ1	
+明	miaŋ2-	
+明	men2=	
+昏	fen1	
+易	i1	
+昔	ɕiʔ7	
+曇	tʰan2	
 星	ɕiaŋ1	
+映	iaŋ1	
 春	tsʰen1	
+昨	tsʰɔk7	
+昭	tsəɯ1	
+是	sɿ1	
+晝	tɕiu5	
 顯	ɕiɛn3	
+晃	faŋ1	~眼
+晃	faŋ5	~荡
+晉	tɕin5	
+晏	iɛn5	
 曬	sa5	
+曉	ɕiəɯ3	
+曄	iɛʔ7	
+晗	han2	
 晚	van1	
+晦	fi5	
+晨	sen2	
+普	pʰu1	
+景	tɕin3	
+晴	tɕʰiaŋ2	
+晶	tɕin1	
+智	tsɿ5	
+暫	tsan1	
+暇	ha2	
+暎	iaŋ5	~牛(放牛)
+暑	su5=	
+暑	tsʰu5	白
 暖	nuɛn3	
 暗	an5	
+暝	men2	
+暮	mu5	
+暴	pʰau1	
+曰	kʰi1	
+曰	iɛʔ7	
 曲	tɕʰiək7	
-更	kaŋ1	
-月	ŋuɛʔ7	白
-月	ȵiɛʔ	文
+更	kɛn1	~换
+更	kɛn5	~加
+曹	tsʰau2	
+曼	man1	
+曾	tsɛn1	
+曾	tsʰɛn2	
+最	tse5	
+月	ȵiɛʔ7	~光(月亮)
+月	ŋuɛʔ7	~份
 有	iu3	
 朋	pʰɛn2	
+朋	pʰen2	又
 服	fək7	
-朝	tsʰəɯ2	
-木	mək2	
+朔	sɔk7	
+朗	lɔŋ5	
+望	mɔŋ1-	
+望	vɔŋ1=	
+朝	tsʰəɯ2	~代
+朝	tsəɯ1	今~
+期	tɕʰi2	
+朦	məŋ2	
+木	mək7	
+未	vi1	
 末	muɛʔ7	
 本	pen3	
+术	seʔ7	
+朱	tsu1	
+朴	pʰɔk7	
+朶	to3	
+機	tɕi1	
+朽	ɕiu1	
 殺	saʔ7	
 雜	tsʰaʔ7	
-權	tɕʰiɛn2	
+權	kʰuɛn2	
+杆	kuɛn1	
+杈	tsʰa1	
 杉	tsʰan5	
 李	li3	
+材	tsʰai2	
 村	tsʰen1	
+杖	tsʰɔŋ1	
 杜	tʰu5	
+束	sək7	
+杠	kɔŋ5	
 條	tʰiəɯ2	
 來	li2	
+來	le2	又
+楊	iɔŋ2	
+杭	hɔŋ2	
 杯	pi1	
 杰	tɕʰiɛʔ7	
+杷	pʰa2	
 松	səŋ1	
-松	tiəŋ2	
+松	tɕʰiəŋ2	~树
 板	pan3	
 極	tɕʰiʔ7	
+構	kəɯ5	
+枇	pʰi2	
+枉	vɔŋ3	
+析	ɕiʔ7=	
+枕	tsen3	
 林	len2	
+枚	mue2	
 果	ko3	
+枝	tɕi1	一~花
+枝	tsɿ1	荔~
+樞	su1	
+棗	tsau3	
+槍	tɕʰiɔŋ1	
+楓	fəŋ1	
+枯	kʰu1	
+架	ka5	
+枸	kəɯ3	
 柄	piaŋ5	
-染	ȵiɛn3	
+柏	pak7	
+某	məɯ3	
+柑	kan1	
+柒	tɕʰiʔ7	
+柔	lo2	
+柚	iu5	
 櫃	kʰue1	
+查	tsʰa2	
+柩	tɕiu5	
+柬	tɕiɛn3	
+柰	nai1	
 柱	tsʰu1	
+柳	liu1	
 柴	sai2	
 柿	sɿ5	
+栅	tsʰak7	
+標	piəɯ1	
+棟	təŋ5	
+欄	lan2	
 樹	su1	
-栗	leʔ7	
-校	kau3	
+栓	suɛn1	
+栖	tɕʰi1	
+栗	liʔ7	
+校	kau1	上~|~对
+校	kau1	学~
+株	tsu1	
 樣	iɔŋ1	
+核	hɛʔ7	审~
+核	kʰai1	挑
+核	feʔ7	果~
+核	hak7	牛~卵(当地一种野果,学名木通果)
 根	kɛn1	
-格	kak7	
-格	kɛʔ7	
+格	kɛʔ7=	文
+格	kak7	白
+栽	tsai1	
+欒	luɛn2	
+桁	haŋ2	檩条
 桂	kue5	
 桃	tʰau2	
+桄	kuaŋ1	~子(桌椅的横撑)
+桅	ŋe2	
+框	kʰɔŋ1	
+案	uɛn5	
 桌	tsɔk7	
+桍	kʰua3	树~(树枝)
+桐	tʰəŋ2	
+桑	sɔŋ1	
+桓	fan2	
+檔	tɔŋ1	
 橋	tɕʰiəɯ2	
-樁	tsɔŋ1	
+樺	fa2	
+檜	kʰue5	
+槳	tɕiɔŋ3	
 桶	tʰəŋ3	
+桷	kɔk7	椽子
+梁	liɔŋ2	
+梅	mue2	
+梆	pɔŋ5	~锤(大铁锤)
+梓	tsɿ3	
+梗	kɛn1	
 梗	kuaŋ3	
-夢	məŋ1	
+梢	sau1	
+夢	məŋ1	~想
+夢	fəŋ1	发眠~(做梦)
+梧	m̩2	
 梨	li2	
+梭	so1	
 梯	tʰi1	
+械	kʰai1	
+梳	se1	
+檢	tɕiɛn3	
 棉	miɛn2	
 棋	tɕʰi2	
-棒	paŋ5	
+棍	kuen5	
+棕	tsəŋ1	
 棚	pʰaŋ2	
+棠	tʰɔŋ2	
+森	sɛn1	
+棵	kʰo1	
+棺	kuɛn1	
+椅	i1	
+椎	tse1	
+椎	tsɿ5	
+椑	pi5	树~(刀斧砍下来的碎木片)
+橢	tʰo3	
+椽	tsʰuɛn2	
+椿	tsʰen1	
+楔	ɕiɛʔ7	
+楚	tsʰu1	
+楝	liɛn1	
+楞	lɛn2	
+楠	nan2	
+楣	mi2	
+楷	kʰai1	
 樓	ləɯ2	
-橫	vaŋ2	
+概	kʰai1	
+欖	lan1	
+榆	i1	
+榔	lɔŋ2	
+榕	iəŋ2	
+榛	tsen1	
+榜	pɔŋ3	
+榨	tsa5	
+榫	ɕin3	
+榴	liu2	
+榻	tʰaʔ7	
+槌	tsʰe2	
+槐	fai2	
+檳	pen1	
+槽	tsʰau2	
+樊	fan2	
+樟	tsɔŋ1	
+模	mo2	
+模	mu2	~子
+模	mu2	~范
+橫	vaŋ1	~走(倒下)
+橫	vaŋ2	~直
+櫻	in1	
+樵	tɕʰiəɯ2	
+樽	tsen1	
+橄	kan3	
+橄	ka3	~榄
 橘	tɕiʔ7	
+橙	tsʰaŋ2	
+橡	ɕiɔŋ1	
+櫓	lu3	
+檀	tʰan2	
+檐	iɛn2	
+檗	pak7	
 欠	tɕʰiɛn5	
+次	tsʰɿ5	
 歡	huɛn1	
+欣	ɕin1	
+歐	əɯ1	
+欲	iək7	
+欸	e1	语气词
+欺	tɕʰi1	
+款	kʰuɛn3	
 歇	ɕiɛʔ7	
+歉	tɕʰiɛn5	
 歌	ko1	
-正	tsen5	
+止	tsɿ3	
+正	tsaŋ1	~月
+正	tsen5	~反
+正	tsaŋ5	白
+此	tsʰɿ3	
 步	pʰu1	
-武	vu1	
+武	vu1	1
+武	vu3	2
+歧	tɕʰi2	
 歪	vai1	
+歹	tai1	
 死	sɿ3	
+殲	tɕiɛn1	
+殃	iɔŋ1	
+殉	ɕin1	
+殊	su2	
+殘	tsʰan2	
+殮	liɛn1	
+殯	pen5	
+毆	əɯ1	
+段	tʰuɛn1	
+殷	in1	
+殿	tʰiɛn1	
+毁	fi5	
+毅	i1	
 母	mu3	
-毒	tʰəŋ7	
+每	mi3	
+毒	tʰək7	
 比	pi3	
+畢	peʔ7	
+斃	pi3	
 毛	mau1	
+毡	tsan1	
+毡	tsɛn1	
+毫	hau2	
 毯	tʰan3	
+氏	sɿ1	
 民	men2	
 气	tɕʰi5	
+氛	fen1	
+氫	tɕʰin1	
 水	fi3	
 永	ven3	
+汀	tʰɛn1	
 汁	tseʔ7	
+求	tɕʰiu2	
+汆	tsʰuɛn1	
+汇	fi1	
 漢	huɛn5	
 汗	huɛn1	
+汞	kəŋ5	
 江	kɔŋ1	
 池	tsʰɿ2	
+污	vu1	
 湯	tʰɔŋ1	
-沉	tɕʰen2	
+汪	vɔŋ1	
+汪	vɔŋ5	拟声词,狗叫声
+汰	tʰai5	
+洶	ɕiəŋ1	
+汽	tɕʰi5	
+沃	vɔk7	
+沈	sen1	
+沉	tsʰen2	
 沙	sa1	
+沛	pʰi5	
+溝	kəɯ1	
+没	mɛʔ7	理~|~有
+漚	əɯ5	
+瀝	lak7	
+淪	len2	
+滄	tsʰɔŋ1	
+滬	fu1	
+沫	muɛʔ7	
 河	ho2	
 油	iu2	
 治	tsʰɿ1	
+沼	tsəɯ1	
+沽	ku1	
+沾	tsan1	
+沿	iɛn2	
+泄	ɕiɛʔ7	
+泅	tɕʰiu2	
+泉	tɕʰiɛn2	
+泊	pʰɔk7	
+泌	mi5	
+泔	kan1	
 法	faʔ7	
+泡	pʰau5	
+波	po1	
 泥	ne2	
+泥	ȵi2	又
+注	tsu5	
+淚	li5	
+泰	tʰai5	
+泳	iəŋ1	
+瀉	ɕia5	
 潑	pʰuɛʔ7	
-洗	se3	
-洞	tʰəŋ1	
-活	faʔ7	
+潔	tɕiɛʔ7	
+洋	iɔŋ2	
+洒	sa1	
+洗	se3-	
+洛	lɔk7	
+津	tɕin1	
+洪	fəŋ2	
+活	faʔ7	2
+洼	va1	
+洽	kʰaʔ7	
 派	pʰai5	
 流	liu2	
+浹	tɕiɛʔ7	
 淺	tɕʰiɛn3	
-漿	tɕiɔŋ5	
+漿	tɕiɔŋ1	
+澆	tɕiəɯ1	
 測	tsʰɛʔ7	
+濟	tɕi5	
+瀏	liu2	
+渾	ven2	~浊
+滸	vu3	
 濃	ȵiəŋ2	
-浪	lɔŋ5	
-浮	pʰau2	白
-浮	fəɯ2	文
+浙	tsɛʔ7	
+浦	pʰu1	
+浩	hau5	
+浪	nɔŋ5	~费
+浪	lɔŋ5	~街(逛街)
+浮	pʰau2-	
+浮	fəɯ2=	文
 浴	iək7	
-海	huɛ3	
+海	hue3	
 浸	tɕin5	
+浼	man1	身上的污垢
+涂	tʰu2	
+涅	ȵiɛʔ7	
+消	ɕiəɯ1	
+涉	sɛʔ7	
+涎	ɕiɛn2	
+濤	tʰau2	
+澇	lau5	
+渦	o1	
+潤	ven1	
+澗	tɕiɛn5	
+漲	tsɔŋ3	
+澀	sɛʔ7	
+涮	suɛn5	
+涯	ŋa2	
+涯	ŋai2	
+液	iɛʔ7	
+液	iʔ7	
+涵	han2	
+淆	iəɯ2	
+淇	tɕʰi2	
+淋	len2	
+淑	sək7	
+淘	tʰau2	
 淡	tʰan1	
-深	tsen1	
+淤	i1	
+淫	in2	
+淮	fai2	
+深	tsʰen1-	
+深	sen1	又
+淳	sen2	
+混	fen1	
+淹	iɛn1	
 添	tʰiɛn1	
-清	tɕʰiaŋ1	白
-清	tɕʰin1	文
-渠	tɕi1	
+淼	miəɯ1	
+清	tɕʰiaŋ1-	
+清	tɕʰin1=	
+淵	iɛn1	
+澠	miɛn1	
+漁	ŋe2	
+渠	tɕi1	~道
+渠	ki1	第三人称
+渡	tʰu1	
+渣	tsa1	
 溫	ven1	
-渴	huɛʔ7	
+渭	vi1	
+港	kɔŋ3	
+渴	kʰuɛʔ7	
+游	iu2	
+渺	miəɯ1	
+湖	fu2	
+湘	ɕiɔŋ1	
+湛	tsan5	
+灣	van1	
+潰	kʰue5	
+濺	tɕʰiɛn1	
+溉	kʰai1	
+源	ȵiɛn2	
+溓	liɛn3	水干
+溚	taʔ7	~湿(湿透)
+溜	liu5	
+溟	men2	
 溪	hai1	
+溶	iəŋ2	
+溺	kʰi1	
+溻	tʰaʔ7	汗~湿了
+滂	pʰɔŋ2	
+滋	tsɿ1	
 滑	vaʔ7	
+滓	tsɿ3	
+滔	tʰau1	
+滕	tʰɛn2	
 滚	kuen3	
+滯	tsɿ5	
 滿	muɛn3	
+濾	li1	
+濫	lan1	
+濱	pen1	
+灘	tʰan1	
+滴	teʔ7	
+漂	pʰiəɯ5	~白
+漂	pʰiəɯ5	~亮
+漆	tɕʰiʔ7	
+漏	ləɯ1	
+演	iɛn3	
+漕	tsʰau2	
+漠	mɔk7	
+漫	man1	
+瀟	ɕiəɯ1	
+潘	pʰuɛn1	
 潭	tʰan2	
+潮	tsʰəɯ2	
+潽	pʰu1	(~出(溢出))
+澄	tsʰen2	
+瀾	lan2	
+澡	tsau3	
+澳	au5	
+激	tɕiʔ7	
+濂	liɛn2	
+濛	məŋ2	雾~纱(雾)
+濡	lu2	
+瀚	huɛn1	
+灌	kuɛn5	
+灝	hau5	
 火	ho3	
+火	fo3	又
 滅	miɛʔ7	
 燈	tɛn1	
-灰	huɛ1	
+灰	hue1	
 竈	tsau5	
+灸	tɕiu3	
+災	tsai1	
+燦	tsʰan1	
+炆	ven2	
+爐	lu2	
+炊	tsʰe1	
 炎	iɛn2	
+炒	tsʰau3	
+炕	kʰɔŋ5	
+燉	ten1	
+炙	tsak7	
+炫	ɕiɛn1	
 炭	tʰan5	
 炮	pʰau5	
+炳	piaŋ3	
+炸	tsa5	
+炸	saʔ7	
 點	tiɛn3	
+煉	liɛn1	
+爍	sɔk7	
 爛	lan1	
-烘	kʰəŋ1	
+烈	liɛʔ7	
+烊	iɔŋ2	
+烘	kʰəŋ5	
+烙	lɔk7	
 燭	tsək7	
 烟	iɛn1	
+烤	kʰau5	
+煩	fan2	
 燒	səɯ1	
+燁	iɛʔ7	
+燙	tʰɔŋ5	
 熱	ȵiɛʔ7	
+烹	pʰen1	
+焉	iɛn1	
+焊	huɛn1	
+煥	huɛn1	
+燾	tʰau2	
+焚	fen2	
 焦	tɕiəɯ1	
-煤	muɛ2	
+焰	iɛn1	
+然	lan2=	
+然	iɛn2-	自~(舒服)
+煎	tɕiɛn1	
+煞	saʔ7	
+煠	saʔ7	清水煮蛋
+煤	mue2	
 照	tsəɯ5	
+煨	ue1	
+煮	tsu3	
+煲	pau1	
 熊	ɕiəŋ2	
-熏	fen1	
+熏	ɕin1	
+熔	iəŋ2	
+熙	ɕi1	
 熟	sək7	
 熬	ŋau2	
+燂	tʰan2	
+燃	lan2	
+燕	iɛn5	
+燥	tsau5	
+爆	pʰau1	
+爪	tsau3	
 爬	pʰa2	
-愛	uɛ5	
+愛	ue5	
+爵	tɕiɔk7	
 父	fu1	
 爺	ia2	
-片	pʰiɛn1	
+爸	pa1	
+爹	ta1	
+爽	sɔŋ3	
+片	pʰiɛn3	
+版	pan3	
 牌	pʰai2	
+牒	tʰiɛʔ7	
 牙	ŋa2	
 牛	ŋəɯ2	
+牡	məɯ2	
+牢	lau2	
+牧	mək7	
 物	veʔ7	
+牯	ku3	
+牲	sɛn1	
 牽	tɕʰiɛn1	
-特	tʰiʔ7	
+特	tʰiʔ7=	~务
+特	tʰɛʔ7	白。~意
+犀	ɕi1	
 犁	li2	
+犢	tʰək7	
+犒	kʰau5	
+犬	tɕʰiɛn3	
 犯	fan1	
+猶	iu2	
 狂	kʰɔŋ2	
+狄	tʰeʔ7	
+狐	fu2	
 狗	kəɯ3	
-猛	mɛn7	
+狗	təɯ5	~(狗窝)
+狡	kau3	
+獨	tʰək7	
+狹	haʔ7	
+獄	iək7	
+狸	li2	
+狼	lɔŋ2	
+猋	piəɯ1	
+獵	liɛʔ7	
+猛	mɛn1	
+猜	tsʰai1	
+猥	vi1	
 豬	tsu1	
 猫	miəɯ5	
+獻	ɕiɛn5	
+猴	həɯ2	
+猾	vaʔ7	
+玄	ɕiɛn2	
+率	sa5	~领
+率	liʔ7	速~
 玉	ȵiək7	
 王	vɔŋ2	
+玖	tɕiu3	
+瑪	ma3	
+玟	ven2	
+玩	ŋan3	
+環	fan2	
 現	ɕiɛn1	
+玻	po1	
+珈	ka1	
+珊	san1	
+珍	tsen1	
+瓏	ləŋ2	
+珓	kau5	圣~
+珠	tsu1	
+珪	kue1	
 班	pan1	
 球	tɕʰiu2	
+琅	lɔŋ2	
+理	li3	
+琉	liu2	
+瑣	so3	
+琢	tsɔk7	
+琥	fu3	
+琦	tɕʰi2	
+琨	kʰuen1	
+琪	tɕʰi2	
 琴	tɕʰin2	
+琵	pʰi2	
+琶	pʰa2	
+瓊	tɕʰin2	
+瑕	ha2	
+瑚	fu2	
+瑞	se1	
+瑢	iəŋ2	
+瑯	lɔŋ2	
+瑰	kue1	
+瑶	iəɯ2	
+瑾	tɕin1	
+璐	lu1	
+璜	vɔŋ2	
+璧	peʔ7	
 瓜	kua1	
+瓠	pʰu2	~瓜
+瓢	pʰiəɯ2	
+瓣	pʰan1	
+瓤	nɔŋ1	
 瓦	ŋa3	
+瓮	vəŋ5	
+甌	əɯ1	
 瓶	pʰen2	
-甘	kan1	
+瓷	tsʰɿ2	
+甏	pʰaŋ1	大缸
+甘	kan1	~草
+甘	kuɛn1	~蔗
+甚	sen1	
 甜	tʰiɛn2	
+生	sɛn1=	
 生	saŋ1	白
-生	sɛn1	文
+甥	sɛn1	
 用	iəŋ1	
 田	tʰiɛn2	
-甲	kaʔ7	
+由	iu2	
+申	sen1	
+電	tʰiɛn1	
+男	nan2	
+甸	tʰiɛn1	
 畫	fa1	
-畜	ɕiək7	
-瘡	tsʰɔŋ1	
+畀	peʔ7	分。介词,给、被
+暢	tsʰɔŋ1	
+界	kai5-	
+界	tɕiai5=	
+畏	vi1	
+留	liu2	
+畜	ɕiək7	~生
+畜	ɕiək7	~牧
+番	fan1	
+畲	tɕʰia2	
+疇	tɕʰiu2	
+疆	tɕiɔŋ1	
+疏	su1	~远
+疏	su1	注~
+疑	ȵi2	
+疔	tiaŋ1	
+療	liəɯ2	
+疚	tɕiu5	
+疝	san5	
+瘧	ȵiɔk7	
+瘍	iɔŋ2	
+疤	pa1	
+疥	tɕiai5	
+疫	iʔ7	
+瘡	tsʰɔŋ1=	
+瘋	fəŋ1	
+疱	pʰau5	
+疲	pʰi2	
+疵	tsʰɿ1	
+疸	tan3	
+疼	tʰɛn2	
+疾	tɕʰiʔ7	
 病	pʰiaŋ1	
+症	tsen5	
+癰	iəŋ1	
 痒	iɔŋ3	
+痕	hɛn2	
 痛	tʰəŋ5	
+痞	pʰi3	
+痢	li1	
+痣	tsɿ5	
+痦	vu1	
+痧	sa1	
+癆	lau2	
+痰	tʰan2	
+痱	pi5	
+痹	pi5	
+瘊	həɯ2	
+瘟	ven1	
+瘤	liu2	
 瘦	səɯ5	
+瘩	taʔ7	
+癟	piɛʔ7	
+瘸	tɕʰio2	
+癮	ȵiɛn5	
+癩	lai5	
+癩	laʔ7	
+癬	tɕʰiɛn3	
+癲	tiɛn1	
+癸	kʰue2	
+登	tɛn1	
+白	men1	
 白	pʰak7	
 百	pak7	
+皂	tsʰau3	
+的	teʔ7	目~
+皆	kai1	
+皇	vɔŋ2	
+皓	hau5	
+皖	van1	
 皮	pʰi2	
+皺	tɕiu5	
+盂	i2	
+盅	tsəŋ1	
 盆	pʰen2	
+盈	in2	
 益	iʔ7	
+盞	tsan3	
 鹽	iɛn2	
 監	kan5	
 盒	haʔ7	
-盖	kuɛ5	
-盤	puɛn2	
+盔	kue1	
+盖	kue5	
+盜	tʰau1	
+盤	pʰuɛn2	
+盛	sen1	兴~
+盟	men2	
 目	mək7	
+盲	mɔŋ2	
 直	tsʰeʔ7	
-省	sɛn3	
+相	ɕiɔŋ5	~片
+相	ɕiɔŋ1	互~
+盼	pʰan5	
+盾	tʰen1	
+省	sɛn3	~长
+省	saŋ3	节~
 眉	mi2	
 看	kʰuɛn5	
+真	tsen1	
+眨	tsaʔ7	
+眩	ɕiɛn1	
+眯	mi5	
+眶	kʰɔŋ1	
 眼	ŋan3	
-着	tsʰɔk7	
+着	tsɔk7	~衣
+着	tsʰɔk7	睡~
+睜	tsɛn1	
+睛	tɕin1	
+睡	se1	
+督	tək7	
+睦	mək7	
+睬	tsʰue1	
+睬	tsʰai3	
+睹	tu3	
+睽	kʰue2	
+睾	kau1	
+瞄	miəɯ2	
 瞎	haʔ7	
-知	tsɿ5	
+瞞	man3	
+瞟	pʰiəɯ3	
+瞢	məŋ3	眼睛看不清
+瞧	tɕʰiəɯ2	
+瞪	tɛn1	
+瞬	sen5	
+瞭	liəɯ2	
+瞳	tʰəŋ2	
+瞻	tsan1	
+瞿	tɕʰi2	
+矛	mau2	
+矜	tɕin1	
+矢	sɿ3	
+知	tsɿ5	文
+知	ti1	白
+矩	tɕi1	
+矯	tɕiəɯ1	
 短	tuɛn3	
 矮	ai3	
 石	sak7	
+礦	kʰɔŋ5	
+碼	ma3	
+砂	sa1	
+砍	kʰan5	
+研	ȵiɛn1	
 磚	tsɛn1	
+硯	iɛn5	
 破	pʰo5	
+砸	tsaʔ7	
+礎	tsʰu1	
+硅	kue1	
+碩	sɔk7	
+硫	liu2	
 硬	ŋaŋ1	
-碎	se5	
+確	kʰɔk7	
+礙	ŋue1	
+碎	se5-	
+碎	tsʰe5=	
 碑	pi1	
+碓	tue5	
+碗	vuɛn3	
 碗	uɛn3	
+碘	tiɛn3	
 碟	tʰiɛʔ7	
-磨	mo1	
+碧	peʔ7	
+碫	tuɛn5	台阶
+碰	pʰəŋ1	
+鹼	tɕiɛn3	
+碳	tʰan5	
+磁	tsʰɿ2	
+磅	pɔŋ5	
+磕	kʰɛʔ7	
+磜	tsai5	水~(瀑布),此字当地常作为地名用字
+磡	kʰan1	
+磨	mo1	~石(石磨)
+磨	no2	~刀
+磷	len2	
+磺	vɔŋ2	
+示	sɿ1	
+禮	li3	
+社	sa1	
+祀	sɿ1	
+祁	tɕʰi2	
+祈	tɕʰi2	
+祖	tsu3	
+祝	tsək7	
 神	sen2	
 祠	tsʰɿ2	
+祥	ɕiɔŋ2	
 票	pʰiəɯ5	
-禍	ho5	
+禱	tau3	
+禍	ho1	
+祺	tɕʰi2	
+稟	pen3	
+禁	tɕin5	~不住|~止
+祿	lək7	
+禪	sɛn2	~宗|~让
 福	fək7	
-種	tsəŋ5	
+禹	i3	
+离	li2	
+禽	tɕʰin2	
+禾	o2	
+禾	vo2	又
+秀	ɕiu5	
+私	sɿ1	
+秃	tʰək7	
+稈	kuɛn3	
+秋	tɕʰiu1	
+種	tsəŋ3	~类
+種	tsəŋ5	~树
+科	kʰo1	
+秒	miəɯ1	
+秘	mi5	
 租	tsu1	
 秤	tsʰen5	
+秦	tɕʰin2	
 秧	iɔŋ1	
+秩	tseʔ7	
 積	tɕiʔ7	
+稱	tsʰen1	~呼
+稱	tsʰen5	相~
 移	i2	
+穢	kʰi1	
+穢	fi5	
+穠	ȵiəŋ2	(草)密
+稀	ɕi1	
 程	tsʰaŋ2	
-窮	tɕiəŋ2	
+稍	sau1	
+税	se5	
+稗	pʰai1	
+稠	tɕʰiu2	
+穩	ven3	
+稻	tʰau1	
+稼	ka5	
+稿	kau3	
+穆	mək7	
+穰	iɔŋ1	
+穴	fiɛʔ7	
+究	tɕiu5	
+窮	tɕʰiəŋ2	
+空	kʰəŋ1	~虚
+空	kʰəŋ5	~缺
+穿	tsʰuɛn1	
+突	tʰiʔ7	~出
+突	tʰək7	~然
+竊	tɕʰiɛʔ7	
 窄	tsa5	
-窗	tsʰəŋ1	
+竅	tɕʰiəɯ5	
+窯	iəɯ2	
+窖	kau5	
+竄	tsʰɛn5-	
+竄	tsʰuɛn5	
+窩	o1	
+窟	kʰueʔ7	
+窠	kʰo1	
+窺	kʰue1	
+竇	təɯ5	
+窿	ləŋ5	2洞
 立	liʔ7	
 豎	su5	
+站	tsan3	
+競	tɕin5	
+竟	tɕin5	
 章	tsɔŋ1	
+童	tʰəŋ2	
 端	tuɛn1	
+端	tək7	
 竹	tsək7	
+竽	i2	
+竿	kuɛn1	
+篤	tək7	
+笊	tsau5	
 笋	ɕin3	
 笑	ɕiəɯ5	
 筆	peʔ7	
-笛	tʰiʔ7	
+筧	tɕiɛn3	
+笙	sɛn1	
+笛	tʰeʔ7	
+笠	liʔ7	
+笡	tɕʰia5	
+符	fu2	
+笨	pen5	
+笪	taʔ7	
+第	tʰi1	
+籠	ləŋ1	
 等	tɛn3	
-筋	kɛn1	
+筋	tɕin1	
+筏	faʔ7	
 筐	kʰɔŋ1	
+筑	tsək7	
+筒	tʰəŋ2	
+答	taʔ7	
 策	tsʰɛʔ7	
+篩	sai1	
+箏	tsɛn1	
+筢	pʰa2	~篮(竹制器具)
+筲	sau1	
+筵	iɛn2	
+筷	kʰuai5	
+籌	tɕʰiu2	
 签	tɕʰiɛn1	
-箍	kʰəɯ1	
+簡	kan3	
 算	suɛn5	
+管	kuɛn3	
+籮	lo2	
 簫	ɕiəɯ1	
+箭	tɕiɛn5	
+箱	ɕiɔŋ1	
+篆	tsʰuɛn1	
+篇	pʰiɛn1	
+簍	ləɯ3	
+篙	kau1	
+篡	tsʰuɛn5	
+篦	pi5	
+籃	lan2	
+籬	li2	
+篷	pʰəŋ2	
 篾	miɛʔ7	
+簧	vɔŋ2	
+簪	tsan1	
+簸	po5	
 簿	pʰu1	
+籟	lai1	
+籍	tɕiʔ7	
 米	mi3	
+糴	tʰiak7	
 類	li1	
+籽	tsɿ3	
 粉	fen3	
+粒	liʔ7	
+粗	tsʰu1	
+粘	tsɛn1	
+糶	tʰiəɯ5	
+粟	ɕiək7	
+粤	iɛʔ7	
 粥	tsək7	
 糞	fen5	
+糧	liɔŋ2	
+粱	liɔŋ2	
+粹	tsʰe5	
 糉	tsəŋ5	
-糖	kɔŋ2	
+精	tɕin1	
+糅	lo2	
+糊	fu2	
+糍	tsʰɿ2	
+糕	kau1	
+糖	tʰɔŋ2	
 糙	tsʰau5	
+糜	mi2	
+糟	tsau1	
+糟	tsau1	干
 糠	kʰɔŋ1	
-系	ɕi1	
+糯	no1	
+系	ki1	~鞋带
+系	ɕi1	联~
+素	su5	
 索	sɔk7	
 緊	tɕin3	
 紫	tsɿ3	
-紅	fəŋ3	
+累	kʰi1	
+累	li1	~积
+累	li1	很~
+累	li1	连~
+絮	ɕi1	
+緪	hɛn2	捆得紧
+繁	fan2	
+纂	tsuɛn5	
+糾	tɕiu1	
+紅	fəŋ2	
 約	iɔk7	
+紀	tɕi5	
+紉	len1	
+緯	vi2	
 純	sen2	
+紗	sa1	
+綱	kɔŋ1	
+納	naʔ7	
+縱	tsəŋ5	
+綸	len2	
+紛	fen1	
 紙	tsɿ3	
+紋	ven2	
 紡	fɔŋ1	
+紐	nəɯ3	
 線	ɕiɛn5	
+練	liɛn1	
+組	tsu3	
+細	ɕi5	
 織	tseʔ7	
 終	tsəŋ1	
-經	kaŋ1	白
-經	tɕin1	文
+縐	tɕiu5	
+紹	səɯ2	
+經	tɕin1	
 綁	pɔŋ3	
-結	tɕiɛʔ7	
-繞	ȵiəɯ2	
+絨	iəŋ2	
+結	tɕiɛʔ7	~果
+結	kɛʔ7	打~
+絢	ɕiɛn1	
+絡	lɔk7	
 絶	tɕʰiɛʔ7	
-統	tʰəŋ1	
+絞	kau3	
+統	tʰəŋ5	
+絹	tɕiɛn1	
+繡	ɕiu5	
+繼	tɕi5	
+績	tɕiʔ7	
+緒	ɕi1	
+續	ɕiək7	
+綽	tsʰɔk7	
 繩	sen2	
+維	vi2	
+綿	miɛn2	
+繃	paŋ5	衣服太紧
 綢	tɕʰiu2	
+綜	tsəŋ1	
+綻	tsʰan5	
 綠	liək7	
-縛	pɔk7	
-縫	pʰəŋ1	
+綴	tse5	
+緬	miɛn1	
+纜	lan1	
+緲	miəɯ1	
+緞	tʰuɛn1	
+編	piɛn1	
+緣	iɛn2	
+縛	fək7	
+縫	pʰəŋ1	一条~
 纏	tsʰɛn2	
+繽	pen1	
+纓	in1	
 縮	sək7	
+繆	miəɯ1	
+繮	tɕiɔŋ1	
+繰	tɕʰiəɯ1	~边(锁边)
+繳	tɕiəɯ3	
+缶	fəɯ1	
+缸	kɔŋ1	
 缺	tɕʰiɛʔ7	
+罌	aŋ1	
+罐	kuɛn5	
 网	mɔŋ3	
+罕	huɛn1	
+羅	lo2	
 罰	faʔ7	
+罷	pai3	
 罩	tsau5	
 罪	tsʰe1	
-翁	vəŋ5	
+置	tsɿ5	
+羊	iɔŋ2	
+羌	tɕʰiɔŋ1	
+羔	kau1	
+羞	ɕiu1	
+羡	ɕiɛn1	
+群	tɕʰin2	
+羹	kaŋ1	
+羽	i3	
+翁	vəŋ1	
+翅	tsʰɿ5	
+翹	tɕʰiəɯ5	
+翹	ȵiəɯ5	~马仔(跷跷板)
+翠	tsʰe5	
+翡	fi1	
+翫	ŋan3	
+翰	huɛn1	
 翻	fan1	
+翻	fan5=	
+耀	iəɯ1	
+老	tɕiəŋ1	
 老	lau3	
+老	lo5	~蟹(螃蟹)
+考	kʰau3	
+者	tsa3	
+而	ə2	
+耐	nai1	
 耕	kaŋ1	
-耳	ȵi3	
-聾	ləŋ2	
+耖	tsʰau5	
+耗	hau5	
+耘	ven2	
+耙	pʰa2	
+耬	ləɯ2	
+耳	ȵi3	~朵
+耳	lu1	木~
+耶	ia2	
+耻	tsʰɿ3	
+耽	tan1	
+耿	kɛn1	
+聶	ȵiɛʔ7	
+聊	liəɯ2	
+聾	ləŋ1	
+聯	liɛn2	
+聘	pʰen5	
+聚	tɕi5	
+聵	kʰue5	
+聰	tsʰəŋ1	
+肅	ɕiək7	
+肄	i1	
+肆	sɿ5	
+肇	tsʰəɯ1	
 肉	ȵiək7	
+肋	lɛʔ7	
+肏	tsʰau5	
+肖	ɕiəɯ1	
+肚	tu3	腹~
+肚	tu3	鱼~|猪~
+肛	kɔŋ1	
 肝	kuɛn1	
+腸	tsʰɔŋ2	
+股	ku3	
+肢	tsɿ1	
 肥	fi2	
 肩	tɕiɛn1	
-肯	kʰɛn3	
+肪	fɔŋ2	
+肭	nək7	~缩(犹豫不决、欲进不进、退缩不前)
+骯	ɔŋ1	~脏
+肯	kʰɛn3	~不~
+肯	kʰɛn5	~定
 育	iək7	
+肴	iəɯ2	
 肺	fi5	
+腎	sen1	
 腫	tsəŋ3	
+脹	tsɔŋ5	
 胃	vi1	
 膽	tan3	
-背	pʰuɛ1	
-胎	tʰuɛ1	
-胖	pʰɔŋ5	
+背	pi5	~短撑(抬杠)
+背	pʰue1	①~诵②耳~(耳朵听不清)③得~(受贿)|送~(行贿)
+背	pue5	脊~
+胎	tʰue1	
+胖	pʰaŋ5	
+胚	pʰi1	
+勝	sen5	~任|~败
+胞	pau1	
+胡	fu2	
+胭	iɛn1	
+胮	pʰɔŋ2	被蚊子咬后起的肿块
+胳	kɔk7	
+膠	kau1	
+胸	ɕiəŋ1	
 能	nɛn2	
+脆	tsʰe5	
+脉	mak7	
+脊	tɕiʔ7	
+脏	tsʰɔŋ1	内~
+脏	tsɔŋ1	肮~
+臍	tɕʰi2	
 腦	nau3	
 膿	nəŋ2	
+脖	pɔk7	
 脚	tɕiɔk7	
+脯	pʰu1	
 脱	tʰuɛʔ7	
+腡	lo2	手指纹
+脾	pʰi2	
+臘	laʔ7	
+腋	iɛʔ7	
+腌	iɛʔ7	
+腐	fu1	
+腑	fu3	
+腕	vuɛn3	
+腕	uɛn3	
+腥	ɕiaŋ1	
+腩	naŋ2	脚~肚(腿肚子)|屙屎~公(脱肛)
+腮	sai1	
 腰	iəɯ1	
+腱	tɕʰiɛn1	
+腹	fək7	
+膩	ȵi1	
+騰	tʰɛn2	
+腿	tʰi1	
+膏	kau1	
+膜	mɔk7	
+膝	tɕʰiʔ7	
+膨	pʰaŋ2	
+膳	sɛn1	
+臀	tʰen2	
+臂	pi3	
+臊	sau1	
+臣	sen2	
+自	tsʰɿ1	
+自	sɿ1	又
 臭	tɕʰiu5	
+至	tsɿ5	
+致	tsɿ5	
+臻	tsen1	
+臼	kʰəɯ1	
+舀	iəɯ3	
+舂	tsəŋ1	~米
 舅	tɕʰiu1	
 舌	sɛʔ7	
+舍	sa5	宿~
+舍	sa3	得~
+舐	se1	
+舒	su1	
+舔	tʰiɛn2	
+舜	sen5	
+舞	vu3	
+航	hɔŋ2	
+般	puɛn1	
+艦	kan5	
+艙	tsʰɔŋ1	
+舵	tʰo1	
+舷	ɕiɛn2	
 船	sɛn2	
+艇	tʰen1	
+艘	səɯ1	
+良	liɔŋ2	
 色	sɛʔ7	
+豔	iɛn5	
 藝	i1	
+艾	ŋe5	~草
+艾	ŋai5	姓
 節	tɕiɛʔ7	
+芊	tɕʰiɛn1	
 芋	i1	
+芍	sɔk7	
+芒	mɔŋ2	
+芝	tsɿ1	
+芥	tɕiai5	
+蘆	lu2	
+芪	tɕʰi2	
+芬	fen1	
+芭	pa1	
 花	fa1	
+芳	fɔŋ1	
+芷	tsɿ3	
+芸	ven2	
+芽	ŋa2	
+葦	vi2	
+莧	han1	~菜
+蒼	tsʰɔŋ1	
+苧	tsʰu1	
+苏	su1	
+苔	tʰai2	
+苗	miəɯ2	
+苟	kəɯ3	
+若	ȵiɔk7	
 苦	kʰu3	
+英	in1	
+茂	məɯ1	
+范	fan5	
 茄	tɕʰio2	
+茅	mau2	
+茉	mɔk7	~莉花
+繭	tɕiɛn1	
+茫	mɔŋ2	
+茴	fi2	
 茶	tsʰa2	
+茸	iəŋ2	
+茹	lu2	
+荀	ɕin2	
+荆	tɕin1	
 草	tsʰau3	
-榮	iaŋ2	
+薦	tɕiɛn5	
+荒	fɔŋ1	
+荔	li1	
+莢	tɕiɛʔ7	
+蕎	tɕʰiəɯ2	
+蕩	tʰɔŋ1	1涮洗:~碗(涮碗)
+蕩	tʰɔŋ1	坦~
+榮	iəŋ2	
+葷	fen1	
+蔭	in1	
 藥	iɔk7	
+荷	ho2	~花
+荷	ho2	薄~
+荼	tʰu2	
+莆	pʰu3	
+莉	li1	
+莎	sa1	
+莫	mɔk7	
 蓮	liɛn2	
-菊	tɕiək7	
+萵	o1	
+获	fɔk7	
+鶯	in1	
+莽	mɔŋ1	
+菁	tɕin1	
+菇	ku1	
+菊	tɕʰiək7	
+菌	tɕʰin1	
+菖	tsʰɔŋ1	
 菜	tsʰai5	
+菠	po1	
+菩	pʰu2	
+菱	len2	
+菲	fi1	
+萃	tsʰe5	
+萄	tʰau2	
+萌	men2	
+萍	pʰen2	
+蘿	lo2	
 營	iaŋ2	
+蕭	ɕiəɯ1	
 落	lɔk7	
+著	tsu5	
+葛	kuɛʔ7	
+葡	pʰu2	
+董	təŋ3	
+葩	pʰa1	
+葫	fu2	
+葬	tsɔŋ5	
 葱	tsʰəŋ1	
+葵	kʰue2	
+蔣	tɕiɔŋ3	
+蒙	məŋ2	
+蒙	miaŋ1	动词:~稳鼓来打(指背着他人做事情)
+蒲	pʰu2	
+蒸	tsen1	
+蒿	hau1	
+蓄	ɕiək7	
+蓉	iəŋ2	
+蓑	so1	
+蓖	pi5	
 藍	lan2	
-蓬	pʰəŋ5	
-薄	pʰɔk5	
-藕	ŋəɯ1	
-藤	tʰɛn2	
-虎	fu1	
+蓬	pʰəŋ2	
+蓼	liəɯ1	
+蔑	miɛʔ7	
+蔓	man1	
+蔗	tsa5	
+蔚	vi5	
+蔡	tsʰai5	
+蔽	pi5	
+蕊	li2	
+蕌	tɕʰiəɯ1	
+蕹	vəŋ5	
+蕾	li2	
+薄	pʰɔk7	
+薇	vi1	
+薛	ɕiɛʔ7	
+薪	ɕin1	
+薯	su2	
+薰	ɕin1	
+薸	pʰiəɯ2	浮萍
+藉	tɕiʔ7	
+藏	tsʰɔŋ1	西~
+藏	tsʰɔŋ2	隐~
+藐	miəɯ1	
+藕	ŋəɯ3	
+藜	li2	
+藤	tʰɛn2	~椅
+藤	tʰɛn2	沿着,顺着,跟着:~渠去(跟他去)
+藨	pʰau1	𠢠~(野生莓类)
+藩	fan2	
+藻	tsau3	
+藿	fɔk7	
+蘸	tsan5	
+虎	fu3	
+虜	lu3	
+虐	ȵiɔk7	
+慮	li1	
+虔	tɕʰiɛn2	
+虚	ɕi1	
 蟲	tsʰəŋ2	
 虱	sɛʔ7	
+虹	fəŋ2	
+虹	kəŋ5	古送切:~脓(溃脓)
+虻	mɔŋ2	
+雖	ɕi1	
 蝦	ha2	
 蟻	ȵi3	
+螞	ma3	
 蚊	men1	
+蚓	kuai3	青蛙
 蠶	tsʰan2	
+蚣	kəŋ1	
+蚤	tsau1	
+蚺	nan2	
+蛄	ku1	
 蛇	sa2	
+蠱	ku1	
+蛋	tʰan1	
+蛙	va1	
+蛛	tsu1	
+蛟	kau1	
+蛤	ha2	
+蛤	kaʔ7	
+蠻	man2	
+蛾	ŋo2	
+蜀	sək7	
 蜂	fəŋ1	
+蜈	m̩2	
+蜓	tʰen2	
+蝸	va1	
+蝸	o1	
+蜜	mɛʔ7	
+蜞	tɕʰi2	
 蠟	laʔ7	
+蜢	maŋ1	草~(蚱蜢)
+蜱	pʰi1	干~(臭虫)
+蜻	tɕʰiaŋ1	
 蠅	in2	
+蟬	sɛn2	
+蝍	tɕiʔ7	草~仔(蟋蟀)
+蠍	sɛʔ7	
+蝗	vɔŋ2	
+蝙	piɛn1	
+蝠	fək7	
+蝴	fu2	
+蝶	tʰiɛʔ7	
+蝻	nan2	
+螻	ləɯ2	
+螂	lɔŋ2	
+螃	pʰɔŋ2	
+融	iəŋ2	
+螕	pi1	牛虻
+螳	tʰɔŋ2	
 螺	lo2	
+蟆	ma2	
+蟋	ɕiʔ7	
+蟒	mɔŋ1	
 蟹	hai1	
+蟾	tsʰan2	
+蠢	tsʰen3	
 血	fɛʔ7	
-行	haŋ2	
+行	ɕin2	~为
+行	haŋ2	~走
+行	hɔŋ2	~列|银~
+行	ɕin2	品~
+銜	han2	
 街	kai1	
+街	ki1	又
+衙	ŋa2	
+衡	hɛn2	
 衣	i1	
+補	pu3	
 表	piəɯ3	
 衫	san1	
-袋	tʰuɛ1	
+襯	tsʰen5	
+衰	sue1	
+衷	tsəŋ1	
+袁	iɛn2	
+襖	au3	
+袋	tʰue1	
+袍	pʰau2	
 袖	tɕʰiu1	
+袖	iu5	
 袜	maʔ7	
-被	pʰi1	
+被	pʰi1	~子
+襲	ɕiʔ7	
+裁	tsʰai2	
+裂	liɛʔ7	
 裝	tsɔŋ1	
 裕	i1	
-裙	kʰuen1	
+裘	tɕʰiu2	
+裙	kʰuen2	
 褲	kʰu5	
+裳	sɔŋ2	
+裳	tsɔk7	
+裴	pʰi2	
+裹	ko3	
+褚	tsʰu2	
 褥	iək7	
+褶	tsaʔ7	~子(皱纹)
+襄	ɕiɔŋ1	
+襟	tɕin1	
+襻	pʰan5	
 西	ɕi1	
-要	iəɯ5	
+要	sa3	
+要	iəɯ1	~求
+要	iəɯ5	重~
+覆	fək7	
 見	tɕiɛn5	
+觀	kuɛn1	参~
+觀	kuɛn5	寺~
 規	kue1	
+覓	mi5	
+視	sɿ1	
+覽	lan3	
+覺	kɔk7	
+覺	kau5	睡~
 角	kɔk7	
-解	kai3	
-言	ȵiɛn7	
+解	kai3-	~开
+解	tɕiai3=	讲~|理~
+觸	tsʰək7	
+言	ȵiɛn2	
+詹	tsan1	
+譽	i1	
+誓	sɿ1	
+警	tɕin3	
+計	tɕi5	
+訂	tiaŋ1	
+訃	pʰək7	
 認	ȵin1	
+譏	tɕi1	
 討	tʰau3	
 讓	ȵiɔŋ1	
+訖	tɕʰiʔ7	
+訓	ɕin5	
+議	ȵi1	
 記	tɕi5	
 講	kɔŋ3	
-許	tɕʰi1	
+謳	əɯ1	
+許	ɕi1	
+論	len1	
+訟	səŋ5	
+諷	fəŋ1	
 設	sɛʔ7	
+訪	fɔŋ1	
+訪	ɕin5	
+訣	tɕiɛʔ7	
 證	tsen5	
-試	tsʰɿ5	白
+評	pʰen2	
+詐	tsa5	
+訴	su5	
+詞	tsʰɿ2	
+詔	tsəɯ5	
+譯	iʔ7	
 試	sɿ5	文
-話	fa1	
-該	kuɛ1	
-讀	tʰək1	
+試	tsʰɿ5	白
+詩	sɿ1	
+誠	tsʰen2	
+誅	tsu1	
+話	va1	~事(做主)
+話	fa1	讲~
+誕	tan5	
+詭	kue3	
+詢	ɕin2	
+該	kue1	
+詳	ɕiɔŋ2	
+誣	mu2	
+語	ȵi3	
+誤	m̩1	
+誘	iu5	
+説	suɛʔ7	
+誦	səŋ5	
+請	tɕʰiaŋ3	
+諸	tsu1	
+諾	nɔk7	
+讀	tʰək7	
 課	kʰo5	
-謝	tɕʰia1	姓~
-謝	ɕiaŋ1	多~
+調	tʰiəɯ2	~和
+調	tiəɯ5	~动
+調	tʰiəɯ1	音~
+談	tʰan2	
+誼	i1	
+謀	məɯ2	
+諜	tʰiɛʔ7	
+謊	fɔŋ1	
+諫	tɕiɛn5	
+諧	hai2	
+謔	ɕiɛʔ7	
+謂	vi1	
+讒	tsʰan2	
+諮	tsɿ1	
+諺	iɛn5	
+謎	mi2	
+謝	tɕʰia1	姓
+謝	ɕiak7	新。多~
+謝	ɕiaŋ5	老。多~
+謗	pɔŋ5	
+謙	tɕʰiɛn1	
+謹	tɕin1	
+謬	miəɯ1	
+譚	tʰan2	
 譜	pʰu1	
+譴	tɕʰiɛn1	
 谷	kək7	
+豁	fɔk7	
 豆	tʰəɯ1	
+豇	kɔŋ1	
+豉	sɿ1	
+豚	tʰen2	
+豚	tək7	
+象	ɕiɔŋ1	
+豪	hau2	
+豹	pau5	
+豺	tsʰai2	
+貂	tiəɯ1	
+貌	mau1	
 貝	pi5	
 貞	tsen1	
+負	fu1	
+貢	kʰəŋ5	
 財	tsʰai2	
+責	tsɛʔ7	
+賢	ɕiɛn2	
 敗	pʰai1	
+賬	tsɔŋ5	
 貨	ho5	
+質	tseʔ7	
+販	fan5	
 貪	tʰan1	
 貧	pʰen2	
-貼	tiɛʔ7	张~
-貼	tʰiɛʔ7	倒~
+購	kəɯ5	
+貫	kuɛn5	
+賤	tɕʰiɛn1	
+貼	tʰiɛʔ7	文
+貼	tiɛʔ7	白
 貴	kue5	
+貸	tʰue1	
+貿	məɯ1	
 費	fi5	
-賊	tsɛʔ7	
+賀	ho1	
+賊	tsʰɛʔ7	
+賈	ka3	
+賃	len1	
+贓	tsɔŋ1	
 資	tsɿ1	
+賒	sa1	
+賦	fu5	
 賭	tu3	
 贖	sək7	
-賠	pʰuɛ2	
-賺	tsʰuɛn1	白
-賺	tsʰan1	文
+賞	sɔŋ3	
+賜	tsʰɿ5	
+賜	su5	恩~
+賠	pʰue2	
+賴	lai1	
+贅	tse5	
+賺	tsʰan1	
+賺	tsʰuɛn1	1
+賽	sai5	
+贊	tsan5	
+贈	tsʰɛn1	
 贏	iaŋ2	
+赫	hak7	
 走	tsəɯ3	
-越	iɛʔ7	
+赴	fu5	
+趙	tsʰəɯ1	
+趕	kuɛn3	
+起	tɕʰi3	
+趁	tsʰen1	
+超	tsʰəɯ1	
+越	iɛʔ7=	
+越	vɛʔ7-	白
+趨	tɕʰi1	
+趟	tʰɔŋ5	
 足	tɕiək7	
+趾	tsɿ3	
+躍	iɔk7	
 跌	tiɛʔ7	
+跑	pʰau1	
+跛	pai2	~足
+距	tɕi1	
+跟	kɛn1	
+跤	kau1	
+跨	kʰua5	
 跪	kʰue3	
 路	lu1	
+跳	tʰiəɯ5	
+跥	to1	
+躊	tɕʰiu2	
 踏	tʰaʔ7	
+踐	tɕʰiɛn1	
 踢	tʰiak7	
+踩	tsʰai3	
+蹤	tsəŋ1	
+踺	tɕʰiɛn1	
+蹄	tʰi2	
+躡	ȵiɛʔ7	
+蹩	piɛʔ7	
+蹬	tɛn5	
+蹭	tsʰɛn1	
 蹲	ten1	
+躥	tsʰuɛn5	
+躁	tsau5	
 身	sen1	
+躬	kəŋ1	
+軀	tɕʰi1	
 躱	to3	
+躺	tʰɔŋ3	
 車	tsʰa1	
-轉	tɕɛn3	
+車	tɕi1	~马炮
+軌	kue3	
+軒	ɕiɛn1	
+轉	tsɛn3	
+軛	ak7	
 輪	len2	
-軟	ŋɛn3	
-輕	tɕiaŋ1	
+軟	ŋuɛn3	
+轟	həŋ5	
+軸	tsʰək7	
+輕	tɕʰiaŋ1	
+載	tsai3	
+載	tsai5	~重
 轎	tɕʰiəɯ1	
+較	kau1	
+輔	fu3	
+輛	liɔŋ2	
+輩	pi5	
+輝	fi1	
 輸	su1	
+轅	iɛn2	
+轄	haʔ7	
+轍	tsʰɛʔ7	
+辛	ɕin1	
+辜	ku1	
+辭	tsʰɿ2	
+辟	pʰeʔ7	
 辣	laʔ7	
-辰	sen2	
+辨	pʰiɛn1	
+辯	pʰiɛn1	
+辮	piɛn1	
+辰	sen2-	
+辰	tsʰen2=	
+辱	iək7	
+邊	piɛn1	
+遼	liəɯ2	
 達	tʰaʔ7	
+遷	tɕʰiɛn1	
+迂	i2	
+迄	tɕʰiʔ7	
+迅	ɕin1	
 過	ko5	
+邁	mai1	
 迎	ȵiaŋ2	
 運	ven1	
 近	tɕʰin1	
-還	van2	
-還	han2	
+還	fan2	~原
+還	van2	~钱
+還	han2	~有
+進	pen5	
 進	tɕin5	
 遠	vɛn3	
+違	vi2	
 連	liɛn2	
 遲	tsʰɿ2	
-追	tɕe1	
+迦	ka1	
+迫	pʰɛʔ7	
+迭	tʰiɛʔ7	
+述	seʔ7	
+迷	mi2	
+迹	tɕiak7-	
+迹	tɕiʔ7=	
+追	tse1	
+退	tʰi5	
 送	səŋ5	
+適	seʔ7	
+逃	tʰau2	
+逆	ȵiak7	
+選	ɕiɛn2	
 選	ɕiɛn3	
+透	tʰəɯ5	
+逐	tsʰək7	~步
+逐	tɕiək7	追赶
 遞	tʰi1	
+途	tʰu2	
+逗	tʰəɯ5	
 通	tʰəŋ1	
+逝	sɿ1	
+逞	tsʰen1	~能
+速	sək7	
 造	tsʰau5	
+逢	fəŋ2	
+逵	kʰi1	
+逵	kʰue2	
+逸	iʔ7	
 逼	peʔ7	
+逾	i1	
+遁	tʰen1	
 遇	ȵi5	
+遍	piɛn5	
+遏	uɛʔ7	
 道	tʰau1	
+遺	vi2	
+遛	liu5	
+遢	tʰaʔ7	
+遣	tɕʰiɛn1	
+遥	iəɯ2	
+遭	tsau1	
+遮	tsa1	
+遵	tsen1	
+遽	tɕiak7	速度快
+避	pʰeʔ7	
+邀	iəɯ1	
+邈	miəɯ1	
+邋	laʔ7	
+鄧	tʰɛn1	
+邢	ɕin2	
+邦	pɔŋ1	
+邪	ɕia2	
+鄔	vu1	
+郵	iu2	
+邱	tɕʰiu1	
+邵	səɯ5	
+鄒	tɕiu1	
 鄰	len2	
+郁	veʔ7	
+郁	iək7	
+郊	kau1	
+郎	lɔŋ2	
+鄭	tsʰaŋ1	
+郜	kau5	
+郝	hau3	
+郡	tɕin5	
+部	pʰu1	
 郭	kɔk7	
+鄲	tan1	
+都	tu1	~城|~是
+鄙	pi1	
+酋	tɕʰiu2	
+酌	tsɔk7	
 配	pʰi5	
 酒	tɕiu3	
+酣	han1	
+酥	su1	
+酪	lɔk7	
+酬	tɕʰiu2	
+醬	tɕiɔŋ5	
+酵	hau5	
+酷	kʰək7	
 酸	suɛn1	
+釃	sai1	
+釀	ȵiɔŋ1	
+釀	iɔŋ1	~肠(香肠)
+醇	sen2	
 醉	tɕi5	
-重	tsʰəŋ1	
+醋	tsʰu5	
+醒	ɕiaŋ3	
+醮	tɕiəɯ5	
+采	tsʰai3	
+釋	seʔ7	
+里	li3	
+重	tsʰəŋ2	~复
+重	tsʰəŋ1	轻~
 野	ia3	
+量	liɔŋ2	~长短
+量	liɔŋ1	数~
 金	tɕin1	
+鑑	kan5	
 針	tsen1	
-釘	tʰiaŋ1	
+釘	tiaŋ1	
+釗	tsəɯ1	
+釩	fan2	
 釣	tiəɯ5	
+釵	tsʰai1	
+鈣	kue5	
+鈍	tʰen1	
+鈔	tsʰau1	
+钟	tsəŋ1	
+鈉	naʔ7	
 鋼	kɔŋ5	
+欽	tɕʰin1	
+鈞	tɕin1	
 鉤	kəɯ1	
+鈀	pʰa2	
 錢	tɕʰiɛn2	
 鉗	tɕʰiɛn2	
+鈷	ku1	
+鉢	puɛʔ7	
+鈸	pʰuɛʔ7	
+鑽	tsuɛn5	
 鐵	tʰiɛʔ7	
+鈴	len2	
+鈴	laŋ2	
 鉛	vɛn2	
 銅	tʰəŋ2	
+鋁	li3	
+鍘	tsaʔ7	
+鋌	tʰen1	
+鏵	fa2	
+銘	miaŋ2	
 鏟	tsʰan3	
+銃	tsʰəŋ5	
 銀	ŋɛn2	
-鋪	pʰu1	
+鑄	tsu5	
+鋪	pʰu1	~设|店~
+鏈	liɛn1	
+銷	ɕiəɯ1	
 鎖	so3	
 鋤	tsʰe2	
+鍋	ko1	
+鏽	ɕiu5	
+銼	tsʰo5	
+鋒	fəŋ1	
+銳	li1	
 錯	tsʰo5	
+錯	tsʰu5	又
 錫	ɕiak7	
+錮	ku5	
 鑼	lo2	
 錘	tsʰe2	
+錐	tse1	
+錦	tɕin3	
+鍵	tɕʰiɛn1	
 鋸	ki5	
+鋸	ke5	又
+錳	mɛn1	
+鍇	kʰai1	
+鏘	tɕʰiaŋ5	拟声词:~咚~咚~(指锣鼓声)
+鍬	tɕʰiəɯ1	
+鍛	tʰuɛn1	
+鍍	tʰu1	
 鎮	tsen3	
+鑷	ȵiɛʔ7	
+鎳	ȵiɛʔ7	
+鎬	kau1	
+鎊	pɔŋ5	
+鏢	piəɯ1	
 鏡	tɕiaŋ5	
+鑊	vɔk7	
+鑊	tɕiɔk7	
 鐲	tsʰɔk7	
-長	tsʰɔŋ2	
+鐮	liɛn2	
+鑔	tɕʰia5	拟声词:~子(一种打击乐器,用铜制成,两手各拿一片,对敲后发出~的声音)|□koŋ²³~□koŋ²³~(形容锣鼓声)
+鑲	ɕiɔŋ1	
+長	tsʰɔŋ1	~饭碗(饭吃不完,剩在碗里)
+長	tsʰɔŋ2	~短
+長	tsɔŋ3	生~
 門	men2	
-閂	tsʰuɛn1	
+閂	suɛn1	
+閃	sɛn3	
+閉	pi5	
 問	men1	
+問	ven5=	
+問	men5	又
+闖	tsʰɔŋ1	
 閏	ven1	
-間	kan1	
+闲	han2	
+間	kan5	~断
+間	kan1	中~
+悶	men1	
 閘	tsaʔ7	
 鬧	nau1	
-闊	kuɛʔ7	
+閨	kue1	
+聞	ven2	
+閩	men3	
+閥	faʔ7	
+閣	kɔk7	
+鬮	kəɯ1	
+閲	iɛʔ7	
+閹	iɛn1	
+閻	iɛn2	
+闌	lan2	
+闊	kʰuɛʔ7	
+隊	ti5	
 防	fɔŋ2	
+陽	iɔŋ2	
+陰	in1	
+陣	tsʰen1	
+階	kai1	
+阻	tsu3	
+阿	a1	
+阿	a1	~姨
+阿	o1	~弥陀佛
+陀	tʰo2	
+附	fu5	
+際	tɕi5	
+隴	ləŋ2	
 陳	tsʰen2	
-降	hɔŋ2	
+陋	ləɯ1	
+陌	mak7	
+降	kaŋ5	下~
+降	hɔŋ2	投~
 限	han1	
+陝	san3	
+陡	təɯ3	
 院	vɛn5	
 除	tsʰu2	
 險	ɕiɛn3	
+陪	pʰi2	
+陲	tsʰe2	
+陵	len2	
+陶	tʰau2	
+陷	han1	
+隆	ləŋ2	1~空(小洞)
+隆	ləŋ2	
 隨	se2	
 隱	ven1	
 隔	kak7	
-難	nan2	
-雀	tɕiɔk7	
+隘	ai5	
+隶	li1	
+難	nan2	①做起事费事的,不容易。②慢
+難	nan1	患~
+雀	tsʰe1	
+雁	iɛn5	
 雄	ɕiəŋ2	
-集	ɕiʔ7	白
-集	tɕiʔ7	文
+雅	ŋa3	
+集	kʰi1	
+雇	ku5	
+雌	tsʰɿ2	
+雍	iəŋ1	
+雕	tiəɯ1	
 雨	i3	
 雪	ɕiɛʔ7	
-零	lɛn2	
+雯	ven2	
+零	liaŋ2-	
+零	lɛn2=	
 雷	li2	
+雹	pʰɔk7	
 霧	vu5	
+需	ɕi1	
 震	tsen3	
+黴	mue2	
 霍	fɔk7	
 霜	sɔŋ1	
+霞	ha2	
+露	lu5	
+霸	pa5	
 青	tɕʰiaŋ1	
+靚	lɛn5	
+靖	tɕʰin1	
+靖	tɕin5	
 靜	tɕʰin1	
+非	fi1	
 靠	kʰau5	
-面	miɛn1	
+靡	mi2	
+面	miɛn1	~条|脸~
+面	miɛn5	又
+靨	iɛʔ7	酒~(酒窝)
+革	kɛʔ7	
 靴	ɕio1	
+靶	pa1	
 鞋	hai2	
+鞍	uɛn1	
+鞘	ɕiəɯ5	刀~|笔~
+鞠	tɕʰiək7	
+鞭	piɛn1	
+韓	huɛn2	
+韜	tʰau1	
+韭	tɕiu3	
 音	in1	
-頂	ten3	白
-頂	tɛn3	文
+韻	kʰi1	
+韻	in5	
+韶	səɯ2	
+頁	iɛʔ7	
+頂	ten3-	
+頂	tɛn3=	
+頃	tɕʰin1	
 項	hɔŋ1	
 順	sen1	
-頑	ŋan2	
-領	liaŋ3	
+须	ɕi1	
+頑	ŋan2-	
+頑	van2=	
+顧	ku5	
+頓	ten3	
+頒	pan1	
+頌	səŋ5	
+預	i1	
+領	liaŋ1	
+頗	pʰo1	
+頸	tɕiaŋ3	
+頰	tɕiɛʔ7	
+頦	kue1	脖子正面部分
+頻	pʰen2	
+頷	ŋan1	下巴
+顆	kʰo1	
+題	tʰi2	
 顔	ŋan2	
-額	ȵiak7	白
-額	ŋak7	文
+額	ȵiak7	~头
+額	ŋak7	名~
+顛	tiɛn1	
+顴	tɕʰiɛn2	
 風	fəŋ1	
+颼	səɯ1	
+飄	pʰiəɯ1	
+飆	piəɯ1	
 飛	fi1	
 食	seʔ7	
+餐	tsʰan1	
 饥	tɕi1	
+飩	ten1	
 飯	fan1	
+飲	in3	
+餞	tɕʰiɛn1	
 飽	pau3	
+飼	tsʰɿ1	
+飴	i2	
+餌	ȵi1	
+饒	ȵiəɯ2	
+餃	kau3	
+餃	tɕiəɯ3	
 餅	piaŋ3	
+餑	pɔk7	
 餓	ŋo1	
+餛	fen1	
+餡	han1	
+館	kuɛn3	
+饋	kʰue5	
+餿	səɯ1	
+饞	tsʰan2	
+饃	mɔk7	
+饅	man1	
+首	ɕiu3	
+香	ɕiɔŋ1	
+馨	ɕin1	
 馬	ma3	
+馱	tʰo2	
+馳	tsʰɿ2	
+驅	tɕʰi1	
+駁	pɔk7	
+驢	li2	
+驢	lu2	
+駛	sɿ3	
+駒	tɕi1	
+駝	tʰo2	
+駕	ka5	
 駡	ma1	
+驕	tɕiəɯ1	
+駱	lɔk7	
+駭	hai1	
 驗	ȵiɛn1	
 騎	tɕʰi2	
 騙	pʰiɛn5	
+騷	sau1	
+驟	tsʰəɯ1	
 骨	kueʔ7	
+骰	tʰəɯ2	
+髀	pi1	鸡~(鸡腿)
 高	kau1	
+髻	tɕi5	
+鬃	tsəŋ1	
+鬢	pen5	
 鬼	kue3	
+魁	kʰue2	
 魂	fen2	
+魄	pʰak7	
+魏	ŋue1	
+魔	mo2	
 魚	ŋe2	
+魯	lu1	
+鮎	ȵiɛn2	~鱼
+鱸	lu2	
+鮑	pau5	
+鮭	kue1	
+鮫	kau1	
 鮮	ɕiɛn1	
-鳥	tiəɯ3	白
-鳥	ȵiəɯ3	文
+鰱	liɛn2	
+鯉	li3	
+鯊	sa1	
+鯽	tɕiʔ7	
+鯤	kʰuen1	
+鯨	tɕin1	
+鰓	sai1	
+鰍	tɕʰiu1	
+鰲	au2	
+鰭	tɕʰi2	
+鰥	kuɛn1	
+鰾	pʰiəɯ5	
+鱉	piɛʔ7	
+鰻	muɛn2	
+鱖	kue5	
+鱗	len1	
+鳥	tiəɯ3	1~刮人(骂人)
+鳥	ȵiəɯ1	2
+鳩	kəɯ1	
 雞	ki1	
+鳴	men2	
+鷗	əɯ1	
+鴣	ku1	
+鸕	lu2	
 鴨	aʔ7	
 鴿	kaʔ7	
+鴻	fəŋ2	
+鵑	tɕiɛn1	
+鵠	fu2	
 鵝	ŋo2	
+鵪	an1	
+鵬	pʰaŋ2	
+鶉	tsʰen2	
+鷀	tsʰɿ2	
+鷂	iəɯ1	
 鶴	hɔk7	
+鸚	in1	
+鷓	tsa5	
+鷺	lu1	
+鷹	in1	
 鹿	lək7	
+麒	tɕʰi2	
+麝	sa1	
 麥	mak7	
+麻	ma2	
+麾	fi1	
 黃	vɔŋ2	
+黎	li2	
 黏	ȵiɛn2	
 黑	hɛʔ7	
-鼠	tsʰu3	
+默	mɛʔ7	
+鼎	tɛn3	
+鼓	ku3	
+鼠	tsʰu5	
+鼬	iu5	
 鼻	pʰi1	
+鼾	huɛn1	
+齊	tɕʰi2	
+齒	tsɿ5	
 龍	liəŋ2	
+龍	tiəŋ2	又
+龕	kʰan1	
 龜	kue1	
+𠛪	tʰiəɯ1	雕刻
+𠢠	lɛʔ7	荆棘,刺
+𡬘	lau5	稀疏
+𣗺	kʰu1	油茶、花生等榨油后剩下的渣滓
+𥺆	tsʰaŋ2	炒米~(米花糕)
+𦢊	pʰək7	蚊虫叮咬后肿起的小疙瘩
+𦩫	tʰɛn1	~头(担子两头均衡)
