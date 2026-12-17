@@ -61,7 +61,7 @@
 門	mən	2
 丫	za	1
 義	zi	5
-之	zɿ	1
+之	tsɿ	1
 屍	si	1
 己	ki	3
 已	zi	3
@@ -119,7 +119,7 @@
 止	tsi	3
 少	sau	3
 少	sau	5
-曰	zyɛʔ	1
+曰	zyɛʔ	7
 日	ziʔ	7
 中	tsuŋ	1
 貝	pəi	5
@@ -177,8 +177,8 @@
 亢	kʰaŋ	5
 方	faŋ	1
 火	huə	3
-爲	vei	2
-爲	vei	3
+爲	vəi	2
+爲	vəi	3
 鬥	təu	5
 憶	ziʔ	7
 計	ki	5
@@ -206,7 +206,7 @@
 玉	zuʔ	7
 玉	zy	5
 刊	kʰan	1
-未	vəi	5
+未	vi	5
 末	mɔʔ	7
 示	si	5
 擊	kiʔ	7
@@ -219,7 +219,7 @@
 扒	pʰaʔ	7
 功	kuŋ	1
 扔	ləŋ	1
-去	kɤ	5
+去	kʰɤ	5
 甘	kan	1
 世	si	5
 艾	ai	5
@@ -227,7 +227,7 @@
 節	tsiɛʔ	7
 本	pen	3
 術	suʔ	7
-可	kɔ	3
+可	kʰɔ	3
 丙	peŋ	3
 左	tsɔ	3
 厲	li	5
@@ -240,7 +240,7 @@
 龍	luŋ	2
 平	pʰeŋ	2
 滅	miɛʔ	7
-軋	iaʔ	7
+軋	zaʔ	7
 東	tuŋ	1
 卡	kʰa	3
 北	puʔ	7
@@ -262,12 +262,12 @@
 叮	teŋ	1
 電	tiən	5
 號	hau	5
-田	tiən	2
+田	tʰiən	2
 由	zəu	2
 只	tsi	3
 叭	pa	1
 史	si	3
-央	iaŋ	1
+央	zaŋ	1
 兄	hiuŋ	1
 嘰	ki	1
 叼	tiau	1
@@ -286,7 +286,7 @@
 矢	si	3
 失	siʔ	7
 乍	tsa	5
-禾	huɔ	2
+禾	hɔ	2
 丘	kʰiu	1
 付	fu	5
 仗	tsaŋ	5
@@ -342,7 +342,7 @@
 穴	hiɛʔ	7
 它	tʰa	1
 它	hə	1
-討	tʰau	5
+討	tʰau	3
 寫	siɛ	3
 讓	zaŋ	5
 禮	li	3
@@ -356,7 +356,7 @@
 司	sɿ	1
 尼	ni	2
 民	men	2
-弗	fuʔ	1
+弗	fuʔ	7
 弘	huŋ	2
 出	tsʰuʔ	7
 遼	liau	2
@@ -419,11 +419,11 @@
 西	si	1
 壓	zaʔ	7
 厭	zen	5
-戌	suʔ	7
+戌	syʔ	7
 在	tsəi	5
 百	puʔ	7
 有	zəu	5
-存	tsʰən	2
+存	tsʰyin	2
 而	ɤ	2
 頁	ziɛʔ	7
 匠	tsiaŋ	5
@@ -516,7 +516,7 @@
 仿	faŋ	3
 夥	huə	3
 僞	vei	3
-自	zɿ	5
+自	tsɿ	5
 伊	zi	1
 血	hiɛʔ	7
 向	siaŋ	5
@@ -552,7 +552,7 @@
 各	kɔʔ	7
 多	tɔ	1
 爭	tsəŋ	1
-色	sɤʔ	7
+色	sɿʔ	7
 壯	tsuaŋ	5
 沖	tsʰuŋ	1
 妝	tsuaŋ	1
@@ -849,7 +849,7 @@
 役	ziʔ	7
 返	faŋ	3
 餘	zy	2
-希	si	1
+希	hi	1
 坐	tsɔ	5
 谷	kuʔ	7
 妥	tʰɔ	3
@@ -900,7 +900,7 @@
 棄	kʰi	5
 冶	ziɛ	3
 忘	vaŋ	5
-閏	zuən	5
+閏	zyin	5
 閑	haŋ	2
 間	kaŋ	1
 間	kiən	1
@@ -968,7 +968,7 @@
 尿	səi	1
 尾	vəi	5
 遲	tsʰi	2
-局	kiʔ	7
+局	kyʔ	7
 改	kai	3
 張	tsaŋ	1
 忌	ki	5
@@ -1264,7 +1264,7 @@
 肥	fəi	2
 服	fuʔ	7
 脅	hiɛʔ	7
-周	tʂəu	1
+周	tsəu	1
 昏	huən	1
 魚	zyi	2
 兔	tʰu	5
@@ -1329,7 +1329,7 @@
 注	tsy	5
 泣	kʰiʔ	7
 濘	neŋ	2
-瀉	xiɛ	5
+瀉	siɛ	5
 泌	pi	5
 泳	zuŋ	3
 泥	ni	2
@@ -1454,7 +1454,7 @@
 垮	kʰua	3
 挎	kʰua	5
 城	tsʰəŋ	2
-挾	kiɛʔ	7
+挾	hiɛʔ	7
 撓	nau	2
 政	tseŋ	5
 赴	fu	5
@@ -1804,7 +1804,7 @@
 突	tʰuʔ	7
 穿	tsʰuən	1
 竊	tsʰiɛʔ	7
-客	kɤʔ	7
+客	kʰɤʔ	7
 誡	kai	5
 冠	kuən	1
 冠	kuən	5
@@ -1953,7 +1953,7 @@
 樺	hua	2
 栓	suən	1
 桃	tʰau	2
-格	kɤʔ	7
+格	kɔʔ	7
 樁	tsuaŋ	1
 校	hiau	5
 校	kiau	5
@@ -2168,7 +2168,7 @@
 羞	siu	1
 羔	kau	1
 瓶	pʰeŋ	1
-拳	kiən	2
+拳	kʰiən	2
 粉	fən	3
 料	liau	5
 益	ziʔ	7
@@ -2214,7 +2214,7 @@
 憫	men	3
 悅	ziɛʔ	7
 害	hai	5
-寬	kuən	1
+寬	kʰuən	1
 家	kia	1	家鄉
 家	ka	1	人家，第三人稱
 宵	siau	1
@@ -2677,7 +2677,7 @@
 攙	tsʰan	1
 裁	tsʰai	2
 擱	kɔʔ	1
-搓	tsɔ	1
+搓	tsʰɔ	1
 摟	ləu	3
 攪	kiau	3
 壹	ziʔ	7
