@@ -33091,53 +33091,6 @@
         "marker-color": "#E54E5D",
         "marker-size": "small",
         "marker-symbol": "b",
-        "title": "湘潭楠竹山",
-        "語言": "湘潭楠竹山江南話（武漢話）",
-        "地點": "湖南/湘潭/湘潭縣/楠竹山",
-        "地圖集二分區": "西南官話－湖廣片－鄂中小片",
-        "音典分區": "中上江－荆益－江漢－漢陽",
-        "方言島": true,
-        "錄入人": "DaiDzao",
-        "字表來源": "《湘潭楠竹山镇湖北方言岛江南话研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          112.660486,
-          27.849376
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#E54E5D",
-        "marker-size": "small",
-        "marker-symbol": "b",
-        "title": "葛洲壩",
-        "語言": "葛洲壩三三零話（武漢話）",
-        "地點": "湖北/宜昌/西陵區/葛洲壩",
-        "地圖集二分區": "西南官話－湖廣片－鄂中小片",
-        "音典分區": "中上江－荆益－江漢－漢陽",
-        "方言島": true,
-        "版本": "2026-05-31",
-        "錄入人": "DaiDzao",
-        "字表來源": "《葛洲坝三三零方言语音研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          111.285741,
-          30.723594
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#E54E5D",
-        "marker-size": "small",
-        "marker-symbol": "b",
         "title": "武昌",
         "語言": "老派武昌話",
         "地點": "湖北/武漢/武昌",
@@ -33207,10 +33160,57 @@
     {
       "type": "Feature",
       "properties": {
+        "marker-color": "#E54E5D",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "湘潭楠竹山",
+        "語言": "湘潭楠竹山江南話（武漢話）",
+        "地點": "湖南/湘潭/湘潭縣/楠竹山",
+        "地圖集二分區": "西南官話－湖廣片－鄂中小片",
+        "音典分區": "中上江－荆益－江漢－漢陽",
+        "方言島": true,
+        "錄入人": "DaiDzao",
+        "字表來源": "《湘潭楠竹山镇湖北方言岛江南话研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          112.660486,
+          27.849376
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#E54E5D",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "葛洲壩",
+        "語言": "葛洲壩三三〇話（武漢話）",
+        "地點": "湖北/宜昌/西陵區/葛洲壩",
+        "地圖集二分區": "西南官話－湖廣片－鄂中小片",
+        "音典分區": "中上江－荆益－江漢－漢陽",
+        "方言島": true,
+        "版本": "2026-05-31",
+        "錄入人": "DaiDzao",
+        "字表來源": "《葛洲坝三三零方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.285741,
+          30.723594
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "marker-color": "#EB6E77",
         "marker-size": "small",
         "marker-symbol": "b",
-        "title": "鄂城鋼鐵廠",
+        "title": "鄂鋼",
         "語言": "鄂城鋼鐵廠話",
         "地點": "湖北/鄂州/鄂城",
         "地圖集二分區": "江淮官話－黃孝片",
@@ -49200,6 +49200,29 @@
         "marker-color": "#52CCAD",
         "marker-size": "small",
         "marker-symbol": "f",
+        "title": "陽新木港",
+        "語言": "陽新木港話",
+        "地點": "湖北/黃石/陽新/木港",
+        "地圖集二分區": "贛語－大通片",
+        "音典分區": "湘贛－鄂州－通山",
+        "版本": "2026-03-10",
+        "錄入人": "DaiDzao",
+        "字表來源": "《赣鄂交界地带赣语语音比较研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.188577,
+          29.790816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#52CCAD",
+        "marker-size": "small",
+        "marker-symbol": "f",
         "title": "瑞昌肇陳",
         "語言": "瑞昌肇陳話",
         "地點": "江西/九江/瑞昌/肇陳",
@@ -49237,29 +49260,6 @@
         "coordinates": [
           115.212643,
           29.506259
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "marker-color": "#52CCAD",
-        "marker-size": "small",
-        "marker-symbol": "f",
-        "title": "陽新木港",
-        "語言": "陽新木港話",
-        "地點": "湖北/黃石/陽新/木港",
-        "地圖集二分區": "贛語－大通片",
-        "音典分區": "湘贛－鄂州－通山",
-        "版本": "2026-03-10",
-        "錄入人": "DaiDzao",
-        "字表來源": "《赣鄂交界地带赣语语音比较研究》"
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          115.188577,
-          29.790816
         ]
       }
     },
