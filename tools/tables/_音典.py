@@ -225,7 +225,7 @@ class 表(_表):
 						z = i.split("{")[1].strip("}")
 					l.append((字, y, z))
 				return l
-			elif 自.文件名.startswith("桂林平话音韵比较研究") or 自.文件名.startswith("桂北平话音韵比较研究"):
+			elif 自.文件名.startswith("桂林平话音韵比较研究") or 自.文件名.startswith("桂北平话音韵比较研究") or 自.文件名.startswith("金华+丽水"):
 				if "{" in 音 and "/" in 音:
 					音組 = 音.split("/")
 					l = list()

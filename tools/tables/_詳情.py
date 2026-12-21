@@ -101,7 +101,7 @@ def normJW(語言, s, coordinates):
 		jd, wd = map(float, s.split(","))
 		if coordinates == "WGS-84":
 			jd, wd = wd, jd
-		elif -180 <= jd <= 180 and -90 <= wd <= 90:
+		if -180 <= jd <= 180 and -90 <= wd <= 90:
 			pass
 		elif -180 <= wd <= 180 and -90 <= jd <= 90:
 			jd, wd = wd, jd
