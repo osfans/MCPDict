@@ -414,7 +414,10 @@ def getLangs(items, 參數, args):
 					else: 
 						同音字表 += "\n" + 聲韻
 						上聲韻 = 聲韻
-					同音字表 += f"[{調}]{''.join(字組[:4])}"
+					if 調:
+						同音字表 += f"[{調}]{''.join(字組[:4])}"
+					else:
+						同音字表 += f"{''.join(字組[:4])}"
 				語.info["同音字表"] = 同音字表.strip()
 		else:
 			語 = import_module(f"tables.{mod}").表()

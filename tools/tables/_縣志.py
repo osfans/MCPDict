@@ -553,6 +553,10 @@ class 表(_表):
 			行 = 行.replace("\u0332", "-").replace("\u0333", "=")
 		elif 名 in ("全椒", "含山"):
 			行 = 行.replace("(白)", "-").replace("(文)", "=").replace("(0)", "⓪").replace("/#", "/")
+		elif 名 in ("1872登州",):
+			if "/" not in 行: return
+			行 = re.sub(r"^/(.*?)/(\[)", "\\1\\2", 行)
+			行 = re.sub(r"^/(.*?)/([^\[])", "\\1[·]\\2", 行)
 		elif 名 in ("贛榆", "徐州", "銀川", "大同", "儀徵"):
 			行 = 行.strip().replace(",","，").replace("?(", "□(")
 			if 行.startswith("#"): return 行
@@ -628,9 +632,9 @@ class 表(_表):
 				if 字表使用調值:
 					行 = re.sub(r"\[([\d\-\/]+)\]", lambda x:"[%s]"%自.僅轉調類(x[1], 韻), 行)
 				行 = 行.strip().replace(":[", "	[").replace("{:",'{')
-				行 = 行.replace("[·]", "[0]")
 				行 = re.sub(r"\[(\d+[a-zA-Z]?)\]", "［\\1］",行)
 				行 = re.sub(r"［([^\d]+.*?)］", "[\\1]",行)
+				行 = 行.replace("[·]", "［］")
 				if ("｛" not in 行 and "{" not in 行) and ("(" in 行) and 有字(行):
 					行 = 自.normS(行)
 				行 = 行.lstrip(" ")
@@ -652,7 +656,7 @@ class 表(_表):
 				聲, 字組 = 列
 				if 韻 != "" and 聲 == "ø": 聲 = ""
 				名 = 自.簡稱
-				for 調,字組 in re.findall(r"［(\d+[a-zA-Z]?)］([^［］]+)", 列[1]):
+				for 調,字組 in re.findall(r"［(\d*[a-zA-Z]?)］([^［］]+)", 列[1]):
 					if 聲 == 韻:
 						音 = 韻 + 調
 					else:
