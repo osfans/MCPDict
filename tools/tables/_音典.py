@@ -364,7 +364,10 @@ class 表(_表):
 				韻, 調值 = 列[10], 列[11]
 				for i in 韻.split("，"):
 					音組.append(音 + i + 調值)
-			elif 名 in ("1925鹽城"):
+			elif 名 in ("連城培田",):
+				if 列[8]: 註 = 列[8] #.lstrip("0123456789")
+				註 = re.sub(r"1\d\d", "", 註).rstrip("。")
+			elif 名 in ("1925鹽城",):
 				l = list()
 				for 項 in 字.split(" "):
 					if len(項) == 2:
