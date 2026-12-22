@@ -61,6 +61,13 @@ jobs:
         git config --global core.quotepath false
         git status -s
 
+    - name: Calculate similarity
+      run: |
+        python3 -m pip install OpenCC
+        pushd tools
+        python3 sim/make.py
+        popd
+
     - name: Prepare offline IPA speech
       run: |
         python3 tools/prepare_ipa_tts.py --fetch "$RUNNER_TEMP/mcpdict-ipa-tts"
@@ -110,3 +117,8 @@ jobs:
       run: |
         curl -X POST -H "X-Token: ${{ secrets.C_SYNDICT_TOKEN }}" \
           https://c.syndict.com/api/mcpdict/admin/refresh
+
+    - name: Deploy to SF
+      run: |
+        # sshpass -p '${{ secrets.SF_PASSWORD }}' scp -o StrictHostKeyChecking=no tools/cgi/cgi-bin/*.* ${{ secrets.SF_USERNAME }}@web.sourceforge.net:/home/project-web/mcpdict/cgi-bin
+        sshpass -p '${{ secrets.SF_PASSWORD }}' scp -o StrictHostKeyChecking=no tools/warnings.txt tools/info.html tools/info.geojson tools/sim/sim.html app/build/reports/lint-results-debug.html ${{ secrets.SF_USERNAME }}@web.sourceforge.net:/home/project-web/mcpdict/htdocs
