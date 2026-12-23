@@ -371,7 +371,7 @@ class 表:
 			d[字] = 音.split(",")
 
 	def 無調(自):
-		return 自.簡稱.endswith("上古") or 自.簡稱.endswith("朝鮮") or 自.簡稱.startswith("日語") or 自.簡稱 in ("1851寧波", "1880台州", "1884新甯", "1890新會", "党項", "越劇", "突厥回鶻文唐宋", "藏文唐宋")
+		return 自.簡稱.endswith("上古") or 自.簡稱.endswith("朝鮮") or 自.簡稱.startswith("日語") or 自.簡稱 in ("1851寧波", "1880台州", "1884新甯", "1890新會", "党項", "越劇", "突厥回鶻文唐宋", "藏文唐宋", "蒙古文近代")
 	
 	def 無q聲(自):
 		return 自.簡稱 not in ("盛唐", "榕江侗上古借詞", "榕江侗中古借詞") and not 自.文件名.startswith("白語")
@@ -585,7 +585,7 @@ class 表:
 					if "兒化" not in 繁註 and "連讀" not in 繁註 and "語流" not in 繁註 and "變調" not in 繁註 and "合音" not in 繁註:
 						音乙 = 音.rstrip("+-*/=?@\\")
 						聲韻, 調 = 自.分音(音乙)
-						if 自.無調() or (調 and not 調.startswith("0") and 調 not in 自.不計入調):
+						if 自.無調() or not 調 or (調 and not 調.startswith("0") and 調 not in 自.不計入調):
 							自.音節典[音乙].add(字)
 							if 字 not in "□哪嗯阿啊干轉籠鑽當噴撞丈處彈角哄種卷便磨還空划奶斷覺降單卡恶抹强折别欸累樂縫没合更泡傳會大上塞相核正射間這那中參参落數橫重背調著着下長和解差行" and not 異讀:
 								if 註 and 註[0] in "0123456789⁰¹²³⁴⁵⁶⁷⁸⁹(":
