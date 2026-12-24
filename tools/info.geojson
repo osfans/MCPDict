@@ -4,6 +4,50 @@
     {
       "type": "Feature",
       "properties": {
+        "marker-color": "#DF3F3F",
+        "marker-size": "small",
+        "marker-symbol": "a",
+        "title": "普通話",
+        "語言": "普通話",
+        "地點": "北京",
+        "地圖集二分區": "現代標準漢語",
+        "音典分區": "現代標準漢語",
+        "維護人": "osfans",
+        "字表來源": "<a href=https://homeinmists.ilotus.org/hd/search.php><a href=https://homeinmists.ilotus.org/hd/search.php>《漢語大字典》</a>、<a href=https://www.zdic.net/>漢典</a>、<a href=http://yedict.com/>字海</a></a>"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.737971,
+          39.937016
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#DF3F3F",
+        "marker-size": "large",
+        "marker-symbol": "a",
+        "title": "國語",
+        "語言": "國語",
+        "地點": "臺灣/臺北",
+        "地圖集二分區": "現代標準漢語",
+        "音典分區": "現代標準漢語",
+        "版本": "2022-09-22",
+        "字表來源": "<a href=https://github.com/g0v/moedict-data/tree/master/dict_revised>萌典</a>"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.396728,
+          25.085245
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "marker-color": "#F58499",
         "marker-size": "medium",
         "marker-symbol": "b",
@@ -24121,6 +24165,27 @@
         "marker-color": "#E54E5D",
         "marker-size": "small",
         "marker-symbol": "b",
+        "title": "大新錳礦話",
+        "語言": "大新錳礦話",
+        "地點": "廣西/崇左/大新/下雷",
+        "地圖集二分區": "西南官話－桂柳片－桂北小片",
+        "音典分區": "藍青－桂北",
+        "字表來源": "《桂西南地区官话方言岛研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.73782,
+          22.907728
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#E54E5D",
+        "marker-size": "small",
+        "marker-symbol": "b",
         "title": "扶綏那密",
         "語言": "扶綏那密官話",
         "地點": "廣西/崇左/扶綏/新寧/那密",
@@ -25680,6 +25745,27 @@
         "marker-color": "#EA3131",
         "marker-size": "small",
         "marker-symbol": "b",
+        "title": "浦北察寮正話",
+        "語言": "浦北大成察寮正話",
+        "地點": "廣西/欽州/浦北/大成/較車/察寮",
+        "地圖集二分區": "官話－方言島",
+        "音典分區": "藍青－不分類",
+        "字表來源": "《广西钦州大成正话音韵研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.2707,
+          21.956678
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#EA3131",
+        "marker-size": "small",
+        "marker-symbol": "b",
         "title": "惠東平海",
         "語言": "惠東平海軍聲",
         "地點": "廣東/惠州/惠東/平海",
@@ -27167,7 +27253,7 @@
         "地圖集二分區": "西南官話－西蜀片－江貢小片",
         "音典分區": "中上江－荆益－上江－川黔",
         "錄入人": "2019212",
-        "字表來源": "《四川仁寿方言语音研究》《四川眉山市、乐山市交界地区方言音系调查研究》",
+        "字表來源": "田调、《四川仁寿方言语音研究》《四川眉山市、乐山市交界地区方言音系调查研究》",
         "參考文獻": "抖音"
       },
       "geometry": {
@@ -30991,6 +31077,27 @@
         "marker-color": "#E54E5D",
         "marker-size": "small",
         "marker-symbol": "b",
+        "title": "百色竹鳳",
+        "語言": "百色竹鳳高山漢話",
+        "地點": "廣西/百色/右江/龍川/竹鳳",
+        "地圖集二分區": "西南官話－桂柳片－桂北小片",
+        "音典分區": "中上江－荆益－上江－川黔",
+        "字表來源": "《桂西南地区官话方言岛研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.74065,
+          24.115458
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#E54E5D",
+        "marker-size": "small",
+        "marker-symbol": "b",
         "title": "雅江倒話",
         "語言": "雅江倒話",
         "地點": "四川/甘孜/雅江/河口/麻子石",
@@ -32610,7 +32717,8 @@
         "地圖集二分區": "西南官話－湖廣片－鄂中小片",
         "音典分區": "中上江－荆益－江漢－荆峽",
         "版本": "2026-01-29",
-        "錄入人": "鶩高赭紗匕"
+        "錄入人": "鶩高赭紗匕",
+        "字表來源": "《枝江县志》"
       },
       "geometry": {
         "type": "Point",
