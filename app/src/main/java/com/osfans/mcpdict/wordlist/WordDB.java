@@ -32,7 +32,7 @@ public final class WordDB {
     private static SQLiteDatabase database;
     private static final Map<String,Map<String,String>> info=new LinkedHashMap<>();
     private static final Map<String,String> labels=new HashMap<>();
-    private static Set<String> columns;
+    private static Set<String> infoColumns = Collections.emptySet();
     private static String notice="";
     private static String wordTable;
     private static final String LOCAL_SOURCE_URL = "word-source://local";
@@ -73,21 +73,21 @@ public final class WordDB {
                     schema=cursor.getInt(0);
                     if(schema<1 || schema>3) throw new IOException("Unsupported word database schema");
                 }
-                Set<String> columns=new HashSet<>();
+                Set<String> wordColumns=new HashSet<>();
                 try(Cursor cursor=opened.rawQuery("PRAGMA table_info(words)",null)) {
-                    while(cursor.moveToNext()) columns.add(cursor.getString(cursor.getColumnIndexOrThrow("name")));
+                    while(cursor.moveToNext()) wordColumns.add(cursor.getString(cursor.getColumnIndexOrThrow("name")));
                 }
-                if(schema>=2&&!columns.contains("拼音")) throw new IOException("Missing spelling column");
+                if(schema>=2&&!wordColumns.contains("拼音")) throw new IOException("Missing spelling column");
                 if(schema==3) {
-                    if(!columns.containsAll(Arrays.asList("漢字","音標","釋義","注釋")))
+                    if(!wordColumns.containsAll(Arrays.asList("漢字","音標","釋義","注釋")))
                         throw new IOException("Incomplete five-column word database");
                     wordTable="(SELECT id,語言,漢字 AS 詞語,音標 AS 讀音,釋義,注釋,拼音 FROM words)";
                 } else {
                     wordTable="(SELECT id,語言,詞語,讀音,註釋 AS 釋義,'' AS 注釋,"
-                            +(columns.contains("拼音")?"拼音":"'' AS 拼音")+" FROM words)";
+                            +(wordColumns.contains("拼音")?"拼音":"'' AS 拼音")+" FROM words)";
                 }
                 try(Cursor cursor=opened.rawQuery("SELECT * FROM info ORDER BY id",null)) {
-                    columns=new HashSet<>(Arrays.asList(cursor.getColumnNames()));
+                    infoColumns = new HashSet<>(Arrays.asList(cursor.getColumnNames()));
                     while(cursor.moveToNext()) {
                         Map<String,String> row=new LinkedHashMap<>();
                         for(int i=0;i<cursor.getColumnCount();i++) row.put(cursor.getColumnName(i),cursor.getString(i));
@@ -135,10 +135,10 @@ public final class WordDB {
     private static String field(String label,String key) { return info.getOrDefault(label,Collections.emptyMap()).getOrDefault(key,""); }
     public static String getCurrentDivisionField() {
         String key=Pref.getStr(R.string.pref_key_fq,Pref.getString(R.string.default_fq));
-        return columns.contains(key)?key:"地圖集二分區";
+        return infoColumns.contains(key)?key:"地圖集二分區";
     }
     private static String orderField() {
-        String key=getCurrentDivisionField().replace("分區","排序"); return columns.contains(key)?key:"id";
+        String key=getCurrentDivisionField().replace("分區","排序"); return infoColumns.contains(key)?key:"id";
     }
     private static String quote(String name) { return "\""+name.replace("\"","\"\"")+"\""; }
     private static String colorField() { return getCurrentDivisionField().replace("分區","顏色"); }
