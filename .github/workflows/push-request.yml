@@ -17,6 +17,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+
     - name: Create DB
       run: |
         pushd tools
@@ -24,3 +29,6 @@ jobs:
         touch tables/*.py
         python3 make.py -c
         popd
+
+    - name: Create word database
+      run: python3 wordtools/make.py
