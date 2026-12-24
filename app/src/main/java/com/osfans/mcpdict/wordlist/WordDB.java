@@ -26,15 +26,15 @@ import java.util.*;
 
 /** Independent, read-only word database. All language metadata comes from its registry. */
 public final class WordDB {
-    public enum SearchField { HEADWORD, READING, COMMENT }
+    public enum SearchField { HEADWORD, READING, DEFINITION, COMMENT }
 
-    public static final int COL_WORD=0, COL_LANG=1, COL_IPA=2, COL_NOTE=3, COL_SPELLING=4;
+    public static final int COL_WORD=0, COL_LANG=1, COL_IPA=2, COL_DEFINITION=3, COL_NOTE=4, COL_SPELLING=5;
     private static SQLiteDatabase database;
     private static final Map<String,Map<String,String>> info=new LinkedHashMap<>();
     private static final Map<String,String> labels=new HashMap<>();
     private static Set<String> columns;
     private static String notice="";
-    private static boolean hasSpelling;
+    private static String wordTable;
     private static final String LOCAL_SOURCE_URL = "word-source://local";
     private WordDB() {}
 
@@ -71,14 +71,21 @@ public final class WordDB {
                 try(Cursor cursor=opened.rawQuery("PRAGMA user_version",null)) {
                     if(!cursor.moveToFirst()) throw new IOException("Missing word database schema");
                     schema=cursor.getInt(0);
-                    if(schema!=1&&schema!=2) throw new IOException("Unsupported word database schema");
+                    if(schema<1 || schema>3) throw new IOException("Unsupported word database schema");
                 }
-                boolean spellingColumn=false;
+                Set<String> columns=new HashSet<>();
                 try(Cursor cursor=opened.rawQuery("PRAGMA table_info(words)",null)) {
-                    while(cursor.moveToNext()) if("拼音".equals(cursor.getString(cursor.getColumnIndexOrThrow("name")))) spellingColumn=true;
+                    while(cursor.moveToNext()) columns.add(cursor.getString(cursor.getColumnIndexOrThrow("name")));
                 }
-                if(schema==2&&!spellingColumn) throw new IOException("Missing spelling column");
-                hasSpelling=spellingColumn;
+                if(schema>=2&&!columns.contains("拼音")) throw new IOException("Missing spelling column");
+                if(schema==3) {
+                    if(!columns.containsAll(Arrays.asList("漢字","音標","釋義","注釋")))
+                        throw new IOException("Incomplete five-column word database");
+                    wordTable="(SELECT id,語言,漢字 AS 詞語,音標 AS 讀音,釋義,注釋,拼音 FROM words)";
+                } else {
+                    wordTable="(SELECT id,語言,詞語,讀音,註釋 AS 釋義,'' AS 注釋,"
+                            +(columns.contains("拼音")?"拼音":"'' AS 拼音")+" FROM words)";
+                }
                 try(Cursor cursor=opened.rawQuery("SELECT * FROM info ORDER BY id",null)) {
                     columns=new HashSet<>(Arrays.asList(cursor.getColumnNames()));
                     while(cursor.moveToNext()) {
@@ -107,7 +114,22 @@ public final class WordDB {
         return hex(digest.digest());
     }
     public static String getDataNotice() { return notice; }
-    private static String spellingColumn() { return hasSpelling ? "w.拼音" : "''"; }
+    static int tableCount() { return info.size(); }
+
+    static String inventoryHtml() {
+        String[] characterTables = com.osfans.mcpdict.DB.getLabels();
+        String intro = (characterTables == null ? "" : "字表數：" + characterTables.length + "<br>")
+                + "詞表數：" + tableCount();
+        return com.osfans.mcpdict.DB.languageTable(intro, info.keySet(),
+                new String[]{"語言", "版本", "詞條數"}, (label, key) -> {
+                    String value = field(label, key);
+                    if ("語言".equals(key)) {
+                        return "<a href=\"wordlist://language/" + Uri.encode(label) + "\">" + html(value) + "</a>";
+                    }
+                    return value == null || value.isEmpty() ? "—" : html(value);
+                });
+    }
+
     public static String getLabelByLanguage(String language) { return labels.getOrDefault(language,language); }
     public static String getLanguageNameByLabel(String label) { return field(label,"語言"); }
     private static String field(String label,String key) { return info.getOrDefault(label,Collections.emptyMap()).getOrDefault(key,""); }
@@ -274,7 +296,12 @@ public final class WordDB {
             args.add(label);
             readingCondition(sql,args,input.trim());
         } else if (!input.isEmpty()) {
-            textCondition(sql,args,input,searchField == SearchField.COMMENT ? "w.註釋" : "w.詞語");
+            String column = switch(searchField) {
+                case DEFINITION -> "w.釋義";
+                case COMMENT -> "w.注釋";
+                default -> "w.詞語";
+            };
+            textCondition(sql,args,input,column);
         } else if (filter == FILTER.ALL) {
             sql.append(" AND 0");
         }
@@ -306,8 +333,8 @@ public final class WordDB {
     }
 
     public static Cursor search(Query query,boolean byLanguage) {
-        StringBuilder sql=new StringBuilder("SELECT w.詞語,w.語言,w.讀音,w.註釋,")
-                .append(spellingColumn()).append(" AS 拼音 FROM words w JOIN info i ON i.簡稱=w.語言")
+        StringBuilder sql=new StringBuilder("SELECT w.詞語,w.語言,w.讀音,w.釋義,w.注釋,w.拼音 FROM ")
+                .append(wordTable).append(" w JOIN info i ON i.簡稱=w.語言")
                 .append(query.where);
         if(byLanguage) sql.append(" ORDER BY i.").append(quote(orderField())).append(",i.id,w.詞語,w.id LIMIT 2000");
         else sql.append(" ORDER BY w.詞語,i.").append(quote(orderField())).append(",i.id,w.id LIMIT 2000");
@@ -319,7 +346,7 @@ public final class WordDB {
     /** Counts deliberately have no display limit; the map is not a list-page sample. */
     public static org.json.JSONArray getMapPoints(Query query, boolean showCounts) {
         org.json.JSONArray points=new org.json.JSONArray();
-        String sql="SELECT i.簡稱,COUNT(*) FROM words w JOIN info i ON i.簡稱=w.語言"
+        String sql="SELECT i.簡稱,COUNT(*) FROM "+wordTable+" w JOIN info i ON i.簡稱=w.語言"
                 +query.where+" GROUP BY i.簡稱 ORDER BY i."+quote(orderField())+",i.id";
         try(Cursor cursor=database.rawQuery(sql,query.args)) {
             while(cursor.moveToNext()) {
@@ -341,8 +368,8 @@ public final class WordDB {
 
     public static Cursor getMapWords(Query query,String label) {
         List<String> args=new ArrayList<>(Arrays.asList(query.args)); args.add(label);
-        Cursor cursor=database.rawQuery("SELECT w.id AS _id,w.詞語,w.讀音,w.註釋,"
-                +spellingColumn()+" AS 拼音 FROM words w JOIN info i ON i.簡稱=w.語言"
+        Cursor cursor=database.rawQuery("SELECT w.id AS _id,w.詞語,w.讀音,w.釋義,w.注釋,w.拼音 FROM "
+                +wordTable+" w JOIN info i ON i.簡稱=w.語言"
                 +query.where+" AND w.語言=? ORDER BY w.詞語,w.id",args.toArray(new String[0]));
         cursor.getCount();
         return cursor;
@@ -453,15 +480,15 @@ public final class WordDB {
     }
 
     static Cursor getCompleteWordlist(String label) {
-        return database.rawQuery("SELECT w.id AS _id,w.詞語,w.讀音,w.註釋,"+spellingColumn()+" AS 拼音 FROM words w WHERE w.語言=? ORDER BY w.id",
+        return database.rawQuery("SELECT w.id AS _id,w.詞語,w.讀音,w.釋義,w.注釋,w.拼音 FROM "+wordTable+" w WHERE w.語言=? ORDER BY w.id",
                 new String[]{label});
     }
 
     static void writeCompleteWordlist(String label, Writer writer) throws IOException {
-        writer.write("#詞語\t音標\t解釋\t拼音\n");
+        writer.write("汉字\t音标\t释义\t注释\t拼音\n");
         try (Cursor cursor = getCompleteWordlist(label)) {
             while (cursor.moveToNext()) {
-                for (int column = 1; column <= 4; column++) {
+                for (int column = 1; column <= 5; column++) {
                     if (column > 1) writer.write('\t');
                     String text = cursor.getString(column);
                     if (text.indexOf('\t') >= 0 || text.indexOf('\n') >= 0 || text.indexOf('"') >= 0) {

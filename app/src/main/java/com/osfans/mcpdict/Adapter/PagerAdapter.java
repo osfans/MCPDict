@@ -14,12 +14,11 @@ import com.osfans.mcpdict.wordlist.WordFragment;
 
 public class PagerAdapter extends FragmentStateAdapter {
     public enum PAGE {
-        DICTIONARY, FAVORITE, GUESS_LANG, GUESS_HZ, WORD
+        WORD, DICTIONARY, FAVORITE, GUESS_LANG, GUESS_HZ
     }
 
     public PagerAdapter(FragmentActivity fa) {
         super(fa);
-        createFragments();
     }
 
     @NonNull
@@ -30,12 +29,6 @@ public class PagerAdapter extends FragmentStateAdapter {
         if (position == PAGE.GUESS_LANG.ordinal()) return new GuessLangFragment();
         if (position == PAGE.WORD.ordinal()) return new WordFragment();
         return new DictFragment();
-    }
-
-    private void createFragments() {
-        for (PAGE page : PAGE.values()) {
-            createFragment(page.ordinal());
-        }
     }
 
     @Override

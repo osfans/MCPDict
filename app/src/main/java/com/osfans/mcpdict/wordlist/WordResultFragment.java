@@ -33,8 +33,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 import me.zhanghai.android.fastscroll.FastScrollerBuilder;
 
@@ -157,16 +155,26 @@ public class WordResultFragment extends Fragment {
             showLanguageDetails(label);
             return;
         }
-        List<String> languages = new ArrayList<>();
-        try (Cursor cursor = WordDB.getLanguageCursor(null)) {
-            while (cursor.moveToNext()) languages.add(cursor.getString(0));
-        }
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.wordlist_languages)
-                .setItems(languages.toArray(new String[0]), (dialog, index) ->
-                        showLanguageDetails(WordDB.getLabelByLanguage(languages.get(index))))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+        com.osfans.mcpdict.UI.WebView web = new com.osfans.mcpdict.UI.WebView(requireContext(), null);
+        web.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,
+                                                               android.webkit.WebResourceRequest request) {
+                Uri url = request.getUrl();
+                String key = url.getLastPathSegment();
+                if (isAdded() && "wordlist".equals(url.getScheme()) && "language".equals(url.getHost())
+                        && key != null && !WordDB.getLanguageNameByLabel(key).isEmpty()) {
+                    showLanguageDetails(key);
+                }
+                return true;
+            }
+        });
+        web.loadDataWithBaseURL(null, WordDB.inventoryHtml(), "text/html; charset=utf-8", "utf-8", null);
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setView(web).setPositiveButton(R.string.ok, null).show();
+        dialog.setOnDismissListener(d -> {
+            if (web.getParent() instanceof ViewGroup group) group.removeView(web);
+            web.destroy();
+        });
     }
 
     private void showLanguageDetails(String label) {
@@ -184,7 +192,7 @@ public class WordResultFragment extends Fragment {
             FontUtil.setTypeface(text);
             String value = cursor.getString(column);
             text.setText(column == 2 ? WordPresentation.format("", value, cursor.getString(3),
-                    cursor.getString(4), false,Pref.getBool(R.string.word_show_spelling,true)) : value);
+                    cursor.getString(4), cursor.getString(5), false,Pref.getBool(R.string.word_show_spelling,true)) : value);
             return true;
         });
         list.setAdapter(adapter);

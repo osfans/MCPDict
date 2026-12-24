@@ -169,7 +169,8 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private WordDB.SearchField searchField() {
         return switch (searchType.getSelectedItemPosition()) {
             case 1 -> WordDB.SearchField.READING;
-            case 2 -> WordDB.SearchField.COMMENT;
+            case 2 -> WordDB.SearchField.DEFINITION;
+            case 3 -> WordDB.SearchField.COMMENT;
             default -> WordDB.SearchField.HEADWORD;
         };
     }
@@ -178,6 +179,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         searchView.setHintResource(switch (searchField()) {
             case HEADWORD -> R.string.search_word_hint;
             case READING -> R.string.search_ipa_hint;
+            case DEFINITION -> R.string.word_search_definition_hint;
             case COMMENT -> R.string.search_comment_hint;
         });
     }
@@ -269,12 +271,41 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         return ()->WordDB.makeQuery(field,query,language,island,filter,province,level,division,recommender,editor,custom);
     }
 
+    public void goHome() {
+        if (selfView == null) return;
+        selfView.clearFocus();
+        acSearchLang.dismissDropDown();
+        Pref.putInt(R.string.pref_key_word_search_type, 0);
+        Pref.putInt(R.string.pref_key_word_filter, 0);
+        Pref.putInt(R.string.pref_key_word_island, 0);
+        spinnerFilters.setSelection(0);
+        searchType.setSelection(0);
+        toggleLayoutFilters(FILTER.ALL);
+        searchView.setQuery("", false);
+        acSearchLang.setText("", false);
+        android.view.inputmethod.InputMethodManager keyboard =
+                requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(selfView.getWindowToken(), 0);
+        refresh();
+    }
+
     private void searchWords() {
         if(fragmentResult==null||selfView==null) return;
         java.util.function.Supplier<WordDB.Query> buildQuery=captureQuery();
         boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
         int generation=++queryGeneration;
         mapGeneration++;
+        TextView count = selfView.findViewById(R.id.word_home_count);
+        if (searchField() != WordDB.SearchField.READING && currentFilter() == FILTER.ALL
+                && searchView.getQuery().trim().isEmpty() && acSearchLang.getText().toString().trim().isEmpty()) {
+            displayedQuery = null;
+            languageRequired.setVisibility(View.GONE);
+            fragmentResult.setData(null, byLanguage);
+            count.setText(getString(R.string.word_home_count, WordDB.tableCount()));
+            count.setVisibility(View.VISIBLE);
+            return;
+        }
+        count.setVisibility(View.GONE);
         queries.execute(()->{
             if(generation!=queryGeneration) return;
             android.database.Cursor cursor;
@@ -347,7 +378,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 adapter.setViewBinder((view,row,column)->{
                     TextView text=(TextView)view;
                     com.osfans.mcpdict.Util.FontUtil.setTypeface(text);
-                    text.setText(column==2?WordPresentation.format("",row.getString(2),row.getString(3),row.getString(4),
+                    text.setText(column==2?WordPresentation.format("",row.getString(2),row.getString(3),row.getString(4),row.getString(5),
                             false,Pref.getBool(R.string.word_show_spelling,true)):row.getString(column));
                     return true;
                 });
