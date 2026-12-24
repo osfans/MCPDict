@@ -7,6 +7,8 @@ import io
 import json
 import os
 import sqlite3
+import subprocess
+from datetime import datetime
 import sys
 import tempfile
 from collections import Counter
@@ -19,7 +21,7 @@ PROJECT = WORDTOOLS.parent
 sys.path.insert(0, str(PROJECT))
 
 from wordtools.tables._pipeline import read_source
-from wordtools.tables.source import ACTIVE, ordered, text, validate_label, validate_source_filename
+from wordtools.tables.source import ACTIVE, WORDLIST_COLUMNS, ordered, text, validate_label, validate_source_filename
 
 TABLES = WORDTOOLS / 'tables'
 REVIEW_FILENAME = '待校對.tsv'
@@ -61,6 +63,21 @@ def load_corrections(path):
     return corrections
 
 
+def source_version(path):
+    """Follow the character tables: last Git commit for this file, then local mtime."""
+    try:
+        commit = subprocess.run(
+            ['git', 'log', '-1', '--format=%cd', '--date=short', '--', path.name],
+            cwd=path.parent, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            text=True, timeout=10,
+        )
+        if commit.returncode == 0 and commit.stdout.strip():
+            return commit.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return datetime.fromtimestamp(path.stat().st_mtime).date().isoformat()
+
+
 def load_sources(source_dir, correction_path, source_base_url):
     manifest = json.loads((source_dir / '_來源.json').read_text(encoding='utf-8'))
     if manifest.get('schema') != 1 or not manifest.get('sources'):
@@ -96,6 +113,8 @@ def load_sources(source_dir, correction_path, source_base_url):
             summaries.append(dict(label=label,file=filename,original=record.get('原稿文件名',''),
                                   entries=0,distinct_headwords=0,skipped=str(error)))
             continue
+        record['版本'] = (text(record.get('版本')) or text(record.get('版本/更新時間'))
+                           or source_version(path))
         source_contents[label] = content
         if result.spelling_system:
             record['拼音方案']=result.spelling_system
@@ -104,15 +123,15 @@ def load_sources(source_dir, correction_path, source_base_url):
             record['音標轉寫網址']='https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/tones.php'
         unique = {}
         for entry in result.entries:
-            key = (entry.head, entry.ipa, entry.definition,entry.spelling)
+            key = (entry.head, entry.ipa, entry.definition,entry.remark,entry.spelling)
             if key in unique:
                 unique[key].extend(entry.origins)
             else:
                 unique[key] = list(entry.origins)
-        for (head, ipa, definition,spelling), origins in unique.items():
-            entries[(label, head, ipa, definition,spelling)] = origins
+        for (head, ipa, definition,remark,spelling), origins in unique.items():
+            entries[(label, head, ipa, definition,remark,spelling)] = origins
         record['詞條數'] = str(len(unique))
-        record['詞目數'] = str(len({head for head, _, _, _ in unique}))
+        record['詞目數'] = str(len({head for head, _, _, _, _ in unique}))
         languages[label] = record
         names.add(name)
         labels.add(label)
@@ -120,10 +139,11 @@ def load_sources(source_dir, correction_path, source_base_url):
         summaries.append({
             'label': label, 'file': filename, 'original': record.get('原稿文件名', ''),
             'sha256': hashlib.sha256(raw).hexdigest(),
-            'entries': len(unique), 'distinct_headwords': len({head for head, _, _, _ in unique}),
-            'without_ipa': sum(not ipa for _, ipa, _, _ in unique),
-            'without_definition': sum(not definition for _, _, definition, _ in unique),
-            'with_spelling':sum(bool(spelling) for _,_,_,spelling in unique),
+            'entries': len(unique), 'distinct_headwords': len({head for head, _, _, _, _ in unique}),
+            'without_ipa': sum(not ipa for _, ipa, _, _, _ in unique),
+            'without_definition': sum(not definition for _, _, definition, _, _ in unique),
+            'with_remark':sum(bool(remark) for _,_,_,remark,_ in unique),
+            'with_spelling':sum(bool(spelling) for _,_,_,_,spelling in unique),
             'duplicate_entries_combined': len(result.entries) - len(unique),
             'review': dict(Counter(reason for reason, _ in result.review)),
             'excluded': dict(Counter(reason for reason, _ in result.excluded)),
@@ -150,12 +170,12 @@ def create_database(path, manifest, languages, entries, source_contents):
         db.execute('PRAGMA foreign_keys = ON')
         db.executescript('''
             CREATE TABLE words (
-                id INTEGER PRIMARY KEY, 詞語 TEXT NOT NULL,
-                語言 TEXT NOT NULL REFERENCES info(簡稱), 讀音 TEXT NOT NULL, 註釋 TEXT NOT NULL,
-                拼音 TEXT NOT NULL DEFAULT ''
+                id INTEGER PRIMARY KEY, 語言 TEXT NOT NULL REFERENCES info(簡稱),
+                漢字 TEXT NOT NULL, 音標 TEXT NOT NULL, 釋義 TEXT NOT NULL,
+                注釋 TEXT NOT NULL DEFAULT '', 拼音 TEXT NOT NULL DEFAULT ''
             );
             CREATE INDEX words_language ON words(語言);
-            CREATE INDEX words_headword ON words(詞語);
+            CREATE INDEX words_headword ON words(漢字);
             CREATE TABLE word_origins (
                 word_id INTEGER NOT NULL REFERENCES words(id),
                 source_location TEXT NOT NULL, category TEXT NOT NULL,
@@ -167,7 +187,7 @@ def create_database(path, manifest, languages, entries, source_contents):
                 區塊 INTEGER NOT NULL, 內容 TEXT NOT NULL,
                 PRIMARY KEY (語言, 區塊)
             );
-            PRAGMA user_version = 2;
+            PRAGMA user_version = 3;
         ''')
         db.execute(f'CREATE TABLE info (id INTEGER PRIMARY KEY, {definitions})')
         field_list = ', '.join(map(identifier, fields))
@@ -180,14 +200,14 @@ def create_database(path, manifest, languages, entries, source_contents):
             db.executemany('INSERT INTO word_sources VALUES (?, ?, ?)',
                            ((label, start, content[start:start + 16384]) for start in range(0, len(content), 16384)))
         for word_id, (entry, origins) in enumerate(entries.items(), start=1):
-            label, head, ipa, definition,spelling = entry
-            db.execute('INSERT INTO words (id, 詞語, 語言, 讀音, 註釋,拼音) VALUES (?, ?, ?, ?, ?,?)',
-                       (word_id, head, label, ipa, definition,spelling))
+            label, head, ipa, definition,remark,spelling = entry
+            db.execute('INSERT INTO words (id, 漢字, 語言, 音標, 釋義, 注釋, 拼音) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                       (word_id, head, label, ipa, definition,remark,spelling))
             db.executemany('INSERT INTO word_origins VALUES (?, ?, ?)',
                            ((word_id, origin.location, origin.category)
                             for origin in {origin.location: origin for origin in origins}.values()))
         db.executemany('INSERT INTO meta VALUES (?, ?)', (
-            ('schema_version', '2'), ('language_count', str(len(languages))),
+            ('schema_version', '3'), ('language_count', str(len(languages))),
             ('word_row_count', str(len(entries))), ('simulated_row_count', '0'),
             ('data_notice', f'{len(languages)} 個語言點，{len(entries)} 條詞條。'),
             ('sources_sha256', hashlib.sha256(manifest.read_bytes()).hexdigest()),
@@ -210,10 +230,10 @@ def write_wordlists(directory, database, labels):
     with tempfile.TemporaryDirectory(prefix='tsv-', dir=directory) as staging:
         with closing(sqlite3.connect(database)) as db:
             for label in labels:
-                rows = db.execute('SELECT 詞語, 讀音, 註釋,拼音 FROM words WHERE 語言 = ? ORDER BY id', (label,))
+                rows = db.execute('SELECT 漢字, 音標, 釋義, 注釋, 拼音 FROM words WHERE 語言 = ? ORDER BY id', (label,))
                 with (Path(staging) / f'{label}.tsv').open('w', encoding='utf-8', newline='') as stream:
                     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
-                    writer.writerow(('#詞語', '音標', '解釋','拼音'))
+                    writer.writerow(WORDLIST_COLUMNS)
                     writer.writerows(rows)
         for path in Path(staging).iterdir():
             os.replace(path, directory / path.name)

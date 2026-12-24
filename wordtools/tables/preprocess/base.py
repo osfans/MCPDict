@@ -25,6 +25,7 @@ class Candidate:
     allow_placeholder: bool = False
     spelling: str = ''
     reading_system: str = ''
+    remark: str = ''
 
 
 @dataclass
@@ -39,8 +40,8 @@ class Prepared:
     def inline(self, unit, value=None, **kwargs):
         self.candidates.append(Candidate(unit.origins, value=unit.text if value is None else value, **kwargs))
 
-    def fields(self, unit, head, ipa, note, spelling=''):
-        self.candidates.append(Candidate(unit.origins, 'fields', head=head, ipa=ipa, definition=note,spelling=spelling))
+    def fields(self, unit, head, ipa, note, spelling='', remark=''):
+        self.candidates.append(Candidate(unit.origins, 'fields', head=head, ipa=ipa, definition=note,spelling=spelling,remark=remark))
 
     def body(self, unit, head, body, prefix='', reading_system=''):
         self.candidates.append(Candidate(unit.origins, 'body', value=body, head=head, prefix=prefix,reading_system=reading_system))
@@ -121,39 +122,45 @@ def tables(units, metadata, name, force_headerless=False):
             index = mapping[key]
             return cells[index] if index is not None and index < len(cells) else ''
         note = value('definition')
-        if value('remark'):
-            note = '\n'.join(filter(None, (note, '備註：' + value('remark'))))
+
         category = value('category')
         categorized = Unit(unit.text, [Origin(o.location, o.raw, category or o.category) for o in unit.origins], unit.cells, unit.fixed)
-        prepared.fields(categorized, value('head'), value('ipa'), note,value('spelling'))
+        prepared.fields(categorized, value('head'), value('ipa'), note,value('spelling'),value('remark'))
     return prepared
 
 
 def structured_tsv(units, metadata):
-    """Read two/three legacy columns and an optional fourth spelling column."""
-    prepared = Prepared('通用三欄TSV')
+    """Five fields, including optional remark and spelling. Legacy fourth fields are spelling."""
+    prepared = Prepared('通用詞表TSV')
     mapping = None
+    width = None
     for unit in units:
-        if fixed(unit, prepared):
-            continue
         cells = unit.cells or unit.text.split('\t')
-        if len(cells) not in (2, 3, 4):
-            raise ValueError(f'{unit.origins[0].location} 須為詞形、音標、解釋，第四欄拼音可選')
+        if len(cells) not in (2,3,4,5):
+            raise ValueError(f'{unit.origins[0].location} 請核對漢字、音標、釋義、注釋、拼音欄數')
         if mapping is None:
             names = [v.strip().lstrip('\ufeff#') for v in cells]
             header = header_mapping(names)
             if sum(header[key] is not None for key in ('head','ipa','definition')) >= 2:
-                if len(cells) == 2 and header['head'] is not None and header['ipa'] is not None:
-                    header['definition']=2
-                if any(header[key] is None for key in ('head','ipa','definition')):
-                    raise ValueError('三欄詞表的表頭缺漏或重複')
-                mapping = header
+                used = [header[k] for k in ('head','ipa','definition','remark','spelling') if header[k] is not None]
+                if (header['head'] is None or header['ipa'] is None or
+                        len(cells)>2 and header['definition'] is None or sorted(used)!=list(range(len(cells)))):
+                    raise ValueError('詞表表頭有缺漏、重複或不識別的欄位')
+                mapping,width = header,len(cells)
                 prepared.skip(unit, '原表表頭')
                 continue
-            mapping = dict(head=0, ipa=1, definition=2,spelling=3 if len(cells)==4 else None)
-        row = cells + [''] * (4-len(cells))
-        prepared.fields(unit, *(row[mapping[key]] for key in ('head','ipa','definition')),
-                        spelling=row[mapping['spelling']] if mapping['spelling'] is not None else '')
+            width=5 if len(cells)==5 else 4
+            mapping=dict(head=0,ipa=1,definition=2,remark=3 if width==5 else None,spelling=width-1)
+        if len(cells)>width:
+            raise ValueError(f'{unit.origins[0].location} 欄數超出表頭')
+        def value(key):
+            i=mapping[key]
+            return cells[i] if i is not None and i<len(cells) else ''
+        fields=(value('head'),value('ipa'),value('definition'))
+        if unit.fixed is not None:
+            fields=unit.fixed
+            prepared.log(unit, '套用原文核驗的人工校對')
+        prepared.fields(unit,*fields,spelling=value('spelling'),remark=value('remark'))
     return prepared
 
 

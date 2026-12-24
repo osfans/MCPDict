@@ -129,11 +129,14 @@ def read_source(path, metadata, corrections, content):
                 ipa = normalized
             if not head:
                 raise ValueError('缺少詞形')
-            if HAN.search(ipa):
+            # A transcription placeholder is not a Chinese gloss in the IPA field.
+            if HAN.search(ipa.replace('□', '')):
                 raise ValueError('讀音欄混有漢字，字音義邊界需核對')
             if re.match(r'^[-⁻][0-9⁰¹²³⁴⁵⁶⁷⁸⁹]', note):
                 raise ValueError('變調尾碼落入解釋欄，需核對')
-            result.entries.append(Entry(head, ipa, note, list(dict.fromkeys(candidate.origins)),spelling=spelling))
+            result.entries.append(Entry(head, ipa, note, list(dict.fromkeys(candidate.origins)),spelling=spelling,remark=candidate.remark.strip()))
+            if '□' in ipa:
+                result.review.extend(('讀音含缺字符號，保留原文待核對', o) for o in candidate.origins)
             if ipa and not any(c in TONES | CORNERS for c in ipa):
                 result.review.extend(('讀音未標調值或調號（未猜補）', o) for o in candidate.origins)
             count = syllable_count(ipa)

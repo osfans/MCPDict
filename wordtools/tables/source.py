@@ -19,6 +19,7 @@ class Entry:
     definition: str
     origins: list[Origin] = field(default_factory=list)
     spelling: str = ''
+    remark: str = ''
 
 
 @dataclass
@@ -54,17 +55,24 @@ def validate_source_filename(filename):
 HEADERS = {
     'head': ('詞語', '词语', '詞條', '词条', '詞頭', '词头', '詞目', '词目', '漢字', '汉字', '方言字'),
     'ipa': ('讀音', '读音', '音標', '音标', '拼音'),
-    'definition': ('註釋', '注释', '解釋', '解释', '釋義', '释义', '普通話釋義', '普通话释义'),
-    'remark': ('備註', '备注'),
+    'definition': ('解釋', '解释', '釋義', '释义', '普通話釋義', '普通话释义'),
+    'remark': ('注釋', '註釋', '注释', '註释', '備註', '备注'),
     'category': ('分類', '分类'),
     'spelling': ('拼音', '拼寫', '拼写', '原文拼寫', '原書拼音'),
 }
+
+
+WORDLIST_COLUMNS = ('汉字', '音标', '释义', '注释', '拼音')
 
 
 def header_mapping(names):
     """Prefer an explicit 音標 over legacy 拼音-as-reading headers."""
     result={key:next((i for i,name in enumerate(names) if name in aliases),None)
             for key,aliases in HEADERS.items()}
+    # Old standard files used 注释 for the definition. A separate 釋義 column takes priority.
+    if result['definition'] is None and len(names) in (3,4) and names[2] in ('注釋','註釋','注释','註释'):
+        result['definition']=2
+        result['remark']=next((i for i,n in enumerate(names) if i!=2 and n in HEADERS['remark']),None)
     explicit=next((i for i,name in enumerate(names) if name in HEADERS['ipa'] and name!='拼音'),None)
     if explicit is not None:
         result['ipa']=explicit
@@ -99,11 +107,10 @@ def read_rows(path, rows, prefix, metadata):
         origin = Origin(f'{prefix}行{number}', '\t'.join(row), value('category'))
         head, ipa = value('head'), value('ipa')
         definition, remark = value('definition'), value('remark')
-        if remark:
-            definition = '\n'.join(filter(None, (definition, f'備註：{remark}')))
+
         spelling=value('spelling')
         if not head:
             result.review.append(('缺少詞頭', origin))
             continue
-        result.entries.append(Entry(head, ipa, definition, [origin],spelling=spelling))
+        result.entries.append(Entry(head, ipa, definition, [origin],spelling=spelling,remark=remark))
     return result

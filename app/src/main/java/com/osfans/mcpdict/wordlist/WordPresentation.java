@@ -10,6 +10,11 @@ public final class WordPresentation {
 
     public static String format(String word, String ipa, String note, String spelling,
             boolean byLanguage, boolean showSpelling) {
+        return format(word,ipa,note,"",spelling,byLanguage,showSpelling);
+    }
+
+    public static String format(String word, String ipa, String definition, String remark, String spelling,
+            boolean byLanguage, boolean showSpelling) {
         StringBuilder result = new StringBuilder();
         if (byLanguage) append(result, word);
         String pronunciation = ipa == null ? "" : ipa.trim();
@@ -23,8 +28,18 @@ public final class WordPresentation {
             append(result, "〔" + spelling.trim() + "〕");
         }
         // Keep explanations inline; only the available screen width wraps the text.
-        append(result, note == null ? null : note.replaceAll("[\\r\\n]+", " "));
+        String meaning = line(definition);
+        String note = line(remark);
+        if (!note.isEmpty()) {
+            if (note.startsWith("（") && note.endsWith("）")) meaning += note;
+            else meaning += "（" + note + "）";
+        }
+        append(result, meaning);
         return result.toString();
+    }
+
+    private static String line(String text) {
+        return text == null ? "" : text.trim().replaceAll("[\\r\\n]+", " ");
     }
 
     private static void append(StringBuilder result, String value) {

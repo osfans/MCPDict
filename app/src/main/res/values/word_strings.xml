@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Word-list page (separate future database) -->
+    <string name="word_home_count">詞表數：%1$d</string>
     <string name="wordlist">📚 詞表</string>
     <string name="wordlist_back_to_dictionary">↩️ 字表</string>
     <string-array name="word_search_types">
         <item>詞條</item>
         <item>讀音</item>
+        <item>釋義</item>
         <item>注釋</item>
     </string-array>
     <string name="pref_key_word_search_type" translatable="false">WORD_SEARCH_TYPE</string>
+    <string name="word_search_definition_hint">輸入釋義關鍵詞</string>
     <string name="search_word_hint">輸入繁體或簡體詞條</string>
     <string name="word_reading_language_required">請先輸入完整語言名稱、簡稱，或從清單選擇語言，再查讀音。</string>
     <string name="word_globe" translatable="false">🌏</string>

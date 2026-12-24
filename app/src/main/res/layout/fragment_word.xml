@@ -98,6 +98,14 @@
         android:text="@string/word_reading_language_required"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/word_home_count"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/padding_size"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:visibility="gone" />
+
     <androidx.fragment.app.FragmentContainerView android:id="@+id/fragment_search_result" android:name="com.osfans.mcpdict.wordlist.WordResultFragment" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
 
 </LinearLayout>

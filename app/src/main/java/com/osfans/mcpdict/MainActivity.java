@@ -104,6 +104,10 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_home) {
+            if (mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal()) {
+                if (getCurrentFragment() instanceof WordFragment words) words.goHome();
+                return true;
+            }
             if (getDictionaryFragment() != null) {
                 mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal());
                 getDictionaryFragment().refresh("", "");
@@ -189,6 +193,8 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onPageSelected(int position) { invalidateOptionsMenu(); }
         });
         initAdapter();
+        // Word lists sit one swipe to the left. ViewPager2 restores its own page on rotation.
+        if (savedInstanceState == null) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
     }
 
     public boolean showIpaSpeechButtons() {

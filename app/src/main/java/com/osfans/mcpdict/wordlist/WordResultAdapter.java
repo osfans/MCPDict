@@ -120,6 +120,7 @@ public class WordResultAdapter
             String word = c.getString(WordDB.COL_WORD);
             String lang = c.getString(WordDB.COL_LANG);
             String ipa = c.getString(WordDB.COL_IPA);
+            String definition = c.getString(WordDB.COL_DEFINITION);
             String note = c.getString(WordDB.COL_NOTE);
             String spelling = c.getString(WordDB.COL_SPELLING);
 
@@ -166,7 +167,7 @@ public class WordResultAdapter
                 }
 
                 SpannableStringBuilder result = new SpannableStringBuilder(
-                        WordPresentation.format(word, ipa, note, spelling, byLanguage,
+                        WordPresentation.format(word, ipa, definition, note, spelling, byLanguage,
                                 Pref.getBool(R.string.word_show_spelling,true)));
                 if (byLanguage && !word.trim().isEmpty()) {
                     result.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
