@@ -1637,11 +1637,10 @@
 霞	霞	ʑia¹¹³	ʑia	zhia2A	113	
 瑕	瑕	ʑia¹¹³	ʑia	zhia2A	113	
 斜	斜	ʑia¹¹³	ʑia	zhia2A	113	
-暇	暇	ʑia²¹³	ʑia	zhia6	213	
+暇	暇	ʑia¹¹³	ʑia	zhia2A	113	
+瑕	瑕	ʑia¹¹³	ʑia	zhia2A	113	
+遐	遐	ʑia¹¹³	ʑia	zhia2A	113	
 謝	谢	ʑia²¹³	ʑia	zhia6	213	
-懈	懈	ʑia²¹³	ʑia	zhia6	213	
-解	解	ʑia²¹³	ʑia	zhia6	213	
-邂	邂	ʑia²¹³	ʑia	zhia6	213	
 藉	借	ʑia²¹³	ʑia	zhia6	213	~口
 下	下	ʑia²¹³	ʑia	zhia6	213	文
 夏	夏	ʑia²¹³	ʑia	zhia6	213	文，姓氏
@@ -1655,8 +1654,7 @@
 野	野	Ǿia⁵¹	Ǿia	ia3	51	
 也	也	Ǿia⁵¹	Ǿia	ia3	51	
 雅	雅	Ǿia⁵¹	Ǿia	ia3	51	文
-冶	冶	Ǿia⁵¹	Ǿia	ia3	51	
-亞	亚	Ǿia³²⁴	Ǿia	ia5	324	~洲
+亞	亚	Ǿia⁵¹	Ǿia	ia3	51	
 氬	氩	Ǿia³²⁴	Ǿia	ia5	324	
 爺	爷	Ǿia³⁴	Ǿia	ia2B	34	~~，祖父
 涯	涯	Ǿia³⁴	Ǿia	ia2B	34	文
@@ -1669,6 +1667,8 @@
 芽	芽	Ǿia³⁴	Ǿia	ia2B	34	文
 衙	衙	Ǿia³⁴	Ǿia	ia2B	34	
 夜	夜	ɦia²¹³	ɦia	ya6	213	
+迓	迓	ɦia²¹³	ɦia	ya6	213	
+訝	讶	ɦia²¹³	ɦia	ya6	213	
 乖	乖	kua⁴⁴	kua	kua1	44	聽話，懂事，指小孩；圓滑，指成人；不傻：不癡不~
 怪	怪	kua³²⁴	kua	kua5	324	責~，埋怨
 夬	夬	kua³²⁴	kua	kua5	324	
@@ -1937,7 +1937,7 @@
 丐	丐	kɛ³²⁴	kɛ	ke5	324	
 匃	丐	kɛ³²⁴	kɛ	ke5	324	
 鈣	钙	kɛ³²⁴	kɛ	ke5	324	
-箇	箇	kɛ³²⁴	kɛ	ke5	324	這麼；~~仔：這樣，或爲「箇兒」合音
+箇	箇	kɛ³²⁴	kɛ	ke5	324	這麼；~~仔：這樣
 開	开	kʰɛ⁴⁴	kʰɛ	khe1	44	
 鐦	锎	kʰɛ⁴⁴	kʰɛ	khe1	44	
 楷	楷	kʰɛ⁵¹	kʰɛ	khe3	51	~模
@@ -2028,7 +2028,7 @@
 薤	薤	ʑiɛ²¹³	ʑiɛ	zhie6	213	
 □		ʑiɛ²¹³	ʑiɛ	zhie6	213	賣~，裝窮酸出洋相
 也	也	Ǿiɛ⁵¹	Ǿiɛ	ie3	51	文
-冶	冶	Ǿiɛ⁵¹	Ǿiɛ	ie3	51	文
+冶	冶	Ǿiɛ⁵¹	Ǿiɛ	ie3	51	
 液	液	ɦiɛ²¹³	ɦiɛ	ye6	213	語流舒化讀法
 腋	腋	ɦiɛ²¹³	ɦiɛ	ye6	213	語流舒化讀法
 械	械	ɦiɛ²¹³	ɦiɛ	ye6	213	
@@ -2037,7 +2037,7 @@
 拐	拐	kuɛ⁵¹	kuɛ	kue3	51	騙：伲不要~我
 枴	柺	kuɛ⁵¹	kuɛ	kue3	51	~棒
 怪	怪	kuɛ³²⁴	kuɛ	kue5	324	文
-□		kuɛ³²⁴	kuɛ	kue5	324	那麼；~~仔：那樣，疑爲「國兒」合音
+□		kuɛ³²⁴	kuɛ	kue5	324	那麼；~~仔：那樣
 傀	傀	kʰuɛ⁵¹	kʰuɛ	khue3	51	~儡
 塊	块	kʰuɛ³²⁴	kʰuɛ	khue5	324	
 凷	块	kʰuɛ³²⁴	kʰuɛ	khue5	324	塊本字
@@ -3546,10 +3546,9 @@
 丫	丫	Ǿyo⁴⁴	Ǿyo	iuo1	44	~鬟
 雅	雅	Ǿyo⁵¹	Ǿyo	iuo3	51	
 牙	牙	Ǿyo³⁴	Ǿyo	iuo2B	34	老文讀
-亞	亚	Ǿyo³²⁴	Ǿyo	iuo5	324	老
 衙	衙	Ǿyo³⁴	Ǿyo	iuo2B	34	~門
-訝	讶	ɦyo²¹³	ɦyo	yuo6	213	老
-迓	迓	ɦyo²¹³	ɦyo	yuo6	213	老
+訝	讶	Ǿyo³²⁴	yo	yuo5	324	老
+迓	迓	Ǿyo³²⁴	yo	yuo5	324	老
 波	波	pɤᵚ⁴⁴	pɤᵚ	peu1	44	
 𨨏	𬭛	pɤᵚ⁴⁴	pɤᵚ	peu1	44	
 菠	菠	pɤᵚ⁴⁴	pɤᵚ	peu1	44	
