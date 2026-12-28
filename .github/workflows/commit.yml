@@ -56,6 +56,9 @@ jobs:
       run: |
         python3 wordtools/make.py --source-base-url "$WORD_SOURCE_BASE_URL"
 
+    - name: Update home introduction statistics
+      run: python3 tools/update_intro.py
+
     - name: Git Status
       run: |
         git config --global core.quotepath false

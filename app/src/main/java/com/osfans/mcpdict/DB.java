@@ -81,6 +81,7 @@ public class DB extends SQLiteAssetHelper {
     public static final String _COLOR = "顏色";
     public static final String _ORDER = "排序";
     public static final String FIRST_FQ = "地圖集二分區";
+    private static final String YINDIAN_FQ = "音典分區";
     public static final String PROVINCE = "省";
     public static final String RECOMMEND = "推薦人";
     public static final String EDITOR = "維護人";
@@ -961,11 +962,11 @@ public class DB extends SQLiteAssetHelper {
             if (TextUtils.isEmpty(value) || value.contentEquals("/")) continue;
             if (field.endsWith(_FQ)) {
                 value = value.replace(",", " ,").trim();
-                if (!field.contentEquals("音典分區")) value = value.split(",")[0].trim();
+                if (!field.contentEquals(YINDIAN_FQ)) value = value.split(",")[0].trim();
                 if (TextUtils.isEmpty(value)) continue;
             }
             result.append(String.format(Locale.getDefault(), "<b>%s</b>：%s<br>",
-                    field, renderValue.apply(field, value)));
+                    divisionTitle(field), renderValue.apply(field, value)));
         }
         return result.toString();
     }
@@ -984,7 +985,8 @@ public class DB extends SQLiteAssetHelper {
             for (String field: fields) {
                 sb.append(String.format(Locale.getDefault(), "%s：%s<br>", field, getFieldByLanguage(language, field)));
             }
-            sb.append(intro);
+            // Same-day upgrades can retain the previous packaged introduction in SQLite.
+            sb.append(intro.replace("此前因名稱相似且寄于漢字音典發佈，引發較多爭議，現不再默認提供。", ""));
             intro = sb.toString();
         } else {
             String selectedLanguage = language;
@@ -1142,6 +1144,11 @@ public class DB extends SQLiteAssetHelper {
 
     public static boolean isNotLang(String lang) {
         return TextUtils.isEmpty(getFieldByLabel(lang, "方言島")) || isLanguageHZ(lang);
+    }
+
+    // SQL columns, saved preferences and exported files use the original keys.
+    static String divisionTitle(String key) {
+        return YINDIAN_FQ.equals(key) ? Pref.getString(R.string.yindian_division) : key;
     }
 
     public static String[] getFqColumns() {

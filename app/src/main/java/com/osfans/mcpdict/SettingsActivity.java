@@ -2,11 +2,17 @@ package com.osfans.mcpdict;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Paint;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.widget.Button;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.ListPreference;
+import androidx.preference.ListPreferenceDialogFragmentCompat;
+import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import com.osfans.mcpdict.Orth.Orthography;
@@ -27,6 +33,7 @@ public class SettingsActivity extends AppCompatActivity {
         App.setActivityTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.settings);
+        if (savedInstanceState != null) return;
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.settings_container, new SettingsFragment())
@@ -34,16 +41,44 @@ public class SettingsActivity extends AppCompatActivity {
 
     }
 
+    public static class DivisionDialog extends ListPreferenceDialogFragmentCompat {
+        static DivisionDialog forKey(String key) {
+            DivisionDialog dialog = new DivisionDialog();
+            Bundle args = new Bundle();
+            args.putString(ARG_KEY, key);
+            dialog.setArguments(args);
+            return dialog;
+        }
+
+        @Override
+        protected void onPrepareDialogBuilder(@NonNull AlertDialog.Builder builder) {
+            super.onPrepareDialogBuilder(builder);
+            builder.setNeutralButton(R.string.yindian_division_help, null);
+        }
+
+        @Override
+        public void onStart() {
+            super.onStart();
+            // Install the listener after show() so reading help leaves the picker open.
+            Button link = ((AlertDialog) requireDialog()).getButton(AlertDialog.BUTTON_NEUTRAL);
+            link.setPaintFlags(link.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+            link.setTextColor(link.getLinkTextColors());
+            link.setOnClickListener(view -> App.divisionHelp(requireContext()));
+        }
+    }
+
     public static class SettingsFragment extends PreferenceFragmentCompat implements SharedPreferences.OnSharedPreferenceChangeListener {
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.preferences, rootKey);
-            androidx.preference.Preference voice = findPreference(getString(R.string.pref_key_ipa_voice));
+            Preference voice = findPreference(getString(R.string.pref_key_ipa_voice));
             if (voice != null) voice.setVisible(IpaSpeechPlayer.isAvailable(requireActivity()));
             ListPreference lp = findPreference(getString(R.string.pref_key_fq));
             String[] entries = DB.getFqColumns();
             if (entries != null && lp != null) {
-                lp.setEntries(entries);
+                String[] titles = new String[entries.length];
+                for (int i = 0; i < entries.length; i++) titles[i] = DB.divisionTitle(entries[i]);
+                lp.setEntries(titles);
                 lp.setEntryValues(entries);
             }
             lp = findPreference(getString(R.string.pref_key_font));
@@ -58,6 +93,19 @@ public class SettingsActivity extends AppCompatActivity {
             l.addAll(Arrays.asList(getResources().getStringArray(R.array.pref_values_font)));
             l.addAll(FontUtil.getFontNames(packages, true));
             lp.setEntryValues(l.toArray(new String[0]));
+        }
+
+        @Override
+        public void onDisplayPreferenceDialog(@NonNull Preference preference) {
+            if (!getString(R.string.pref_key_fq).equals(preference.getKey())) {
+                super.onDisplayPreferenceDialog(preference);
+                return;
+            }
+            String tag = "division_picker";
+            if (getParentFragmentManager().findFragmentByTag(tag) != null) return;
+            DivisionDialog dialog = DivisionDialog.forKey(preference.getKey());
+            dialog.setTargetFragment(this, 0);
+            dialog.show(getParentFragmentManager(), tag);
         }
 
         @Override

@@ -76,8 +76,16 @@ public class App extends Application {
     }
 
     public static void help(Context context) {
+        showHelpPage(context, "index.htm");
+    }
+
+    public static void divisionHelp(Context context) {
+        showHelpPage(context, "division.htm");
+    }
+
+    private static void showHelpPage(Context context, String page) {
         WebView webView = new WebView(context, null);
-        webView.loadUrl("file:///android_asset/help/index.htm");
+        webView.loadUrl("file:///android_asset/help/" + page);
         new AlertDialog.Builder(context)
                 .setView(webView)
                 .show();

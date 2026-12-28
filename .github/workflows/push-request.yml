@@ -32,3 +32,6 @@ jobs:
 
     - name: Create word database
       run: python3 wordtools/make.py
+
+    - name: Update home introduction statistics
+      run: python3 tools/update_intro.py
