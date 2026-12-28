@@ -268,7 +268,6 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                 String value = (position == 0) ? "" : Objects.toString(adapterDivision.getItem(position));
                 Pref.putDivision(value);
                 search();
-                adapterDivision.getFilter().filter(value, count -> spinnerDivisions.setSelection(adapterDivision.getPosition(value)));
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
@@ -300,7 +299,11 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         customGroup = selfView.findViewById(R.id.button_custom_group);
         customGroup.setOnClickListener(anchor -> {
             java.util.List<String> paths=new java.util.ArrayList<>();paths.add("");paths.addAll(CustomSchemes.groups());
-            com.osfans.mcpdict.custom.GroupTreePopup.show(anchor,paths,CustomSchemes.scope(),scope->{CustomSchemes.setScope(scope);customChanged();},null,false);
+            com.osfans.mcpdict.custom.GroupTreePopup.show(anchor, paths, CustomSchemes.scope(),
+                    '／', getString(R.string.division), scope -> {
+                        CustomSchemes.setScope(scope);
+                        customChanged();
+                    });
         });
         getChildFragmentManager().setFragmentResultListener(CustomSchemeFiles.CHANGED,this,(key,result)->customChanged());
         CheckBox deduplicate = selfView.findViewById(R.id.checkbox_custom_deduplicate);
@@ -481,17 +484,9 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         String[] fqs = DB.getDivisions();
         adapterDivision.addAll(fqs);
         String value = Pref.getDivision();
-        adapterDivision.getFilter().filter(value, count -> {
-            int index = TextUtils.isEmpty(value) ? -1 : adapterDivision.getPosition(value);
-            if (index >= adapterDivision.getCount() || index < 0 ) index = 0;
-            spinnerDivisions.setSelection(index);
-        });
-    }
-
-    public void updateCustomLanguage(String lang) {
-        Pref.putCustomLanguage(lang);
-        refreshCustomCount();
-        if (Pref.getFilter() == FILTER.CUSTOM) search();
+        int index = adapterDivision.getPosition(value);
+        if (index < 0) Pref.putDivision("");
+        spinnerDivisions.setSelection(Math.max(0, index));
     }
 
     private void refreshCustomSchemes() {
@@ -506,7 +501,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         refreshCustomCount();
     }
 
-    private void customChanged() {
+    public void customChanged() {
         refreshCustomSchemes();
         if (Pref.getFilter() == FILTER.CUSTOM) search();
     }

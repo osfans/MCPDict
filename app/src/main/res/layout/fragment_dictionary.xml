@@ -237,7 +237,7 @@
                 android:layout_height="match_parent"
                 android:orientation="horizontal">
 
-                <Spinner
+                <com.osfans.mcpdict.UI.DivisionSpinner
                     android:id="@+id/spinner_divisions"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

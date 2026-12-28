@@ -232,7 +232,16 @@ public final class CustomLanguagePopup {
             row.check.setContentDescription((included?"已選語言，點擊名稱定位左欄：":"加入 ")+language);
             row.check.setOnCheckedChangeListener((v,on)-> {
                 if(on&&!included) {
-                    scheme.entries.add(new CustomSchemes.Entry(language,activeGroup == null ? "" : activeGroup,"")); save(); refresh();
+                    if (activeGroup == null) {
+                        row.check.setChecked(false);
+                        LanguageGroupsDialog.show(context, language, () -> {
+                            scheme = CustomSchemes.current();
+                            changed.run();
+                            refresh();
+                        });
+                        return;
+                    }
+                    scheme.entries.add(new CustomSchemes.Entry(language,activeGroup,"")); save(); refresh();
                     chosenList.scrollToPosition(selected.size()-1);
                 }
             });

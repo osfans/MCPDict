@@ -416,6 +416,52 @@ public final class CustomSchemes {
         setScope(path);
         return true;
     }
+    /** Exact memberships in one scheme, independent of the search scope and deduplication. */
+    public static Set<String> languageGroups(Scheme scheme, String language) {
+        Set<String> paths = new LinkedHashSet<>();
+        for (Entry entry : scheme.entries)
+            if (entry.language.equals(language)) paths.add(groupTitle(entry.group));
+        return paths;
+    }
+
+    /** Apply a confirmed edit once. A parent and its children are independent destinations. */
+    public static boolean setLanguageGroups(String schemeName, String language, Set<String> targets) {
+        Scheme scheme = current();
+        if (!scheme.name.equals(schemeName) || language.trim().isEmpty()) return false;
+        Set<String> wanted = new LinkedHashSet<>();
+        for (String target : targets) {
+            String path = normalizeGroup(target);
+            if (path.isEmpty() || target.equals(ALL_SCOPE)) return false;
+            wanted.add(path);
+        }
+        Set<String> previous = languageGroups(scheme, language);
+        if (wanted.equals(previous)) return false;
+
+        Set<String> added = new LinkedHashSet<>(wanted);
+        added.removeAll(previous);
+        Set<String> removed = new LinkedHashSet<>(previous);
+        removed.removeAll(wanted);
+        // Keep an existing group available even when its last language is moved out.
+        scheme.groups.addAll(removed);
+        scheme.groups.addAll(added);
+        for (String path : added) prepareManualGroup(scheme, path);
+
+        // A single move keeps the record's colour, identity and position.
+        if (removed.size() == 1 && added.size() == 1) {
+            String destination = added.iterator().next();
+            for (int i = 0; i < scheme.entries.size(); i++) {
+                Entry entry = scheme.entries.get(i);
+                if (entry.language.equals(language) && removed.contains(entry.group))
+                    scheme.entries.set(i, new Entry(entry.id, language, destination, entry.color));
+            }
+        } else {
+            scheme.entries.removeIf(e -> e.language.equals(language) && removed.contains(e.group));
+            for (String path : added) scheme.entries.add(new Entry(language, path, ""));
+        }
+        replaceCurrent(scheme);
+        return true;
+    }
+
     public static void toggle(String language) {
         Scheme scheme = current();
         String group = scope().equals(ALL_SCOPE) ? "" : scope();

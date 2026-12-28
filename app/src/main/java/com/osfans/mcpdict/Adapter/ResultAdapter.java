@@ -7,6 +7,7 @@ import static com.osfans.mcpdict.DB.COL_IPA;
 import com.osfans.mcpdict.custom.CustomResults;
 import com.osfans.mcpdict.UI.ListReadings;
 import com.osfans.mcpdict.custom.CustomSchemes;
+import com.osfans.mcpdict.custom.LanguageGroupsDialog;
 import static com.osfans.mcpdict.DB.COL_LANG;
 import static com.osfans.mcpdict.DB.COL_LAST_DICT;
 import static com.osfans.mcpdict.DB.COL_ZS;
@@ -41,7 +42,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -428,7 +428,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             Cursor cursor = getCursor();
             if (cursor == null) return;
             if (TextUtils.isEmpty(cursor.getString(COL_IPA))) {
-                if (v == mViewLang) App.info(v.getContext(), cursor.getString(COL_LANG));
+                if (v == mViewLang) LanguageGroupsDialog.showMenu(v, cursor.getString(COL_LANG));
                 return;
             }
             PopupMenu popupMenu = new PopupMenu(v.getContext(), v);
@@ -446,14 +446,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 return true;
             });
             item = menu.findItem(R.id.menu_item_custom_language);
-            boolean isCustom = App.isCustomLanguage(language);
-            item.setTitle(Pref.getString(isCustom ? R.string.rm_from_custom_language : R.string.add_to_custom_language));
-            item.setOnMenuItemClickListener(i -> {
-                DictFragment dictFragment = ((MainActivity) v.getContext()).getDictionaryFragment();
-                dictFragment.updateCustomLanguage(language);
-                Toast.makeText(v.getContext(), Pref.getString(App.isCustomLanguage(language) ? R.string.add_to_custom_language_done : R.string.rm_from_custom_language_done, language), Toast.LENGTH_SHORT).show();
-                return true;
-            });
+            LanguageGroupsDialog.bind(item, v.getContext(), language);
             item = menu.findItem(R.id.menu_item_copy_lang_current_reading);
             item.setTitle(Pref.getString(R.string.copy_lang_current_reading, hz));
             String ipa = cursor.getString(COL_IPA);

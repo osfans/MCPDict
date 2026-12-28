@@ -13,7 +13,6 @@ import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
@@ -257,15 +256,6 @@ public class GuessLangFragment extends Fragment implements RefreshableFragment {
         adapterDivision.add(Pref.getString(R.string.division));
         adapterDivision.addAll(DB.getDivisions());
         spinnerDivisions.setAdapter(adapterDivision);
-        spinnerDivisions.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String value = (position == 0) ? "" : Objects.toString(adapterDivision.getItem(position));
-                adapterDivision.getFilter().filter(value, count -> spinnerDivisions.setSelection(adapterDivision.getPosition(value)));
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
-        });
 
         hintDirection = Pref.getBool(R.string.pref_key_hint_direction, true);
         hintDistance = Pref.getBool(R.string.pref_key_hint_distance, true);

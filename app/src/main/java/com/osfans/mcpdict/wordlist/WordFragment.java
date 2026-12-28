@@ -128,9 +128,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 String x=pos==0?"":Objects.toString(adapterDivision.getItem(pos),"");
                 Pref.putStr(R.string.pref_key_word_division,x);
                 refresh();
-                // 與音典主頁一致：選到父級後，下拉只保留該分支與頂級項。
-                adapterDivision.getFilter().filter(x,count->
-                        spinnerDivisions.setSelection(adapterDivision.getPosition(x)));
             }
             public void onNothingSelected(AdapterView<?>p){}
         });
@@ -204,14 +201,9 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         adapterDivision.add(getString(R.string.division));
         adapterDivision.addAll(WordDB.getDivisions());
         String div=Pref.getStr(R.string.pref_key_word_division,"");
-        adapterDivision.getFilter().filter(div,count->{
-            int di=TextUtils.isEmpty(div)?0:adapterDivision.getPosition(div);
-            if(di<0||di>=adapterDivision.getCount()){
-                di=0;
-                Pref.putStr(R.string.pref_key_word_division,"");
-            }
-            spinnerDivisions.setSelection(di);
-        });
+        int di=adapterDivision.getPosition(div);
+        if(di<0) Pref.putStr(R.string.pref_key_word_division,"");
+        spinnerDivisions.setSelection(Math.max(0,di));
         int ai=Pref.getInt(R.string.pref_key_word_area_level,0); spinnerAreaLevel.setSelection(Math.max(0,ai)); refreshCustomSchemes();
     }
     private void fill(StringArrayAdapter a,String head,String[] values,String selected,Spinner s){ a.clear();a.add(head);a.addAll(values);int i=a.getPosition(selected);s.setSelection(i<0?0:i); }

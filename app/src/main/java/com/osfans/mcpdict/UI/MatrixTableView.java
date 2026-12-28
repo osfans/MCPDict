@@ -38,6 +38,7 @@ import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.custom.CustomResults;
 import com.osfans.mcpdict.custom.CustomSchemes;
+import com.osfans.mcpdict.custom.LanguageGroupsDialog;
 import com.osfans.mcpdict.Util.App;
 import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.Pref;
@@ -731,7 +732,7 @@ public class MatrixTableView {
 
         label.setBackground(drawable);
         label.setContentDescription(DB.getLanguageByLabel(lang) + " " + entryGroups.getOrDefault(key, ""));
-        label.setOnClickListener(v -> App.info(v.getContext(), lang));
+        label.setOnClickListener(v -> LanguageGroupsDialog.showMenu(v, lang));
         box.addView(label);
         return box;
     }

@@ -73,7 +73,7 @@
 
             <LinearLayout android:id="@+id/layout_division" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
 
-                <Spinner android:id="@+id/spinner_divisions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" />
+                <com.osfans.mcpdict.UI.DivisionSpinner android:id="@+id/spinner_divisions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" />
             </LinearLayout>
 
             <LinearLayout android:id="@+id/layout_recommend" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
