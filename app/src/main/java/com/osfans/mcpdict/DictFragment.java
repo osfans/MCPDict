@@ -39,6 +39,9 @@ import com.osfans.mcpdict.Adapter.DivisionAdapter;
 import com.osfans.mcpdict.Adapter.LanguageAdapter;
 import com.osfans.mcpdict.Adapter.StringArrayAdapter;
 import com.osfans.mcpdict.DB.FILTER;
+import com.osfans.mcpdict.Adapter.PagerAdapter;
+import com.osfans.mcpdict.UI.LanguageCatalog;
+import com.osfans.mcpdict.Util.App;
 import com.osfans.mcpdict.UI.MatrixTableView;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.UI.ResultFragment;
@@ -58,6 +61,8 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     private AutoCompleteTextView acSearchLang;
     private TextView customCount, customScheme, customGroup;
     private ResultFragment fragmentResult;
+    private String catalogDivision;
+    private Pref.LanguageVisibility catalogVisibility;
     ArrayAdapter<CharSequence> adapterDict, adapterProvince, adapterRecommend, adapterEditor;
     DivisionAdapter adapterDivision;
     private View layoutSearchOption, layoutSearchLang;
@@ -126,17 +131,9 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                 }
                 subMenu.setGroupCheckable(R.id.group_hz_range, true, true);
             }
-            // Set island/history radio group checked state
-            Pref.ISLAND_HISTORY currentMode = Pref.getIslandHistory();
-            int islandHistoryId;
-            switch (currentMode) {
-                case ISLAND_ONLY -> islandHistoryId = R.id.menu_item_island_only;
-                case ISLAND_HIDE -> islandHistoryId = R.id.menu_item_island_hide;
-                case HISTORY_ONLY -> islandHistoryId = R.id.menu_item_history_only;
-                case HISTORY_HIDE -> islandHistoryId = R.id.menu_item_history_hide;
-                default -> islandHistoryId = R.id.menu_item_both_island_history;
-            }
-            menu.findItem(islandHistoryId).setChecked(true);
+            Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
+            menu.findItem(R.id.menu_item_show_islands).setChecked(visibility.islands());
+            menu.findItem(R.id.menu_item_show_history).setChecked(visibility.history());
 
             popup.setOnMenuItemClickListener(item1 -> {
                 int id = item1.getItemId();
@@ -146,17 +143,10 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                     Pref.putInt(R.string.pref_key_charset, id);
                     search();
                 }
-                else if (gid == R.id.group_island_history) {
-                    if (id == R.id.menu_item_both_island_history)
-                        Pref.putIslandHistory(Pref.ISLAND_HISTORY.NONE.ordinal());
-                    else if (id == R.id.menu_item_island_only)
-                        Pref.putIslandHistory(Pref.ISLAND_HISTORY.ISLAND_ONLY.ordinal());
-                    else if (id == R.id.menu_item_island_hide)
-                        Pref.putIslandHistory(Pref.ISLAND_HISTORY.ISLAND_HIDE.ordinal());
-                    else if (id == R.id.menu_item_history_only)
-                        Pref.putIslandHistory(Pref.ISLAND_HISTORY.HISTORY_ONLY.ordinal());
-                    else if (id == R.id.menu_item_history_hide)
-                        Pref.putIslandHistory(Pref.ISLAND_HISTORY.HISTORY_HIDE.ordinal());
+                else if (id == R.id.menu_item_show_islands || id == R.id.menu_item_show_history) {
+                    int key = id == R.id.menu_item_show_islands ? R.string.pref_show_islands : R.string.pref_show_history;
+                    Pref.putBool(key, !item1.isChecked());
+                    ((LanguageAdapter) acSearchLang.getAdapter()).setFilter(DB.characterVisibilityClause());
                     search();
                 }
                 else if (id == R.id.menu_item_merge_comment_results) {
@@ -274,7 +264,9 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         });
 
         acSearchLang = selfView.findViewById(R.id.text_search_lang);
-        acSearchLang.setAdapter(new LanguageAdapter(requireContext()));
+        LanguageAdapter searchLanguages = new LanguageAdapter(requireContext());
+        searchLanguages.setFilter(DB.characterVisibilityClause());
+        acSearchLang.setAdapter(searchLanguages);
         acSearchLang.setOnFocusChangeListener((v, focused) -> {
             if (focused) showLanguageSuggestions((AutoCompleteTextView) v);
         });
@@ -289,6 +281,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             String lang = "";
             acSearchLang.setText(lang);
             Pref.putLanguage(lang);
+            if (TextUtils.isEmpty(Pref.getInput())) refresh();
             acSearchLang.requestFocus();
         });
 
@@ -393,6 +386,21 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     @Override
     public void refresh() {
         refreshCustomCount();
+        LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
+        boolean showCatalog = TextUtils.isEmpty(Pref.getInput()) && DB.isMainPage(Pref.getLanguage());
+        selfView.findViewById(R.id.fragment_search_result).setVisibility(showCatalog ? View.GONE : View.VISIBLE);
+        catalog.setVisibility(showCatalog ? View.VISIBLE : View.GONE);
+        if (showCatalog) {
+            Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
+            if (DB.FQ != null && (!DB.FQ.equals(catalogDivision) || !visibility.equals(catalogVisibility))) {
+                catalogVisibility = visibility;
+                catalog.bind(false, DB.characterVersion(), DB.characterCatalog(),
+                        entry -> App.showCharacterInfo(requireContext(), entry.name()));
+                catalogDivision = DB.FQ;
+            }
+            if (fragmentResult != null) fragmentResult.setData(null);
+            return;
+        }
         long start = System.currentTimeMillis();
         Cursor cursor = DB.search();
         if (fragmentResult != null) {
@@ -407,7 +415,34 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         refreshCustomSchemes();
         CheckBox deduplicate = selfView.findViewById(R.id.checkbox_custom_deduplicate);
         deduplicate.setChecked(CustomSchemes.deduplicate());
+        if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.DICTIONARY)) {
+            goHome();
+        } else {
+            refresh();
+        }
+    }
+
+    boolean isAtHome() {
+        if (getView() == null) return true;
+        LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
+        return catalog.isAtStart() && searchView.getQuery().isEmpty() && acSearchLang.length() == 0
+                && spinnerType.getSelectedItemPosition() == DB.SEARCH.HZ.ordinal()
+                && Pref.getFilter() == FILTER.ALL;
+    }
+
+    void goHome() {
+        selfView.clearFocus();
+        acSearchLang.dismissDropDown();
+        setType(DB.SEARCH.HZ.ordinal());
+        Pref.putFilter(FILTER.ALL.ordinal());
+        Spinner filters = selfView.findViewById(R.id.spinner_filters);
+        filters.setSelection(FILTER.ALL.ordinal());
+        toggleLayoutFilters(FILTER.ALL);
+        Pref.putLanguage("");
+        acSearchLang.setText("", false);
+        searchView.setQuery("", false);
         refresh();
+        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetSearch();
     }
 
     private void refreshSearchLang() {

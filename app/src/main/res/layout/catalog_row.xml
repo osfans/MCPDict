@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:paddingStart="5dp"
+    android:paddingEnd="5dp"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
+
+    <TextView
+        android:id="@+id/catalog_name"
+        style="@style/CatalogCell"
+        android:layout_weight="31"
+        android:gravity="start|center_vertical"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/catalog_date"
+        style="@style/CatalogCell"
+        android:layout_weight="20"
+        android:gravity="center"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/catalog_count"
+        style="@style/CatalogCell"
+        android:layout_weight="12" />
+
+    <TextView
+        android:id="@+id/catalog_boxes"
+        style="@style/CatalogCell"
+        android:layout_weight="10" />
+
+    <TextView
+        android:id="@+id/catalog_syllables"
+        style="@style/CatalogCell"
+        android:layout_weight="13" />
+
+    <TextView
+        android:id="@+id/catalog_toneless"
+        style="@style/CatalogCell"
+        android:layout_weight="14" />
+</LinearLayout>

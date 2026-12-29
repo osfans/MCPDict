@@ -9,7 +9,6 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import com.osfans.mcpdict.Orth.*;
-import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.OpenCC;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Favorite.UserDB;
@@ -103,10 +102,6 @@ public class DB extends SQLiteAssetHelper {
 
     public enum FILTER {
         ALL, HZ, CURRENT, RECOMMEND, CUSTOM, DIVISION, AREA, EDITOR,
-    }
-
-    public enum ISLAND_HISTORY {
-        NONE, ISLAND_ONLY, ISLAND_HIDE, HISTORY_ONLY, HISTORY_HIDE,
     }
 
     private static final String TABLE_NAME = "mcpdict";
@@ -297,7 +292,7 @@ public class DB extends SQLiteAssetHelper {
         String[] selectedLanguages = getVisibleLanguages();
         if (Pref.getFilter() == FILTER.CUSTOM && selectedLanguages.length == 0) return null;
         String[] visibleLanguages = filterIslandHistory(selectedLanguages);
-        String languageClause = getLanguageClause(visibleLanguages);
+        String languageClause = getLanguageClause(visibleLanguages, selectedLanguages.length > 0);
         boolean showMissing = searchType == SEARCH.HZ && isLanguageHZ(lang) && Pref.getFilter() != FILTER.HZ;
         List<String> requestedRows = new ArrayList<>();
         List<String> searchArgs = new ArrayList<>();
@@ -329,7 +324,7 @@ public class DB extends SQLiteAssetHelper {
                 String hz = keywords.get(i);
                 if (HanZi.isUnknown(hz)) {
                     String[] projection = {i + " AS rank", "0 AS vaIndex", "'' AS variants", "*", "'" + hz + "' AS 漢字"};
-                    selection = String.format("字組 MATCH '%s' AND 語言 MATCH '%s' %s", hz, label, IPAs);
+                    selection = String.format("字組 MATCH '%s' AND 語言 MATCH '%s' %s %s", hz, label, IPAs, languageClause);
                     queries.add(qb.buildQuery(projection, selection, null, null, null, null));
                     continue;
                 }
@@ -772,58 +767,34 @@ public class DB extends SQLiteAssetHelper {
         return new String[]{};
     }
 
-    public static String getLanguageClause() {
-        return getLanguageClause(filterIslandHistory(getVisibleLanguages()));
+    public static String characterVisibilityClause() {
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
+        // The historical field stores a colour for historical readings, and zero otherwise.
+        return (visibility.islands() ? "" : " AND CAST(方言島 AS TEXT) IS NOT '1'")
+                + (visibility.history() ? "" : " AND COALESCE(CAST(歷史音 AS TEXT), '0') IN ('0','')");
     }
 
-    private static String getLanguageClause(String[] languages) {
-        if (languages.length == 0) return Pref.getIslandHistory() == Pref.ISLAND_HISTORY.NONE ? "" : "AND FALSE";
-        return String.format("AND 語言 MATCH '%s'", String.join(" OR ", languages));
+    public static String getLanguageClause() {
+        String[] selected = getVisibleLanguages();
+        return getLanguageClause(filterIslandHistory(selected), selected.length > 0);
+    }
+
+    private static String getLanguageClause(String[] languages, boolean explicitSelection) {
+        if (languages.length > 0) {
+            return String.format("AND 語言 MATCH '%s'", String.join(" OR ", languages));
+        }
+        if (explicitSelection || Pref.getFilter() == FILTER.CUSTOM) return "AND FALSE";
+        String filter = characterVisibilityClause();
+        return filter.isEmpty() ? "" : "AND 語言 IN (SELECT 簡稱 FROM info WHERE 音節數 IS NOT NULL" + filter + ")";
     }
 
     private static String[] filterIslandHistory(String[] languages) {
-        Pref.ISLAND_HISTORY mode = Pref.getIslandHistory();
-        if (mode == Pref.ISLAND_HISTORY.NONE) return languages;
-        if (languages.length == 0) {
-            String selection;
-            switch (mode) {
-                case ISLAND_ONLY:
-                    selection = "方言島 MATCH '1'";
-                    break;
-                case ISLAND_HIDE:
-                    selection = "方言島 MATCH '0'";
-                    break;
-                case HISTORY_ONLY:
-                    selection = "歷史音 != 0";
-                    break;
-                case HISTORY_HIDE:
-                    selection = "歷史音 MATCH '0'";
-                    break;
-                default:
-                    return languages;
-            }
-            return queryLabel(selection);
-        }
-        List<String> result = new ArrayList<>();
-        for (String label : languages) {
-            boolean isIsland = getFieldByLabel(label, "方言島").contentEquals("1");
-            boolean isHistory = !getFieldByLabel(label, "歷史音").contentEquals("0");
-            switch (mode) {
-                case ISLAND_ONLY:
-                    if (isIsland) result.add(label);
-                    break;
-                case ISLAND_HIDE:
-                    if (!isIsland) result.add(label);
-                    break;
-                case HISTORY_ONLY:
-                    if (isHistory) result.add(label);
-                    break;
-                case HISTORY_HIDE:
-                    if (!isHistory) result.add(label);
-                    break;
-            }
-        }
-        return result.toArray(new String[0]);
+        if (languages.length == 0) return languages;
+        String filter = characterVisibilityClause();
+        if (filter.isEmpty()) return languages;
+        // Retain the user's display order, including empty reading columns in table mode.
+        Set<String> allowed = new java.util.HashSet<>(Arrays.asList(queryLabel("音節數 IS NOT NULL" + filter)));
+        return Arrays.stream(languages).filter(allowed::contains).toArray(String[]::new);
     }
 
     public static boolean isLanguageHZ(String lang) {
@@ -1006,103 +977,35 @@ public class DB extends SQLiteAssetHelper {
         return (TextUtils.isEmpty(language) || isLanguageHZ(language) || Pref.getFilter() == FILTER.HZ);
     }
 
-    public static String getMainIntro() {
-        initArrays();
-        return languageTable(getIntro(null), Arrays.asList(LABELS),
-                new String[]{LANGUAGE, "版本", "字數", "□數", SYLLABLES, "不帶調音節數"},
-                DB::getFieldByLabel);
+    public static String characterVersion() {
+        return getFieldByLanguage(HZ, "版本");
     }
 
-    /** Shared by character and word inventories. Callers supply trusted or escaped HTML. */
-    public static String languageTable(String intro, Iterable<String> labels, String[] fields,
-                                       java.util.function.BiFunction<String, String, String> cell) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("""
-            <html>
-            <head>
-                <script>
-                            let currentSort = { column: null, asc: true };
-            
-                            function sortTable(table, column, asc = true) {
-                                const tbody = table.querySelector('tbody');
-                                const rows = Array.from(tbody.querySelectorAll('tr'));
-            
-                                // 排序规则
-                                const sortedRows = rows.sort((a, b) => {
-                                    const aText = a.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
-                                    const bText = b.querySelector(`td:nth-child(${column + 1})`).textContent.trim();
-            
-                                    // 数字排序
-                                    if (!isNaN(aText) && !isNaN(bText)) {
-                                        return asc ? aText - bText : bText - aText;
-                                    }
-            
-                                    // 文本排序
-                                    return asc ? aText.localeCompare(bText) : bText.localeCompare(aText);
-                                });
-            
-                                // 重新插入排序后的行
-                                sortedRows.forEach(row => tbody.appendChild(row));
-                            }
-            
-                            function sortTableByColumn(column) {
-                                const table = document.getElementById('sortable-table');
-                                const isAsc = currentSort.column === column ? !currentSort.asc : false;
-            
-                                sortTable(table, column, isAsc);
-            
-                                // 更新排序状态
-                                currentSort = { column, asc: isAsc };
-            
-                                // 更新表头样式
-                                updateHeaderStyles(column, isAsc);
-                            }
-            
-                            function updateHeaderStyles(column, asc) {
-                                const headers = document.querySelectorAll('th');
-                                headers.forEach((header, index) => {
-                                    header.classList.remove('sorted-asc', 'sorted-desc');
-                                    if (index === column) {
-                                        header.classList.add(asc ? 'sorted-asc' : 'sorted-desc');
-                                    }
-                                });
-                            }
-                        </script>
-                        <style>
-                            ul { padding-left: 1em; }
-                            th { cursor: pointer; }
-                            th.sorted-asc::after { content: " ↑"; }
-                            th.sorted-desc::after { content: " ↓"; }
-            """);
-        sb.append("                  @font-face {\n");
-        sb.append("                    font-family: ipa;\n");
-        sb.append("                    src: url('file:///android_res/font/ipa.ttf');\n");
-        sb.append("                  }\n");
-        sb.append("                  @font-face {\n");
-        sb.append("                    font-family: charis;\n");
-        sb.append("                    src: url('file:///android_res/font/charis.ttf');\n");
-        sb.append("                  }\n");
-        sb.append("  h1 {font-size: 1.8em; color: #9D261D}\n");
-        sb.append("  h2 {font-size: 1.2em; color: #000080;}\n");
-        sb.append("  td {font-size: 0.8em;}\n");
-        sb.append(String.format("  body {font-family: ipa, %s, charis;}", FontUtil.getSystemFallbackFont()));
-        sb.append("</style></head><body onload='sortTableByColumn(1);'>");
-        sb.append(intro);
-        sb.append("<br><h2>已收錄語言</h2><table id=\"sortable-table\" border=\"1\" cellspacing=\"0\" cellpadding=\"5\"><thead>");
-        sb.append("<tr>");
-        for (String field : fields) {
-            sb.append(String.format(Locale.getDefault(), "<th onclick='sortTableByColumn(%d)'>%s</th>", Arrays.asList(fields).indexOf(field), field));
+    public static String projectIntroduction() {
+        // Older databases have just 字表數. Newer ones also include 詞表數 and 詞條數.
+        return getIntro(null).replaceFirst(
+                "^(?:(?:版本|字表數|詞表數|詞條數)[:：][0-9,-]+(?:<br\\s*/?>|\\s)*)+", "");
+    }
+
+    public record CatalogEntry(String label, String name, String version, String count,
+                               String boxes, String syllables, String toneless) {
+        public CatalogEntry(String label, String name, String version, String count) {
+            this(label, name, version, count, null, null, null);
         }
-        sb.append("</tr></thead><tbody>");
-        for (String l : labels) {
-            sb.append("<tr>");
-            for (String field : fields) {
-                sb.append(String.format("<td>%s</td>", cell.apply(l, field)));
+    }
+
+    public static List<CatalogEntry> characterCatalog() {
+        List<CatalogEntry> rows = new ArrayList<>();
+        if (db == null || FQ == null) return rows;
+        try (Cursor cursor = db.rawQuery("SELECT 簡稱, 語言, 版本, 字數, □數, 音節數, 不帶調音節數"
+                + " FROM info WHERE rowid > 1 AND " + FQ + " IS NOT NULL"
+                + characterVisibilityClause() + " ORDER BY 版本 DESC, " + ORDER, null)) {
+            while (cursor.moveToNext()) {
+                rows.add(new CatalogEntry(cursor.getString(0), cursor.getString(1), cursor.getString(2),
+                        cursor.getString(3), cursor.getString(4), cursor.getString(5), cursor.getString(6)));
             }
-            sb.append("</tr>");
         }
-        sb.append("</tbody></table>");
-        return sb.toString();
+        return rows;
     }
 
     public static String getLanguageIntro(String language) {
@@ -1113,7 +1016,7 @@ public class DB extends SQLiteAssetHelper {
         return getLanguageIntro(language, false);
     }
 
-    private static String getLanguageIntro(String language, boolean respectCharacterFilter) {
+    public static String getLanguageIntro(String language, boolean respectCharacterFilter) {
         initArrays();
         if (TextUtils.isEmpty(language)) language = Pref.getLanguage();
         String intro = getIntro(language, respectCharacterFilter);

@@ -4,24 +4,15 @@
         android:title="@string/word_show_spelling_title"
         android:checkable="true" />
     <item
-        android:id="@+id/menu_group_word_island"
-        android:title="@string/word_island">
-        <menu>
-            <group
-                android:id="@+id/group_word_island"
-                android:checkableBehavior="single">
-                <item
-                    android:id="@+id/menu_item_word_island_all"
-                    android:title="@string/option_both_island_history" />
-                <item
-                    android:id="@+id/menu_item_word_island_only"
-                    android:title="@string/option_island_only" />
-                <item
-                    android:id="@+id/menu_item_word_island_hide"
-                    android:title="@string/option_island_hide" />
-            </group>
-        </menu>
-    </item>
+        android:id="@+id/menu_item_show_islands"
+        android:checkable="true"
+        android:checked="true"
+        android:title="@string/option_islands" />
+    <item
+        android:id="@+id/menu_item_show_history"
+        android:checkable="true"
+        android:checked="true"
+        android:title="@string/option_history" />
     <item
         android:id="@+id/menu_item_word_fullscreen"
         android:title="@string/toggle_fullscreen" />

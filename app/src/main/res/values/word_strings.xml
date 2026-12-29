@@ -16,7 +16,6 @@
     <string name="word_globe" translatable="false">🌏</string>
     <string name="word_head_map_label">查看「%1$s」的方言分布</string>
     <string name="word_no_matches">未找到符合條件的詞條。</string>
-    <string name="word_island">方言島</string>
     <string name="pref_key_word_input" translatable="false">WORD_INPUT</string>
     <string name="pref_key_word_language" translatable="false">WORD_LANGUAGE</string>
     <string name="pref_key_word_filter" translatable="false">WORD_FILTER</string>

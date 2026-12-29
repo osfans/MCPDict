@@ -15,6 +15,7 @@ import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
+import com.osfans.mcpdict.DB.CatalogEntry;
 import com.osfans.mcpdict.DB.FILTER;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.OpenCC;
@@ -114,20 +115,28 @@ public final class WordDB {
         return hex(digest.digest());
     }
     public static String getDataNotice() { return notice; }
-    static int tableCount() { return info.size(); }
+    public static int tableCount() { return info.size(); }
 
-    static String inventoryHtml() {
-        String[] characterTables = com.osfans.mcpdict.DB.getLabels();
-        String intro = (characterTables == null ? "" : "字表數：" + characterTables.length + "<br>")
-                + "詞表數：" + tableCount();
-        return com.osfans.mcpdict.DB.languageTable(intro, info.keySet(),
-                new String[]{"語言", "版本", "詞條數"}, (label, key) -> {
-                    String value = field(label, key);
-                    if ("語言".equals(key)) {
-                        return "<a href=\"wordlist://language/" + Uri.encode(label) + "\">" + html(value) + "</a>";
-                    }
-                    return value == null || value.isEmpty() ? "—" : html(value);
-                });
+    // The word registry dates each table individually, with no global version field.
+    static String version() {
+        String latest = "";
+        for (String label : info.keySet()) {
+            String date = field(label, "版本");
+            if (date != null && date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") && date.compareTo(latest) > 0)
+                latest = date;
+        }
+        return latest.isEmpty() ? "—" : latest;
+    }
+
+    static List<CatalogEntry> catalog() {
+        List<CatalogEntry> rows = new ArrayList<>();
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
+        for (String label : info.keySet()) {
+            if (!visible(info.get(label), visibility)) continue;
+            rows.add(new CatalogEntry(label, field(label, "語言"), field(label, "版本"), field(label, "詞條數")));
+        }
+        rows.sort(Comparator.comparing(CatalogEntry::version, Comparator.nullsLast(Comparator.reverseOrder())));
+        return rows;
     }
 
     public static String getLabelByLanguage(String language) { return labels.getOrDefault(language,language); }
@@ -180,10 +189,33 @@ public final class WordDB {
         }
         if(first) sql.append("0"); sql.append(')');
     }
+    private static boolean visible(Map<String, String> row, Pref.LanguageVisibility visibility) {
+        String history = row.get("歷史音");
+        if (history == null || history.isBlank()) history = row.get("是否為語言歷史音");
+        boolean historical = history != null && !history.isBlank()
+                && !"0".equals(history) && !"否".equals(history) && !"false".equalsIgnoreCase(history);
+        return visibility.includes("1".equals(row.get("方言島")), historical);
+    }
+
     public static Cursor getLanguageCursor(CharSequence constraint) {
+        return getLanguageCursor(constraint, false);
+    }
+
+    static Cursor getLanguageCursor(CharSequence constraint, boolean respectVisibility) {
         StringBuilder sql=new StringBuilder("SELECT i.語言,i.id AS _id FROM info i WHERE 1");
         List<String> args=new ArrayList<>(); String input=constraint==null?"":constraint.toString().trim();
         if(!input.isEmpty()) textCondition(sql,args,input,"i.語言","i.簡稱","i.地點");
+        if (respectVisibility) {
+            Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
+            List<String> hidden = new ArrayList<>();
+            for (Map.Entry<String,Map<String,String>> entry : info.entrySet()) {
+                if (!visible(entry.getValue(), visibility)) hidden.add(entry.getKey());
+            }
+            if (!hidden.isEmpty()) {
+                sql.append(" AND i.簡稱 NOT IN (").append(String.join(",", Collections.nCopies(hidden.size(), "?"))).append(")");
+                args.addAll(hidden);
+            }
+        }
         sql.append(" ORDER BY i.").append(quote(orderField())).append(",i.id");
         return database.rawQuery(sql.toString(),args.toArray(new String[0]));
     }
@@ -285,7 +317,7 @@ public final class WordDB {
     }
 
     /** One immutable selection shared by the list, map counts and point details. */
-    public static Query makeQuery(SearchField searchField,String input,String language,int island,FILTER filter,String province,String level,
+    public static Query makeQuery(SearchField searchField,String input,String language,Pref.LanguageVisibility visibility,FILTER filter,String province,String level,
             String division,String recommender,String editor,Set<String> custom) {
         StringBuilder sql=new StringBuilder(" WHERE 1");
         List<String> args=new ArrayList<>();
@@ -308,8 +340,7 @@ public final class WordDB {
         Set<String> selected=new LinkedHashSet<>();
         for(Map.Entry<String,Map<String,String>> entry:info.entrySet()) {
             String label=entry.getKey(); Map<String,String> row=entry.getValue();
-            if(island==1&&!"1".equals(row.get("方言島"))) continue;
-            if(island==2&&"1".equals(row.get("方言島"))) continue;
+            if (!visible(row, visibility)) continue;
             if(filter==FILTER.CUSTOM&&!custom.contains(row.get("語言"))) continue;
             if(filter==FILTER.DIVISION&&!divisionMatches(row.getOrDefault(getCurrentDivisionField(),""),division)) continue;
             if(filter==FILTER.AREA&&(!province.isEmpty()&&!province.equals(row.get("省"))||!areaMatches(row,level))) continue;
@@ -327,9 +358,9 @@ public final class WordDB {
         return new Query(sql.toString(),args,false);
     }
 
-    public static Cursor search(String input,String language,int island,FILTER filter,String province,String level,
+    public static Cursor search(String input,String language,Pref.LanguageVisibility visibility,FILTER filter,String province,String level,
             String division,String recommender,String editor,Set<String> custom,boolean byLanguage) {
-        return search(makeQuery(SearchField.HEADWORD,input,language,island,filter,province,level,division,recommender,editor,custom),byLanguage);
+        return search(makeQuery(SearchField.HEADWORD,input,language,visibility,filter,province,level,division,recommender,editor,custom),byLanguage);
     }
 
     public static Cursor search(Query query,boolean byLanguage) {

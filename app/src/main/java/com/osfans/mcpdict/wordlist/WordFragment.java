@@ -26,6 +26,9 @@ import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.MainActivity;
+import com.osfans.mcpdict.Adapter.PagerAdapter;
+import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Adapter.DivisionAdapter;
 import com.osfans.mcpdict.Adapter.StringArrayAdapter;
 import com.osfans.mcpdict.DB.FILTER;
@@ -46,6 +49,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private volatile int queryGeneration;
     private int mapGeneration;
     private WordDB.Query displayedQuery;
+    private Pref.LanguageVisibility catalogVisibility;
     private final java.util.List<AlertDialog> mapDetails=new java.util.ArrayList<>();
     private View selfView,layoutSearchOption,buttonFullscreen;
     private SearchView searchView;
@@ -221,9 +225,9 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 .setChecked(Pref.getBool(R.string.word_show_spelling,true));
         boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
         popup.getMenu().findItem(byLanguage ? R.id.menu_item_word_by_language : R.id.menu_item_word_by_word).setChecked(true);
-        int island=Pref.getInt(R.string.pref_key_word_island,0);
-        int islandItem=island==1 ? R.id.menu_item_word_island_only : island==2 ? R.id.menu_item_word_island_hide : R.id.menu_item_word_island_all;
-        popup.getMenu().findItem(islandItem).setChecked(true);
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
+        popup.getMenu().findItem(R.id.menu_item_show_islands).setChecked(visibility.islands());
+        popup.getMenu().findItem(R.id.menu_item_show_history).setChecked(visibility.history());
         popup.setOnMenuItemClickListener(item->{
             int id=item.getItemId();
             if(id==R.id.menu_item_word_map) {showMap();return true;}
@@ -235,9 +239,11 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 Pref.putBool(R.string.word_display_by_language,id==R.id.menu_item_word_by_language);
                 refresh(); return true;
             }
-            if(id==R.id.menu_item_word_island_all || id==R.id.menu_item_word_island_only || id==R.id.menu_item_word_island_hide) {
-                Pref.putInt(R.string.pref_key_word_island,id==R.id.menu_item_word_island_only ? 1 : id==R.id.menu_item_word_island_hide ? 2 : 0);
-                refresh(); return true;
+            if (id == R.id.menu_item_show_islands || id == R.id.menu_item_show_history) {
+                int key = id == R.id.menu_item_show_islands ? R.string.pref_word_show_islands : R.string.pref_word_show_history;
+                Pref.putBool(key, !item.isChecked());
+                refresh();
+                return true;
             }
             if(id==R.id.menu_item_word_fullscreen) { toggleFullscreen(); return true; }
             return false;
@@ -253,14 +259,21 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         int levelIndex=Pref.getInt(R.string.pref_key_word_area_level,0);
         String level=levelIndex>=0&&levelIndex<levels.length?levels[levelIndex]:"";
         Set<String> custom=filter==FILTER.CUSTOM?new LinkedHashSet<>(WordPrefs.getCustomLanguages()):java.util.Collections.emptySet();
-        int island=Pref.getInt(R.string.pref_key_word_island,0);
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
         String province=Pref.getStr(R.string.pref_key_word_province,"");
         String division=Pref.getStr(R.string.pref_key_word_division,"");
         String recommender=Pref.getStr(R.string.pref_key_word_recommend,"");
         String editor=Pref.getStr(R.string.pref_key_word_editor,"");
         // Capture UI values now; build the OpenCC/SQL selection on the query worker.
         WordDB.SearchField field = searchField();
-        return ()->WordDB.makeQuery(field,query,language,island,filter,province,level,division,recommender,editor,custom);
+        return ()->WordDB.makeQuery(field,query,language,visibility,filter,province,level,division,recommender,editor,custom);
+    }
+
+    public boolean isAtHome() {
+        if (selfView == null) return true;
+        LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
+        return catalog.isAtStart() && searchView.getQuery().isEmpty() && acSearchLang.length() == 0
+                && searchField() == WordDB.SearchField.HEADWORD && currentFilter() == FILTER.ALL;
     }
 
     public void goHome() {
@@ -269,7 +282,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         acSearchLang.dismissDropDown();
         Pref.putInt(R.string.pref_key_word_search_type, 0);
         Pref.putInt(R.string.pref_key_word_filter, 0);
-        Pref.putInt(R.string.pref_key_word_island, 0);
         spinnerFilters.setSelection(0);
         searchType.setSelection(0);
         toggleLayoutFilters(FILTER.ALL);
@@ -279,6 +291,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(selfView.getWindowToken(), 0);
         refresh();
+        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetSearch();
     }
 
     private void searchWords() {
@@ -287,17 +300,25 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
         int generation=++queryGeneration;
         mapGeneration++;
-        TextView count = selfView.findViewById(R.id.word_home_count);
+        LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
+        View results = selfView.findViewById(R.id.fragment_search_result);
         if (searchField() != WordDB.SearchField.READING && currentFilter() == FILTER.ALL
                 && searchView.getQuery().trim().isEmpty() && acSearchLang.getText().toString().trim().isEmpty()) {
             displayedQuery = null;
             languageRequired.setVisibility(View.GONE);
             fragmentResult.setData(null, byLanguage);
-            count.setText(getString(R.string.word_home_count, WordDB.tableCount()));
-            count.setVisibility(View.VISIBLE);
+            Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
+            if (!catalog.isBound() || !visibility.equals(catalogVisibility)) {
+                catalogVisibility = visibility;
+                catalog.bind(true, WordDB.version(), WordDB.catalog(),
+                        entry -> fragmentResult.showLanguageDetails(entry.label()));
+            }
+            results.setVisibility(View.GONE);
+            catalog.setVisibility(View.VISIBLE);
             return;
         }
-        count.setVisibility(View.GONE);
+        catalog.setVisibility(View.GONE);
+        results.setVisibility(View.VISIBLE);
         queries.execute(()->{
             if(generation!=queryGeneration) return;
             android.database.Cursor cursor;
@@ -390,7 +411,17 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     }
 
     @Override public void refresh(){searchWords();}
-    @Override public void onResume(){super.onResume();if(selfView!=null){refreshFilterAdapters();setFullscreen(Pref.getBool(R.string.pref_key_word_fullscreen,false));refresh();}}
+    @Override public void onResume() {
+        super.onResume();
+        if (selfView == null) return;
+        refreshFilterAdapters();
+        setFullscreen(Pref.getBool(R.string.pref_key_word_fullscreen, false));
+        if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.WORD)) {
+            goHome();
+        } else {
+            refresh();
+        }
+    }
     @Override public void onDestroyView(){
         queryGeneration++;mapGeneration++;
         displayedQuery = null;

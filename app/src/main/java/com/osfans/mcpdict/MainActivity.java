@@ -8,9 +8,12 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.osfans.mcpdict.Adapter.PagerAdapter;
@@ -23,6 +26,7 @@ import com.osfans.mcpdict.Favorite.UserDB;
 import com.osfans.mcpdict.Util.App;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.audio.IpaSpeechPlayer;
+import com.osfans.mcpdict.wordlist.WordDB;
 import com.osfans.mcpdict.wordlist.WordFragment;
 
 import java.util.concurrent.ExecutorService;
@@ -31,6 +35,8 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private ViewPager2 mPager;
+    private PagerAdapter.PAGE requestedCatalog;
+    private boolean dataReady;
     private IpaSpeechPlayer ipaSpeech;
     private Boolean ipaSpeechAvailable;
     ExecutorService mExecutorService;
@@ -91,7 +97,13 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_info) {
-            if (getCurrentFragment() instanceof WordFragment wordFragment) wordFragment.showInfo();
+            if (!(getCurrentFragment() instanceof Fragment page) || page instanceof HomeFragment) return true;
+            View content = page.getView();
+            if (content == null) return true;
+            // The character and word landing pages already display the language catalog.
+            View catalog = content.findViewById(R.id.language_catalog);
+            if (catalog != null && catalog.getVisibility() == View.VISIBLE) return true;
+            if (page instanceof WordFragment wordFragment) wordFragment.showInfo();
             else App.info(this, "");
             return true;
         }
@@ -104,14 +116,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_home) {
-            if (mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal()) {
-                if (getCurrentFragment() instanceof WordFragment words) words.goHome();
-                return true;
-            }
-            if (getDictionaryFragment() != null) {
-                mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal());
-                getDictionaryFragment().refresh("", "");
-            }
+            showHome();
             return true;
         }
         if (id == R.id.menu_item_map) {
@@ -162,6 +167,8 @@ public class MainActivity extends AppCompatActivity {
         mExecutorService = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
 
+        CharSequence query = savedInstanceState == null
+                ? getIntent().getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) : null;
         mExecutorService.execute(() -> {
             //Background work here
             Orthography.initialize(getResources());
@@ -169,10 +176,17 @@ public class MainActivity extends AppCompatActivity {
             DB.initialize(this);
             DB.initFQ();
             FavoriteDialogs.initialize(this);
+            // A missing word database must not prevent opening the character dictionary.
+            try {
+                WordDB.initialize(this);
+            } catch (IllegalStateException error) {
+                android.util.Log.e("MainActivity", "Word catalog unavailable", error);
+            }
             handler.post(() -> {
-                //UI Thread work here
-                if (getDictionaryFragment() != null) {
-                    CharSequence query = getIntent().getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+                if (isDestroyed() || isFinishing()) return;
+                dataReady = true;
+                if (getCurrentFragment() instanceof HomeFragment home) home.refresh();
+                if (getDictionaryFragment() != null && getDictionaryFragment().getView() != null) {
                     if (!TextUtils.isEmpty(query)) {
                         getDictionaryFragment().refresh(query.toString(), "");
                     } else {
@@ -189,12 +203,52 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(myToolbar);
         mPager = findViewById(R.id.pager);
         mPager.setUserInputEnabled(true);
+        OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
+            @Override public void handleOnBackPressed() { showHome(); }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backToHome);
         mPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override public void onPageSelected(int position) { invalidateOptionsMenu(); }
+            @Override public void onPageSelected(int position) {
+                backToHome.setEnabled(position != PagerAdapter.PAGE.HOME.ordinal());
+                invalidateOptionsMenu();
+            }
         });
         initAdapter();
-        // Word lists sit one swipe to the left. ViewPager2 restores its own page on rotation.
-        if (savedInstanceState == null) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
+        // Text shared from another app still goes straight to the dictionary.
+        if (!TextUtils.isEmpty(query)) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
+    }
+
+    private void showHome() {
+        requestedCatalog = null;
+        android.view.inputmethod.InputMethodManager keyboard =
+                getSystemService(android.view.inputmethod.InputMethodManager.class);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(mPager.getWindowToken(), 0);
+        RefreshableFragment current = getCurrentFragment();
+        if (current instanceof DictFragment dict && !dict.isAtHome()) {
+            dict.goHome();
+        } else if (current instanceof WordFragment words && !words.isAtHome()) {
+            words.goHome();
+        } else if (current instanceof HomeFragment home) {
+            home.scrollToTop();
+        } else {
+            mPager.setCurrentItem(PagerAdapter.PAGE.HOME.ordinal(), false);
+        }
+    }
+
+    boolean isDataReady() {
+        return dataReady;
+    }
+
+    void openCatalog(PagerAdapter.PAGE page) {
+        requestedCatalog = page;
+        mPager.setCurrentItem(page.ordinal(), false);
+    }
+
+    // Reset the search only on explicit entry, not on a swipe or return from settings.
+    public boolean consumeCatalogRequest(PagerAdapter.PAGE page) {
+        if (requestedCatalog != page) return false;
+        requestedCatalog = null;
+        return true;
     }
 
     public boolean showIpaSpeechButtons() {

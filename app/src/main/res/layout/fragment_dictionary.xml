@@ -277,6 +277,13 @@
         android:layout_height="1dp"
         android:background="?android:attr/listDivider" />
 
+    <com.osfans.mcpdict.UI.LanguageCatalog
+        android:id="@+id/language_catalog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragment_search_result"
         android:name="com.osfans.mcpdict.UI.ResultFragment"

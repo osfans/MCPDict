@@ -166,17 +166,21 @@ public class Pref {
         putInt(R.string.pref_key_filters, value);
     }
 
-    public enum ISLAND_HISTORY {
-        NONE, ISLAND_ONLY, ISLAND_HIDE, HISTORY_ONLY, HISTORY_HIDE,
+    public record LanguageVisibility(boolean islands, boolean history) {
+        public boolean includes(boolean isIsland, boolean isHistorical) {
+            return (islands || !isIsland) && (history || !isHistorical);
+        }
     }
 
-    public static ISLAND_HISTORY getIslandHistory() {
-        int i = getInt(R.string.pref_key_island_history);
-        return ISLAND_HISTORY.values()[i];
-    }
-
-    public static void putIslandHistory(int value) {
-        putInt(R.string.pref_key_island_history, value);
+    public static LanguageVisibility languageVisibility(boolean words) {
+        // Legacy modes: all, islands only, hide islands, history only, hide history.
+        // The new switches can exclude categories, but never exclude ordinary languages.
+        int old = getInt(words ? R.string.pref_key_word_island : R.string.pref_key_island_history);
+        return new LanguageVisibility(
+                getBool(words ? R.string.pref_word_show_islands : R.string.pref_show_islands,
+                        old != 2 && old != 3),
+                getBool(words ? R.string.pref_word_show_history : R.string.pref_show_history,
+                        old != 4 && old != 1));
     }
 
     public static String getInput() {

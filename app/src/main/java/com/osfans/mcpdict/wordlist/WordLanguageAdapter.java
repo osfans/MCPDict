@@ -42,7 +42,7 @@ public class WordLanguageAdapter extends CursorAdapter {
 
     @Override
     public Cursor runQueryOnBackgroundThread(CharSequence constraint) {
-        return WordDB.getLanguageCursor(constraint);
+        return WordDB.getLanguageCursor(constraint, true);
     }
 
     @Override

@@ -410,6 +410,19 @@
     </string-array>
     <string name="name">名稱</string>
     <string name="version">版本：</string>
+    <string name="home_characters">字表</string>
+    <string name="home_words">詞表</string>
+    <string name="home_character_count">字表數：%1$d</string>
+    <string name="home_languages">已收錄語言</string>
+    <string name="catalog_language">語言</string>
+    <string name="catalog_search_hint">搜尋語言</string>
+    <string name="catalog_no_matches">沒有符合的語言</string>
+    <string name="catalog_version">版本</string>
+    <string name="catalog_characters">字數</string>
+    <string name="catalog_words">詞條數</string>
+    <string name="catalog_boxes">□數</string>
+    <string name="catalog_syllables">音節數</string>
+    <string name="catalog_toneless">不帶調\n音節數</string>
     <string name="map">🌏地圖</string>
     <string name="pref_key_fq">FQ</string>
     <string name="default_fq">地圖集二分區</string>
@@ -515,12 +528,13 @@
     <string name="guess_division">方言片</string>
     <string name="guess_sub_division">方言小片</string>
     <string name="pref_key_island_history">KEY_ISLAND_HISTORY</string>
-    <string name="island_history">方言島/歷史音</string>
-    <string name="option_island_only">僅方言島</string>
-    <string name="option_island_hide">隱藏方言島</string>
-    <string name="option_history_only">僅歷史音</string>
-    <string name="option_history_hide">隱藏歷史音</string>
-    <string name="option_both_island_history">不限</string>
+    <string name="option_islands">方言島</string>
+    <string name="option_history">歷史音</string>
+    <string name="pref_show_islands" translatable="false">SHOW_ISLANDS</string>
+    <string name="pref_show_history" translatable="false">SHOW_HISTORY</string>
+    <string name="pref_word_show_islands" translatable="false">WORD_SHOW_ISLANDS</string>
+    <string name="pref_word_show_history" translatable="false">WORD_SHOW_HISTORY</string>
+    <string name="catalog_visible_count">（顯示 %1$d）</string>
     <string name="option_merge_comment_results">注釋結果合併顯示</string>
     <string name="pref_key_merge_comment_results" translatable="false">MERGE_COMMENT_RESULTS</string>
     <string name="word_map_title">詞表地圖</string>

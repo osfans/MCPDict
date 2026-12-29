@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.Pref;
 
@@ -155,29 +156,12 @@ public class WordResultFragment extends Fragment {
             showLanguageDetails(label);
             return;
         }
-        com.osfans.mcpdict.UI.WebView web = new com.osfans.mcpdict.UI.WebView(requireContext(), null);
-        web.setWebViewClient(new android.webkit.WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view,
-                                                               android.webkit.WebResourceRequest request) {
-                Uri url = request.getUrl();
-                String key = url.getLastPathSegment();
-                if (isAdded() && "wordlist".equals(url.getScheme()) && "language".equals(url.getHost())
-                        && key != null && !WordDB.getLanguageNameByLabel(key).isEmpty()) {
-                    showLanguageDetails(key);
-                }
-                return true;
-            }
-        });
-        web.loadDataWithBaseURL(null, WordDB.inventoryHtml(), "text/html; charset=utf-8", "utf-8", null);
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setView(web).setPositiveButton(R.string.ok, null).show();
-        dialog.setOnDismissListener(d -> {
-            if (web.getParent() instanceof ViewGroup group) group.removeView(web);
-            web.destroy();
-        });
+        LanguageCatalog catalog = new LanguageCatalog(requireContext(), null);
+        catalog.bind(true, WordDB.version(), WordDB.catalog(), entry -> showLanguageDetails(entry.label()));
+        catalog.showDialog();
     }
 
-    private void showLanguageDetails(String label) {
+    void showLanguageDetails(String label) {
         WordDB.showInfo(requireContext(), label, () -> showCompleteWordlist(label));
     }
 

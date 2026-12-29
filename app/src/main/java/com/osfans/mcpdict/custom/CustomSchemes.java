@@ -208,6 +208,7 @@ public final class CustomSchemes {
     }
 
     public static List<DisplayEntry> visibleEntries() {
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
         Map<String, Language> known = catalog();
         Set<String> seen = new HashSet<>();
         List<DisplayEntry> result = new ArrayList<>();
@@ -215,15 +216,7 @@ public final class CustomSchemes {
             Language language = known.get(row.language);
             if (language == null || deduplicate() && !seen.add(row.language)) continue;
             String label = language.label;
-            boolean island = language.island;
-            boolean historic = language.historical;
-            boolean include = switch (Pref.getIslandHistory()) {
-                case ISLAND_ONLY -> island;
-                case ISLAND_HIDE -> !island;
-                case HISTORY_ONLY -> historic;
-                case HISTORY_HIDE -> !historic;
-                default -> true;
-            };
+            boolean include = visibility.includes(language.island, language.historical);
             if (include) result.add(new DisplayEntry(row.id, label, row.language, row.group, row.color));
         }
         return result;
@@ -395,14 +388,12 @@ public final class CustomSchemes {
         Set<String> seen=new HashSet<>();scheme.groupOrder.removeIf(path -> !seen.add(path));
     }
     public static int languageCount(String scope) {
+        Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
         Map<String,Language> known=catalog();Set<String> names=new HashSet<>();
         for(Entry entry:current().entries) {
             Language language=known.get(entry.language);if(language==null)continue;
             if(!scope.isEmpty()&&!groupTitle(entry.group).equals(scope)&&!entry.group.startsWith(scope+"／"))continue;
-            boolean include=switch(Pref.getIslandHistory()) {
-                case ISLAND_ONLY -> language.island;case ISLAND_HIDE -> !language.island;
-                case HISTORY_ONLY -> language.historical;case HISTORY_HIDE -> !language.historical;default -> true;
-            };
+            boolean include = visibility.includes(language.island, language.historical);
             if(include)names.add(entry.language);
         }
         return names.size();

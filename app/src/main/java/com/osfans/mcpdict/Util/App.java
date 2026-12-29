@@ -24,6 +24,7 @@ import androidx.core.text.HtmlCompat;
 import com.osfans.mcpdict.BuildConfig;
 import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.UI.WebView;
 
 import java.util.Locale;
@@ -43,22 +44,25 @@ public class App extends Application {
         String language = DB.getLanguageByLabel(lang);
         if (TextUtils.isEmpty(language)) language = Pref.getLanguage();
         if (DB.isMainPage(language)) {
-            WebView webView = new WebView(context, null);
-            webView.loadDataWithBaseURL(null, DB.getMainIntro(), "text/html; charset=utf-8", "utf-8", null);
-            new AlertDialog.Builder(context)
-                    .setView(webView)
-                    .show();
+            LanguageCatalog catalog = new LanguageCatalog(context, null);
+            catalog.bind(false, DB.characterVersion(), DB.characterCatalog(),
+                    entry -> showCharacterInfo(context, entry.name()));
+            catalog.showDialog();
         } else {
-            Dialog dialog = new AlertDialog.Builder(context)
-                    .setMessage(HtmlCompat.fromHtml(DB.getLanguageIntro(language), HtmlCompat.FROM_HTML_MODE_COMPACT))
-                    .setTitle(language)
-                    .show();
-            TextView textView = dialog.findViewById(android.R.id.message);
-            if (textView != null) {
-                textView.setTextIsSelectable(true);
-                textView.setMovementMethod(LinkMovementMethod.getInstance());
-                FontUtil.setTypeface(textView);
-            }
+            showCharacterInfo(context, language);
+        }
+    }
+
+    public static void showCharacterInfo(Context context, String language) {
+        Dialog dialog = new AlertDialog.Builder(context)
+                .setMessage(HtmlCompat.fromHtml(DB.getLanguageIntro(language, false), HtmlCompat.FROM_HTML_MODE_COMPACT))
+                .setTitle(language)
+                .show();
+        TextView textView = dialog.findViewById(android.R.id.message);
+        if (textView != null) {
+            textView.setTextIsSelectable(true);
+            textView.setMovementMethod(LinkMovementMethod.getInstance());
+            FontUtil.setTypeface(textView);
         }
     }
 
