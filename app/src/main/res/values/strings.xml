@@ -16,6 +16,11 @@
     <string name="ayaka_web">綾香網頁版</string>
     <string name="dialects_atlas">方音圖鑑</string>
     <string name="dialects_syndict">薪典深耕版</string>
+    <string name="yindian_games">🎮音典小遊戲</string>
+    <string name="games_title">音典小遊戲</string>
+    <string name="game_guess_hz">猜字</string>
+    <string name="game_guess_lang">猜方言</string>
+    <string name="favorite_title">生字本</string>
     <string name="guess_hz">🀄猜字</string>
     <string name="about_message"><![CDATA[%1$s V%2$s<br/>作者：osfans<br/><a href="https://github.com/osfans/MCPDict/releases/tag/latest">最新版</a> <a href="https://github.com/osfans/MCPDict/releases/tag/fonts">字體包</a> <a href="https://mcpdict.sourceforge.io/warnings.txt">字表解析日誌</a> <a href="https://github.com/osfans/MCPDict/actions">自動編譯</a> <a href="https://github.com/osfans/MCPDict/">GitHub</a>]]></string>
 
@@ -41,6 +46,7 @@
     <string name="search_as">查詢條件：</string>
     <string name="search_options">查詢選項：</string>
     <string name="option_allow_variants">顯示異體字</string>
+    <string name="unknown_scope_hint">查詢「□」請先選擇一種語言或一個具體分區。</string>
     <string name="no_matches">未找到符合條件的漢字。</string>
     <string name="missing_reading" translatable="false">—</string>
     <string name="toggle_fullscreen">切換到精簡界面</string>
@@ -415,7 +421,6 @@
     <string name="home_character_count">字表數：%1$d</string>
     <string name="home_languages">已收錄語言</string>
     <string name="catalog_language">語言</string>
-    <string name="catalog_search_hint">搜尋語言</string>
     <string name="catalog_no_matches">沒有符合的語言</string>
     <string name="catalog_version">版本</string>
     <string name="catalog_characters">字數</string>

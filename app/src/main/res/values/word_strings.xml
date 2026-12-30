@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="word_home_count">詞表數：%1$d</string>
+    <string name="word_copy_current_reading">複製該語言中“%s”的讀音</string>
+    <string name="word_copy_language_readings">複製該語言中“%s”的所有讀音</string>
+    <string name="word_copy_headword">複製詞條“%s”</string>
+    <string name="word_copy_language_group">複製本組詞條及讀音</string>
+    <string name="word_copy_all_readings">複製“%s”的所有讀音</string>
     <string name="wordlist">📚 詞表</string>
     <string name="wordlist_back_to_dictionary">↩️ 字表</string>
     <string-array name="word_search_types">

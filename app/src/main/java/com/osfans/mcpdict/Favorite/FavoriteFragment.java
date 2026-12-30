@@ -22,6 +22,7 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.TextView.BufferType;
 
+import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 
@@ -38,7 +39,6 @@ public class FavoriteFragment extends ListFragment implements RefreshableFragmen
     private FavoriteAdapter adapter;
     private boolean hasNewItem;
     ExecutorService mExecutorService;
-    Cursor mCursor = null;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -106,7 +106,8 @@ public class FavoriteFragment extends ListFragment implements RefreshableFragmen
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mExecutorService.close();
+        mExecutorService.shutdown();
+        if (adapter != null) adapter.changeCursor(null);
     }
 
     @Override
@@ -146,20 +147,24 @@ public class FavoriteFragment extends ListFragment implements RefreshableFragmen
 
     @Override
     public void refresh() {
-        if (adapter == null) return;
+        if (adapter == null || getView() == null || mExecutorService.isShutdown()) return;
+        if (getActivity() instanceof MainActivity activity && !activity.isDataReady()) return;
         Handler handler = new Handler(Looper.getMainLooper());
-
+        View owner = getView();
         mExecutorService.execute(() -> {
-            //Background work here
-            mCursor = UserDB.selectAllFavorites();
+            Cursor cursor = UserDB.selectAllFavorites();
             handler.post(() -> {
-                //UI Thread work here
-                adapter.changeCursor(mCursor);
-                if (mCursor == null || mCursor.getCount() == 0) {
+                // The notebook can be dismissed while this read is in progress.
+                if (owner != getView()) {
+                    if (cursor != null) cursor.close();
+                    return;
+                }
+                adapter.changeCursor(cursor);
+                if (cursor == null || cursor.getCount() == 0) {
                     header.setVisibility(View.GONE);
                 } else {
                     header.setVisibility(View.VISIBLE);
-                    textTotal.setText(String.format(getString(R.string.favorite_total), mCursor.getCount()));
+                    textTotal.setText(String.format(getString(R.string.favorite_total), cursor.getCount()));
                 }
             });
         });

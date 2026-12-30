@@ -141,7 +141,7 @@ public final class WordDB {
 
     public static String getLabelByLanguage(String language) { return labels.getOrDefault(language,language); }
     public static String getLanguageNameByLabel(String label) { return field(label,"語言"); }
-    private static String field(String label,String key) { return info.getOrDefault(label,Collections.emptyMap()).getOrDefault(key,""); }
+    public static String field(String label,String key) { return info.getOrDefault(label,Collections.emptyMap()).getOrDefault(key,""); }
     public static String getCurrentDivisionField() {
         String key=Pref.getStr(R.string.pref_key_fq,Pref.getString(R.string.default_fq));
         return infoColumns.contains(key)?key:"地圖集二分區";
@@ -189,12 +189,18 @@ public final class WordDB {
         }
         if(first) sql.append("0"); sql.append(')');
     }
-    private static boolean visible(Map<String, String> row, Pref.LanguageVisibility visibility) {
+    /** Include hidden languages when matching schemes, regardless of the current filter. */
+    public static synchronized List<Map<String,String>> languageRows() {
+        return new ArrayList<>(info.values());
+    }
+    public static boolean historical(Map<String, String> row) {
         String history = row.get("歷史音");
-        if (history == null || history.isBlank()) history = row.get("是否為語言歷史音");
-        boolean historical = history != null && !history.isBlank()
+        if (history == null || history.trim().isEmpty()) history = row.get("是否為語言歷史音");
+        return history != null && !history.trim().isEmpty()
                 && !"0".equals(history) && !"否".equals(history) && !"false".equalsIgnoreCase(history);
-        return visibility.includes("1".equals(row.get("方言島")), historical);
+    }
+    private static boolean visible(Map<String, String> row, Pref.LanguageVisibility visibility) {
+        return visibility.includes("1".equals(row.get("方言島")), historical(row));
     }
 
     public static Cursor getLanguageCursor(CharSequence constraint) {
@@ -302,8 +308,13 @@ public final class WordDB {
         private final String where;
         private final String[] args;
         private final boolean needsLanguage;
+        private final List<String> languageOrder;
 
         private Query(String where,List<String> args,boolean needsLanguage) {
+            this(where, args, needsLanguage, Collections.emptyList());
+        }
+        private Query(String where,List<String> args,boolean needsLanguage,List<String> languageOrder) {
+            this.languageOrder = languageOrder;
             this.where=where; this.args=args.toArray(new String[0]);
             this.needsLanguage=needsLanguage;
         }
@@ -312,7 +323,7 @@ public final class WordDB {
         Query forHeadword(String word) {
             List<String> scopedArgs = new ArrayList<>(Arrays.asList(args));
             scopedArgs.add(word);
-            return new Query(where + " AND w.詞語 = ?", scopedArgs, needsLanguage);
+            return new Query(where + " AND w.詞語 = ?", scopedArgs, needsLanguage, languageOrder);
         }
     }
 
@@ -355,7 +366,12 @@ public final class WordDB {
             else if(labels.containsKey(language)||info.containsKey(language)) { sql.append(" AND i.簡稱=?"); args.add(getLabelByLanguage(language)); }
             else textCondition(sql,args,language,"i.語言","i.簡稱","i.地點");
         }
-        return new Query(sql.toString(),args,false);
+        List<String> order = new ArrayList<>();
+        if (filter == FILTER.CUSTOM) for (String name : custom) {
+            String label = labels.get(name);
+            if (selected.contains(label)) order.add(label);
+        }
+        return new Query(sql.toString(),args,false, order);
     }
 
     public static Cursor search(String input,String language,Pref.LanguageVisibility visibility,FILTER filter,String province,String level,
@@ -367,9 +383,20 @@ public final class WordDB {
         StringBuilder sql=new StringBuilder("SELECT w.詞語,w.語言,w.讀音,w.釋義,w.注釋,w.拼音 FROM ")
                 .append(wordTable).append(" w JOIN info i ON i.簡稱=w.語言")
                 .append(query.where);
-        if(byLanguage) sql.append(" ORDER BY i.").append(quote(orderField())).append(",i.id,w.詞語,w.id LIMIT 2000");
-        else sql.append(" ORDER BY w.詞語,i.").append(quote(orderField())).append(",i.id,w.id LIMIT 2000");
-        Cursor cursor=database.rawQuery(sql.toString(),query.args);
+        sql.append(byLanguage ? " ORDER BY " : " ORDER BY w.詞語,");
+        List<String> args = new ArrayList<>(Arrays.asList(query.args));
+        if (!query.languageOrder.isEmpty()) {
+            sql.append("CASE i.簡稱 ");
+            for (int i = 0; i < query.languageOrder.size(); i++) {
+                sql.append("WHEN ? THEN ").append(i).append(' ');
+                args.add(query.languageOrder.get(i));
+            }
+            sql.append("END,");
+        }
+        sql.append("i.").append(quote(orderField())).append(",i.id,");
+        if (byLanguage) sql.append("w.詞語,");
+        sql.append("w.id LIMIT 2000");
+        Cursor cursor=database.rawQuery(sql.toString(),args.toArray(new String[0]));
         cursor.getCount();
         return cursor;
     }
@@ -426,11 +453,15 @@ public final class WordDB {
         return "";
     }
 
+    static String sourceForLabel(String label) {
+        return firstInfoValue(info.getOrDefault(label, Collections.emptyMap()), "詞表來源", "來源", "字表來源");
+    }
+
     private static String languageIntro(String label) {
         Map<String,String> row=info.getOrDefault(label,Collections.emptyMap());
         Map<String,String> display=new LinkedHashMap<>(row);
         // All values originate in the word registry; legacy names are aliases within that registry.
-        display.put("詞表來源",firstInfoValue(row,"詞表來源","來源","字表來源"));
+        display.put("詞表來源",sourceForLabel(label));
         display.put("詞表來源網址",firstInfoValue(row,"詞表來源網址","來源網址","字表來源網址"));
         display.put("詞表修改情況",firstInfoValue(row,"詞表修改情況","字表修改情況"));
         display.put("詞表品質",firstInfoValue(row,"詞表品質","字表品質"));

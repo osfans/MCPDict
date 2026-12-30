@@ -22,6 +22,7 @@ public final class CustomSchemeFiles extends Fragment {
     private static final String TAG="custom-scheme-files";
     private static final String XLSX="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private CustomSchemes.Store store;
     private CustomSchemes.Scheme scheme;
     private Context appContext;
     private boolean busy;
@@ -44,7 +45,9 @@ public final class CustomSchemeFiles extends Fragment {
         if(actions==null){actions=new CustomSchemeFiles();manager.beginTransaction().add(actions,TAG).commitNow();}
         return actions;
     }
-    @Override public void onAttach(Context context){super.onAttach(context);appContext=context.getApplicationContext();}
+    @Override public void onAttach(Context context){super.onAttach(context);appContext=context.getApplicationContext();
+        store = requireActivity().getIntent().getBooleanExtra(CustomSchemesActivity.EXTRA_WORDS, false)
+                ? CustomSchemes.WORDS : CustomSchemes.CHARACTERS;}
     @Override public void onCreate(Bundle state){super.onCreate(state);if(state!=null&&state.getString("pendingExport")!=null)pendingExportFile=new File(appContext.getCacheDir(),new File(state.getString("pendingExport")).getName());}
     public void importExcel(){if(!busy)importFile.launch(new String[]{XLSX,"application/octet-stream"});}
     public void exportExcel(){if(!busy)exportOptions();}
@@ -75,7 +78,7 @@ public final class CustomSchemeFiles extends Fragment {
                 if (input == null) throw new IOException("無法開啟檔案");
                 SchemeWorkbook.Data data = SchemeWorkbook.readData(input);
                 List<CustomSchemes.Entry> entries = data.entries;
-                Set<String> known = CustomSchemes.matchableLanguages();
+                Set<String> known = store.matchableLanguages();
                 List<String> unresolved = entries.stream().map(CustomSchemes.Entry::language)
                         .filter(s -> !known.contains(s)).distinct().collect(java.util.stream.Collectors.toList());
                 String filename = fileName(uri);
@@ -104,8 +107,10 @@ public final class CustomSchemeFiles extends Fragment {
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String target = name.getText().toString().trim();
             if (target.isEmpty()) { name.setError("請填方案名稱"); return; }
-            if (Arrays.asList(CustomSchemes.names()).contains(target)) {
-                new AlertDialog.Builder(requireContext()).setMessage("同名方案已存在，要更新該方案嗎？")
+            if (Arrays.asList(store.names()).contains(target)) {
+                boolean linked = store.load().stream().anyMatch(s -> s.name.equals(target) && s.linked());
+                new AlertDialog.Builder(requireContext()).setMessage("同名方案已存在，要更新該方案嗎？"
+                        + (linked ? "\n更新會解除關聯，另一表的方案保留。" : ""))
                         .setPositiveButton("更新", (x, w) -> { install(target, data); dialog.dismiss(); })
                         .setNegativeButton("返回改名", null).show();
             } else { install(target, data); dialog.dismiss(); }
@@ -113,24 +118,24 @@ public final class CustomSchemeFiles extends Fragment {
         dialog.show();
     }
     private void install(String name, SchemeWorkbook.Data data) {
-        List<CustomSchemes.Scheme> schemes = CustomSchemes.load();
+        List<CustomSchemes.Scheme> schemes = store.load();
         schemes.removeIf(s -> s.name.equals(name));
         CustomSchemes.Scheme imported = data.scheme(name);
         schemes.add(imported);
-        CustomSchemes.save(schemes, name);
-        CustomSchemes.setScope("");
-        com.osfans.mcpdict.Util.Pref.putBool(com.osfans.mcpdict.R.string.pref_key_custom_language_color_by_scheme, true);
+        store.save(schemes, name);
+        store.setScope("");
+        com.osfans.mcpdict.Util.Pref.putBool(store.colorKey(), true);
         getParentFragmentManager().setFragmentResult(CHANGED,new Bundle());
         Toast.makeText(requireContext(),"已導入方案",Toast.LENGTH_SHORT).show();
     }
     private void exportOptions() {
-        List<CustomSchemes.Scheme> schemes=CustomSchemes.load();
+        List<CustomSchemes.Scheme> schemes=store.load();
         List<String> choices=new ArrayList<>(); for(CustomSchemes.Scheme item:schemes)choices.add(item.name);
         choices.add("全部語言模板");
         new AlertDialog.Builder(requireContext()).setTitle("選擇導出內容").setItems(choices.toArray(new String[0]),(dialog,index)->{
             List<CustomSchemes.Entry> entries=new ArrayList<>();
             if(index<schemes.size()){scheme=schemes.get(index);entries.addAll(scheme.entries);}
-            else {scheme=new CustomSchemes.Scheme("全部語言模板");for(String language:DB.getLanguages())entries.add(new CustomSchemes.Entry(language,"",""));}
+            else {scheme=new CustomSchemes.Scheme("全部語言模板");for(String language:store.candidates())entries.add(new CustomSchemes.Entry(language,"",""));}
             if(entries.isEmpty()){message("目前沒有可導出的語言記錄。");return;}
             chooseExportRows(entries);
         }).setNegativeButton("取消",null).show();
@@ -173,7 +178,7 @@ public final class CustomSchemeFiles extends Fragment {
                 for (int i = 0; i < fields.length; i++) if (selected[i]) headers.add(fields[i]);
                 rows.add(headers);
                 for (CustomSchemes.Entry entry : entries) {
-                    String label = DB.getLabelByLanguage(entry.language());
+                    String label = store.label(entry.language());
                     String color = entry.color();
                     String group = entry.group();
                     while(color.isEmpty()) {
@@ -183,7 +188,8 @@ public final class CustomSchemeFiles extends Fragment {
                     }
                     List<String> row = new ArrayList<>(Arrays.asList(entry.language(), entry.group().replace('／', '-'), color));
                     for (int i = 0; i < fields.length; i++) if (selected[i]) {
-                        String value = fields[i].equals("簡稱") ? label : DB.getFieldByLabel(label, fields[i]);
+                        String value = fields[i].equals("簡稱") ? label : store.words
+                                ? com.osfans.mcpdict.wordlist.WordDB.field(label, fields[i]) : DB.getFieldByLabel(label, fields[i]);
                         row.add(value == null ? "" : value);
                     }
                     rows.add(row);

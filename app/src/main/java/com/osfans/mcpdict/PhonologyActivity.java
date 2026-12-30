@@ -44,6 +44,10 @@ public class PhonologyActivity extends AppCompatActivity {
     private boolean destroyed;
     private int moduleId, candidateGeneration;
     private LinearLayout characterChoices, tableHeader;
+    private static final int COUNT_COLUMN = 2;
+    private static final Comparator<Group> BY_COUNT =
+            (a, b) -> Integer.compare(b.characters.size(), a.characters.size());
+    private String[] columnTitles;
     private Spinner mapMode;
     private Button soundPicker, comparisonMap;
     private final Set<String> selectedCharacters=new LinkedHashSet<>(), selectedSounds=new LinkedHashSet<>();
@@ -132,8 +136,27 @@ public class PhonologyActivity extends AppCompatActivity {
         comparisonMap=new Button(this);comparisonMap.setText("全部地圖");comparisonMap.setVisibility(View.GONE);comparisonMap.setOnClickListener(v->drawComparisonMap(null));root.addView(comparisonMap);
         status=new TextView(this);status.setTextSize(12);status.setMaxLines(2);root.addView(status);
         tableHeader=new LinearLayout(this);root.addView(tableHeader);tableHeader.setVisibility(View.GONE);
-        String[] columns=moduleId==0?new String[]{"中古","今音","字數","例字／詳情"}:moduleId==1?new String[]{"今音","中古","字數","例字／詳情"}:new String[]{"比較字組","同音情況","點數","方言／詳情"};
-        for(int i=0;i<4;i++){TextView title=cell(columns[i],i);title.setTypeface(FontUtil.getDictTypeface(),android.graphics.Typeface.BOLD);tableHeader.addView(title);final int column=i;title.setOnClickListener(v->{if(column==2)groups.sort((a,b)->Integer.compare(b.characters.size(),a.characters.size()));else if(column<2)groups.sort(java.util.Comparator.comparing(g->column==0?g.left:g.right));results.getAdapter().notifyDataSetChanged();});}
+        columnTitles = moduleId == 0 ? new String[]{"中古", "今音", "字數", "例字／詳情"}
+                : moduleId == 1 ? new String[]{"今音", "中古", "字數", "例字／詳情"}
+                : new String[]{"比較字組", "同音情況", "點數", "方言／詳情"};
+        for (int i = 0; i < columnTitles.length; i++) {
+            TextView title = cell(columnTitles[i], i);
+            title.setTypeface(FontUtil.getDictTypeface(), android.graphics.Typeface.BOLD);
+            tableHeader.addView(title);
+            if (i > COUNT_COLUMN) continue;
+            if (isCorrespondenceTable()) {
+                title.setMaxLines(1);
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                        title, 10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            }
+            final int column = i;
+            title.setOnClickListener(v -> {
+                if (column == COUNT_COLUMN) groups.sort(BY_COUNT);
+                else groups.sort(Comparator.comparing(g -> column == 0 ? g.left : g.right));
+                updateSortIndicator(column);
+                results.getAdapter().notifyDataSetChanged();
+            });
+        }
         chartBox=new LinearLayout(this);chartBox.setOrientation(LinearLayout.VERTICAL);root.addView(chartBox,new LinearLayout.LayoutParams(-1,0,1));chartBox.setVisibility(moduleId==3?View.VISIBLE:View.GONE);
         results=(RecyclerView)getLayoutInflater().inflate(R.layout.phonology_results,root,false);results.setLayoutManager(new LinearLayoutManager(this));results.setAdapter(new Rows());results.addItemDecoration(new androidx.recyclerview.widget.DividerItemDecoration(this,LinearLayoutManager.VERTICAL));root.addView(results,new LinearLayout.LayoutParams(-1,0,1));results.setVisibility(moduleId==2||moduleId==3?View.GONE:View.VISIBLE);
         applyFonts(root);bridge=new ToolsBridge(this);setStatus("載入中古地位…");
@@ -363,8 +386,10 @@ public class PhonologyActivity extends AppCompatActivity {
                     for(String c:chars)for(Reading ipa:dialect.getOrDefault(c,Collections.emptySet())){String part=ipa.dimension(di);add(output,selectedMode==0?m.values[mi]:part,selectedMode==0?part:m.values[mi],c,ipa.display()+"〔"+m.values[6]+"〕");}
                 }
             }
-            Map<String,Set<String>> coverage=new HashMap<>();for(Group g:output.values())coverage.computeIfAbsent(g.left,k->new HashSet<>()).addAll(g.characters);for(Group g:output.values())g.sourceTotal=coverage.get(g.left).size();List<Group> data=new ArrayList<>(output.values());data.sort((x,y)->Integer.compare(y.characters.size(),x.characters.size()));int commonCount=common.size();
-            main.post(()->{if(destroyed||request!=generation)return;displayedMode=selectedMode;groups.addAll(data);tableHeader.setVisibility(selectedMode==0||selectedMode==1||selectedMode==4?View.VISIBLE:View.GONE);results.getAdapter().notifyDataSetChanged();setStatus(data.size()+" 組 · 點擊一列查看詳情");if(selectedMode==4){int points=0;for(Group g:data)points+=g.characters.size();setStatus("共 "+data.size()+" 類情況 · "+points+" 個方言點");historicalComparisonGroups.addAll(historicalComparison.values());comparisonMap.setVisibility(data.isEmpty()&&historicalComparisonGroups.isEmpty()?View.GONE:View.VISIBLE);}
+            Map<String,Set<String>> coverage=new HashMap<>();for(Group g:output.values())coverage.computeIfAbsent(g.left,k->new HashSet<>()).addAll(g.characters);for(Group g:output.values())g.sourceTotal=coverage.get(g.left).size();List<Group> data=new ArrayList<>(output.values());data.sort(BY_COUNT);int commonCount=common.size();
+            main.post(()->{if(destroyed||request!=generation)return;displayedMode=selectedMode;groups.addAll(data);
+                updateSortIndicator(COUNT_COLUMN);
+                tableHeader.setVisibility(selectedMode==0||selectedMode==1||selectedMode==4?View.VISIBLE:View.GONE);results.getAdapter().notifyDataSetChanged();setStatus(data.size()+" 組 · 點擊一列查看詳情");if(selectedMode==4){int points=0;for(Group g:data)points+=g.characters.size();setStatus("共 "+data.size()+" 類情況 · "+points+" 個方言點");historicalComparisonGroups.addAll(historicalComparison.values());comparisonMap.setVisibility(data.isEmpty()&&historicalComparisonGroups.isEmpty()?View.GONE:View.VISIBLE);}
                 if (selectedMode == 3) {
                     sankeyPending = false;
                     sankeyCommonCount = commonCount;
@@ -375,7 +400,31 @@ public class PhonologyActivity extends AppCompatActivity {
         }catch(Exception e){main.post(()->{if(!destroyed&&request==generation){sankeyPending=false;setStatus("分析失敗："+e.getMessage());}});}});
     }
     private void error(Exception e){main.post(()->{if(!destroyed)setStatus("載入失敗："+e.getMessage());});}
-    private TextView cell(String value,int column){TextView text=new TextView(this);text.setTextAppearance(R.style.FontDetail);FontUtil.setTypeface(text);text.setTextSize(14);text.setText(value);text.setPadding(dp(5),dp(7),dp(5),dp(7));text.setLayoutParams(column<3?new LinearLayout.LayoutParams(dp(column==2?44:column==0?60:76),-2):new LinearLayout.LayoutParams(0,-2,1));return text;}
+    private boolean isCorrespondenceTable() {
+        return moduleId == 0 || moduleId == 1;
+    }
+
+    private void updateSortIndicator(int column) {
+        if (!isCorrespondenceTable()) return;
+        for (int i = 0; i <= COUNT_COLUMN; i++) {
+            TextView title = (TextView) tableHeader.getChildAt(i);
+            title.setText(columnTitles[i] + (i == column ? "↓" : ""));
+        }
+    }
+
+    private TextView cell(String value, int column) {
+        TextView text = new TextView(this);
+        text.setTextAppearance(R.style.FontDetail);
+        FontUtil.setTypeface(text);
+        text.setTextSize(14);
+        text.setText(value);
+        text.setPadding(dp(5), dp(7), dp(5), dp(7));
+        int countWidth = isCorrespondenceTable() ? 56 : 44;
+        text.setLayoutParams(column < 3
+                ? new LinearLayout.LayoutParams(dp(column == COUNT_COLUMN ? countWidth : column == 0 ? 60 : 76), -2)
+                : new LinearLayout.LayoutParams(0, -2, 1));
+        return text;
+    }
     private void showExamples(Group group,int selectedMode){
         List<String> keys=new ArrayList<>(group.detail.keySet());LinearLayout container=new LinearLayout(this);container.setOrientation(LinearLayout.VERTICAL);LinearLayout header=new LinearLayout(this);header.addView(cell(selectedMode==2||selectedMode==4?"語言":"漢字",0));header.addView(cell("讀音／地位",3));container.addView(header);
         ListView list=new ListView(this);list.setVerticalScrollBarEnabled(true);list.setScrollbarFadingEnabled(false);list.setAdapter(new BaseAdapter(){public int getCount(){return keys.size();}public Object getItem(int i){return keys.get(i);}public long getItemId(int i){return i;}public View getView(int pos,View convert,android.view.ViewGroup parent){String key=keys.get(pos);LinearLayout row=new LinearLayout(PhonologyActivity.this);TextView word=cell(key,0);row.addView(word);row.addView(cell(TextUtils.join("\n",group.detail.get(key)),3));word.setOnClickListener(v->{if(selectedMode==2||selectedMode==4)App.info(PhonologyActivity.this,key);else CharacterDetails.show(PhonologyActivity.this,key);});TextView more=cell("詳情",2);more.setOnClickListener(v->word.performClick());row.addView(more);return row;}});container.addView(list,new LinearLayout.LayoutParams(-1,dp(340)));

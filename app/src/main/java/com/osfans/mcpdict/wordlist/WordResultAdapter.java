@@ -36,6 +36,7 @@ public class WordResultAdapter
 
     private Cursor cursor;
     private boolean byLanguage;
+    private java.util.Map<String,Integer> schemeColors = java.util.Collections.emptyMap();
     private final Consumer<String> showLanguageDetails;
 
     private final Consumer<String> showHeadwordMap;
@@ -88,10 +89,12 @@ public class WordResultAdapter
         }
 
         void bind(Cursor c, boolean byLanguage, Consumer<String> showLanguageDetails,
-                  Consumer<String> showHeadwordMap) {
+                  Consumer<String> showHeadwordMap, java.util.Map<String,Integer> schemeColors) {
             heading.setVisibility(View.GONE);
             headMap.setVisibility(View.GONE);
             headMap.setOnClickListener(null);
+            languageView.setOnClickListener(null);
+            text.setOnClickListener(null);
             languageView.setVisibility(View.GONE);
             text.setVisibility(View.GONE);
 
@@ -148,10 +151,9 @@ public class WordResultAdapter
 
             if (!TextUtils.isEmpty(lang)) {
                 if (startsLanguage) {
-                    boolean colorByScheme = Pref.getBool(R.string.word_scheme_colors, false)
-                            && Pref.getInt(R.string.pref_key_word_filter, 0) == 3;
-                    int mainColor = colorByScheme ? WordPrefs.getCustomLanguageSchemeColor(WordDB.getLanguageNameByLabel(lang)) : WordDB.getColor(lang);
-                    int subColor = colorByScheme ? mainColor : WordDB.getSubColor(lang);
+                    Integer color = schemeColors.get(lang);
+                    int mainColor = color == null ? WordDB.getColor(lang) : color;
+                    int subColor = color == null ? WordDB.getSubColor(lang) : color;
                     labelBuilder.borderColor(Integer.MIN_VALUE);
                     labelBuilder.borderThickness(3);
                     Drawable drawable = labelBuilder.build(lang, mainColor, subColor);
@@ -160,11 +162,16 @@ public class WordResultAdapter
                     languageView.setContentDescription(
                             WordDB.getLanguageNameByLabel(lang)
                     );
-                    languageView.setOnClickListener(v -> showLanguageDetails.accept(lang));
+                    languageView.setOnClickListener(v ->
+                            WordReadingMenu.showLanguage(v, c, position, byLanguage, showLanguageDetails));
                     languageView.setVisibility(View.VISIBLE);
                 } else {
                     languageView.setVisibility(View.INVISIBLE);
                 }
+                // The first reading beside a label has the same actions as subsequent readings.
+                text.setOnClickListener(v -> {
+                    if (!text.hasSelection()) WordReadingMenu.showWord(v, c, position);
+                });
 
                 SpannableStringBuilder result = new SpannableStringBuilder(
                         WordPresentation.format(word, ipa, definition, note, spelling, byLanguage,
@@ -191,6 +198,7 @@ public class WordResultAdapter
         if (cursor == next) return;
         if (cursor != null) cursor.close();
         cursor = next;
+        schemeColors = next == null ? java.util.Collections.emptyMap() : WordPrefs.resultColors();
         if (cursor != null) cursor.moveToFirst();
         notifyDataSetChanged();
     }
@@ -206,7 +214,7 @@ public class WordResultAdapter
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         if (cursor != null) cursor.moveToPosition(position);
-        holder.bind(cursor, byLanguage, showLanguageDetails, showHeadwordMap);
+        holder.bind(cursor, byLanguage, showLanguageDetails, showHeadwordMap, schemeColors);
     }
 
     @Override

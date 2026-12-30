@@ -281,7 +281,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             String lang = "";
             acSearchLang.setText(lang);
             Pref.putLanguage(lang);
-            if (TextUtils.isEmpty(Pref.getInput())) refresh();
+            if (TextUtils.isEmpty(Pref.getInput()) || "□".equals(Pref.getInput().trim())) refresh();
             acSearchLang.requestFocus();
         });
 
@@ -388,7 +388,10 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         refreshCustomCount();
         LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
         boolean showCatalog = TextUtils.isEmpty(Pref.getInput()) && DB.isMainPage(Pref.getLanguage());
-        selfView.findViewById(R.id.fragment_search_result).setVisibility(showCatalog ? View.GONE : View.VISIBLE);
+        View results = selfView.findViewById(R.id.fragment_search_result);
+        View scopeHint = selfView.findViewById(R.id.unknown_scope_hint);
+        scopeHint.setVisibility(View.GONE);
+        results.setVisibility(showCatalog ? View.GONE : View.VISIBLE);
         catalog.setVisibility(showCatalog ? View.VISIBLE : View.GONE);
         if (showCatalog) {
             Pref.LanguageVisibility visibility = Pref.languageVisibility(false);
@@ -402,7 +405,10 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             return;
         }
         long start = System.currentTimeMillis();
-        Cursor cursor = DB.search();
+        Cursor cursor = DB.search(() -> {
+            results.setVisibility(View.GONE);
+            scopeHint.setVisibility(View.VISIBLE);
+        });
         if (fragmentResult != null) {
             Log.d(TAG, String.format("search %s cost %d ms",  Pref.getInput(), (System.currentTimeMillis() - start)));
             fragmentResult.setData(cursor);
@@ -442,7 +448,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         acSearchLang.setText("", false);
         searchView.setQuery("", false);
         refresh();
-        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetSearch();
+        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetOrderAndScroll();
     }
 
     private void refreshSearchLang() {
@@ -534,6 +540,13 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             customScheme.setContentDescription(label);
         }
         refreshCustomCount();
+    }
+
+    // The dictionary stays mounted behind the notebook. Refresh stars without rerunning its search.
+    void refreshFavoriteMarks() {
+        if (fragmentResult == null || fragmentResult.getView() == null) return;
+        androidx.recyclerview.widget.RecyclerView rows = fragmentResult.getView().findViewById(R.id.recycler_view);
+        if (rows.getAdapter() != null) rows.getAdapter().notifyDataSetChanged();
     }
 
     public void customChanged() {

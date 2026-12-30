@@ -26,16 +26,12 @@
         android:title="@string/wordlist"
         app:showAsAction="never" />
     <item
-        android:id="@+id/menu_item_guess_lang"
-        android:title="@string/guess_lang"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_item_guess_hz"
-        android:title="@string/guess_hz"
-        app:showAsAction="never" />
-    <item
         android:id="@+id/menu_item_yindian_tools"
         android:title="@string/yindian_tools"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_item_yindian_games"
+        android:title="@string/yindian_games"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_item_dialect_links"

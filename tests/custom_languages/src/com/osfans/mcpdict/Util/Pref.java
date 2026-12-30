@@ -16,8 +16,16 @@ public class Pref {
     }
     public static final Memory memory=new Memory();
     public static Memory get(){return memory;}
-    public static String legacy="";
-    public static String getStr(int key,String fallback){return key==1?legacy:fallback;}
+    public static String legacy="", wordLegacy="{}";
+    public record LanguageVisibility(boolean islands, boolean history) {
+        public boolean includes(boolean island, boolean historical) {
+            return (!island || islands) && (!historical || history);
+        }
+    }
+    public static LanguageVisibility languageVisibility(boolean words) {
+        return new LanguageVisibility(mode!=ISLAND_HISTORY.ISLAND_HIDE, mode!=ISLAND_HISTORY.HISTORY_HIDE);
+    }
+    public static String getStr(int key,String fallback){return key==1?legacy:key==7?wordLegacy:fallback;}
     public static Set<String> getStrSet(int key){return new LinkedHashSet<>();}
     public static String getString(int key){return "預設方案";}
     public static boolean getBool(int key,boolean fallback){return fallback;}

@@ -239,7 +239,33 @@ public class DB extends SQLiteAssetHelper {
         return keywords;
     }
 
+    // A null scope asks the user to narrow the query. An empty scope has no matches.
+    // Never pass either one to the normal "empty means all languages" fallback.
+    private static String[] unknownScope(String label, String[] selected) {
+        FILTER filter = Pref.getFilter();
+        if (!isNotLang(label)) {
+            if (selected.length == 0 && filter != FILTER.CUSTOM || Arrays.asList(selected).contains(label))
+                return new String[]{label};
+            return new String[0];
+        }
+        if (filter == FILTER.DIVISION) {
+            String division = Pref.getDivision();
+            if (TextUtils.isEmpty(division) || "*".equals(division)) return null;
+        } else if (filter == FILTER.CUSTOM) {
+            String group = CustomSchemes.scope();
+            if (group.isEmpty() || CustomSchemes.ALL_SCOPE.equals(group)) return null;
+        } else {
+            return null;
+        }
+        if (selected.length > 0 && selected.length >= getLanguages().length) return null;
+        return selected;
+    }
+
     public static Cursor search() {
+        return search(() -> {});
+    }
+
+    static Cursor search(Runnable onScopeRequired) {
         // Search for one or more keywords, considering mode and options
         String input = Pref.getInput();
         input = input.replaceAll("[-=/*]", " ").strip();
@@ -290,6 +316,15 @@ public class DB extends SQLiteAssetHelper {
         String selection;
 
         String[] selectedLanguages = getVisibleLanguages();
+        boolean onlyUnknown = searchType == SEARCH.HZ && keywords.size() == 1 && HanZi.isUnknown(keywords.get(0));
+        if (onlyUnknown) {
+            selectedLanguages = unknownScope(label, selectedLanguages);
+            if (selectedLanguages == null) {
+                onScopeRequired.run();
+                return null;
+            }
+            if (selectedLanguages.length == 0) return null;
+        }
         if (Pref.getFilter() == FILTER.CUSTOM && selectedLanguages.length == 0) return null;
         String[] visibleLanguages = filterIslandHistory(selectedLanguages);
         String languageClause = getLanguageClause(visibleLanguages, selectedLanguages.length > 0);
@@ -324,7 +359,9 @@ public class DB extends SQLiteAssetHelper {
                 String hz = keywords.get(i);
                 if (HanZi.isUnknown(hz)) {
                     String[] projection = {i + " AS rank", "0 AS vaIndex", "'' AS variants", "*", "'" + hz + "' AS 漢字"};
-                    selection = String.format("字組 MATCH '%s' AND 語言 MATCH '%s' %s %s", hz, label, IPAs, languageClause);
+                    selection = onlyUnknown
+                            ? String.format("字組 MATCH '%s' %s", hz, languageClause)
+                            : String.format("字組 MATCH '%s' AND 語言 MATCH '%s' %s %s", hz, label, IPAs, languageClause);
                     queries.add(qb.buildQuery(projection, selection, null, null, null, null));
                     continue;
                 }
@@ -420,7 +457,16 @@ public class DB extends SQLiteAssetHelper {
         SQLiteQueryBuilder qb = new SQLiteQueryBuilder();
         qb.setTables(TABLE_LANG);
         String[] projection = {"'" + hz + "' AS 漢字", "語言", "讀音", "註釋", "'' AS variants"};
-        String languageClause = getLanguageClause();
+        String languageClause;
+        if ("□".equals(hz)) {
+            // Maps and the notebook must not reopen an unrestricted query for the same placeholder.
+            String[] scope = unknownScope(Pref.getLabel(), getVisibleLanguages());
+            if (scope == null || scope.length == 0)
+                return new android.database.MatrixCursor(new String[]{"漢字", "語言", "讀音", "註釋", "variants"});
+            languageClause = getLanguageClause(filterIslandHistory(scope), true);
+        } else {
+            languageClause = getLanguageClause();
+        }
         String selection = String.format("字組 MATCH '%s' %s", hz, languageClause);
         String query = qb.buildQuery(projection, selection, null, null, null, null);
         return db.rawQuery(query, null);

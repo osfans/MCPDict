@@ -8,8 +8,6 @@ import android.view.*;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.*;
-import com.osfans.mcpdict.DB;
-import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Util.FontUtil;
 import java.util.*;
@@ -20,23 +18,31 @@ public final class CustomLanguagePopup {
     private PopupWindow window,groupMenu;
     private final View anchor;
     private final Runnable changed;
-    private CustomSchemes.Scheme scheme = CustomSchemes.current();
+    private final CustomSchemes.Store store;
+    private CustomSchemes.Scheme scheme;
     private final List<CustomSchemes.Entry> selected = new ArrayList<>();
     private final List<String> candidates = new ArrayList<>();
-    private final String[] languages = Optional.ofNullable(DB.getLanguages()).orElse(new String[0]);
+    private final String[] languages;
     private final RecyclerView chosenList;
     private final RecyclerView availableList;
     private final TextView heading;
     private final ItemTouchHelper drag;
     private String[] queries = {""};
-    private String activeGroup = CustomSchemes.scope().isEmpty() || CustomSchemes.scope().equals(CustomSchemes.ALL_SCOPE)
-            ? null : CustomSchemes.normalizeGroup(CustomSchemes.scope());
+    private String activeGroup;
     private final View groupSwatch;
     private final CheckBox palette;
 
-    public static void show(View anchor, Runnable changed) { new CustomLanguagePopup(anchor, changed); }
+    public static void show(View anchor, Runnable changed) { show(anchor, CustomSchemes.CHARACTERS, changed); }
+    public static void show(View anchor, CustomSchemes.Store store, Runnable changed) {
+        new CustomLanguagePopup(anchor, store, changed);
+    }
     private int dp(int n) { return SchemeColorPicker.dp(context,n); }
-    private CustomLanguagePopup(View anchor, Runnable changed) {
+    private CustomLanguagePopup(View anchor, CustomSchemes.Store store, Runnable changed) {
+        this.store = store;
+        scheme = store.current();
+        languages = store.candidates();
+        String scope = store.scope();
+        activeGroup = scope.isEmpty() || scope.equals(CustomSchemes.ALL_SCOPE) ? null : CustomSchemes.normalizeGroup(scope);
         context=anchor.getContext(); this.changed=changed;this.anchor=anchor;
         LinearLayout body=new LinearLayout(context); body.setOrientation(LinearLayout.HORIZONTAL); body.setPadding(dp(6),dp(4),dp(6),dp(4));
         android.util.TypedValue background=new android.util.TypedValue();
@@ -60,7 +66,7 @@ public final class CustomLanguagePopup {
         groupColor.setOnClickListener(v -> {
             closeForDialog();
             String path = activeGroup == null ? "" : activeGroup;
-            SchemeColorPicker.showOverall(context,(activeGroup == null ? scheme.name : CustomSchemes.displayGroup(path)) + (activeGroup == null ? " · 方案顏色" : " · 分區顏色"),
+            SchemeColorPicker.showOverall(context,store,(activeGroup == null ? scheme.name : CustomSchemes.displayGroup(path)) + (activeGroup == null ? " · 方案顏色" : " · 分區顏色"),
                     scheme, activeGroup, () -> { changed.run(); refresh(); });
         });
         left.addView(groupHeader,new LinearLayout.LayoutParams(-1,dp(48)));
@@ -95,9 +101,9 @@ public final class CustomLanguagePopup {
         LinearLayout root=new LinearLayout(context);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(background.data);
         root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         palette=new CheckBox(context);palette.setText("使用自選配色");palette.setTextSize(12);
-        palette.setChecked(Pref.getBool(R.string.pref_key_custom_language_color_by_scheme,false));
+        palette.setChecked(Pref.getBool(store.colorKey(),false));
         palette.setOnCheckedChangeListener((button,on)->{
-            if(Pref.getBool(R.string.pref_key_custom_language_color_by_scheme,false)!=on){Pref.putBool(R.string.pref_key_custom_language_color_by_scheme,on);changed.run();}
+            if(Pref.getBool(store.colorKey(),false)!=on){Pref.putBool(store.colorKey(),on);changed.run();}
         });root.addView(palette,new LinearLayout.LayoutParams(-1,dp(40)));
         PopupWindow popup=new PopupWindow(root,width,-2,true);window=popup;
         popup.setHeight(Math.max(dp(160),popup.getMaxAvailableHeight(anchor)-dp(24))); popup.setBackgroundDrawable(new ColorDrawable(background.data));
@@ -115,41 +121,41 @@ public final class CustomLanguagePopup {
     }
     private void chooseGroup() {
         if(groupMenu!=null&&groupMenu.isShowing()){groupMenu.dismiss();return;}
-        groupMenu=SchemeGroupPopup.show(heading,()->{
-            scheme=CustomSchemes.current();String scope=CustomSchemes.scope();
+        groupMenu=SchemeGroupPopup.show(heading,store,()->{
+            scheme=store.current();String scope=store.scope();
             activeGroup=scope.isEmpty()||scope.equals(CustomSchemes.ALL_SCOPE)?null:CustomSchemes.normalizeGroup(scope);
             changed.run();refresh();
         },this::closeForDialog);
         groupMenu.setOnDismissListener(()->{groupMenu=null;updateHeading();});
         updateHeading();
     }
-    static void promptScheme(Context context, java.util.function.Consumer<String> created) {
+    static void promptScheme(Context context, CustomSchemes.Store store, java.util.function.Consumer<String> created) {
         EditText name = new EditText(context); name.setSingleLine(); name.setHint("方案名稱");
         AlertDialog dialog = new AlertDialog.Builder(context).setTitle("新建方案").setView(name)
                 .setNegativeButton("取消", null).setPositiveButton("建立", null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = name.getText().toString().trim();
-            if (!CustomSchemes.create(value)) { name.setError("請填寫尚未存在的方案名稱"); return; }
+            if (!store.create(value)) { name.setError("請填寫尚未存在的方案名稱"); return; }
             dialog.dismiss(); created.accept(value);
         }));
         dialog.show();
     }
-    static void promptGroup(Context context,java.util.function.Consumer<String> created) {
+    static void promptGroup(Context context, CustomSchemes.Store store, java.util.function.Consumer<String> created) {
         EditText name = new EditText(context); name.setSingleLine(); name.setHint("分區名稱，可用 - 分級");
         AlertDialog dialog = new AlertDialog.Builder(context).setTitle("新建分區").setView(name)
                 .setNegativeButton("取消",null).setPositiveButton("建立",null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String path=CustomSchemes.normalizeGroup(name.getText().toString());
-            if(!CustomSchemes.createGroup(path)) { name.setError("請填寫尚未存在的分區名稱"); return; }
+            if(!store.createGroup(path)) { name.setError("請填寫尚未存在的分區名稱"); return; }
             dialog.dismiss(); created.accept(path);
         }));
         dialog.show();
     }
     private boolean matches(String name) { String value=name.toLowerCase(Locale.ROOT); for(String query:queries)if(value.contains(query))return true;return false; }
     private void refresh() {
-        palette.setChecked(Pref.getBool(R.string.pref_key_custom_language_color_by_scheme,false));
+        palette.setChecked(Pref.getBool(store.colorKey(),false));
         selected.clear(); candidates.clear();
-        for(CustomSchemes.Entry entry:scheme.entries) if(inActiveGroup(entry)) selected.add(entry);
+        for(CustomSchemes.Entry entry:scheme.entries) if(inActiveGroup(entry) && store.matchableLanguages().contains(entry.language())) selected.add(entry);
         for(String language:languages) if(matches(language)) candidates.add(language);
         updateHeading();
         String value = scheme.colors.getOrDefault(activeGroup == null ? "" : activeGroup, "");
@@ -161,7 +167,7 @@ public final class CustomLanguagePopup {
     private void updateHeading() {
         heading.setText((activeGroup==null?"全部分區":CustomSchemes.displayGroup(activeGroup))+"（"+selected.size()+"） "+(groupMenu!=null&&groupMenu.isShowing()?"▴":"▾"));
     }
-    private void save() { CustomSchemes.replaceCurrent(scheme); changed.run(); }
+    private void save() { store.replaceCurrent(scheme); changed.run(); }
     private int color(CustomSchemes.Entry entry) {
         String value=entry.color(),group=entry.group();
         while(value.isEmpty()) {
@@ -169,15 +175,15 @@ public final class CustomLanguagePopup {
             if(!value.isEmpty()||group.isEmpty()) break;
             group=end<0?"":group.substring(0,end);
         }
-        String label=DB.getLabelByLanguage(entry.language());
-        return value.isEmpty()?(label==null?0xffb71c1c:DB.getColor(label)):SchemeColorPicker.parse(value);
+        String label=store.label(entry.language());
+        return value.isEmpty()?(label==null?0xffb71c1c:store.defaultColor(label)):SchemeColorPicker.parse(value);
     }
     private void moveRecord(CustomSchemes.Entry entry) {
         closeForDialog();
         AutoCompleteTextView group=new AutoCompleteTextView(context);group.setSingleLine();group.setThreshold(0);
         group.setHint("分區名稱，留空為未分區");group.setText(entry.group().replace('／','-'));
         group.setAdapter(new ArrayAdapter<>(context,android.R.layout.simple_dropdown_item_1line,
-                CustomSchemes.groups().stream().map(CustomSchemes::displayGroup).toArray(String[]::new)));
+                store.groups().stream().map(CustomSchemes::displayGroup).toArray(String[]::new)));
         group.setOnClickListener(v->group.showDropDown());
         new AlertDialog.Builder(context).setTitle(entry.language()+" · 更換分區").setView(group)
                 .setNegativeButton("取消",null).setPositiveButton("儲存",(dialog,which)->{
@@ -216,7 +222,7 @@ public final class CustomLanguagePopup {
             row.name.setOnLongClickListener(v->{moveRecord(entry);return true;});row.swatch.setBackgroundColor(color(entry)); row.colorTouch.setContentDescription("設定 "+entry.language()+" 的顏色");
             row.colorTouch.setOnClickListener(v->{closeForDialog();SchemeColorPicker.show(context,entry.language()+" · 顏色",String.format(Locale.ROOT,"#%06X",color(entry)&0xffffff), "跟隨分區顏色", value->{
                 for(int i=0;i<scheme.entries.size();i++) if(scheme.entries.get(i).id().equals(entry.id())) scheme.entries.set(i,new CustomSchemes.Entry(entry.id(),entry.language(),entry.group(),value));
-                Pref.putBool(R.string.pref_key_custom_language_color_by_scheme,true); save(); refresh();
+                Pref.putBool(store.colorKey(),true); save(); refresh();
             });});
             row.handle.setOnTouchListener((v,event)-> { if(event.getActionMasked()==MotionEvent.ACTION_DOWN) drag.startDrag(row); return false; });
         }
@@ -234,8 +240,8 @@ public final class CustomLanguagePopup {
                 if(on&&!included) {
                     if (activeGroup == null) {
                         row.check.setChecked(false);
-                        LanguageGroupsDialog.show(context, language, () -> {
-                            scheme = CustomSchemes.current();
+                        LanguageGroupsDialog.show(context, store, language, () -> {
+                            scheme = store.current();
                             changed.run();
                             refresh();
                         });

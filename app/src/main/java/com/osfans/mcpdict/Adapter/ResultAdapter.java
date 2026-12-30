@@ -25,7 +25,6 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.text.Layout;
-import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -34,7 +33,6 @@ import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
-import android.text.style.TypefaceSpan;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -438,41 +436,49 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             MenuItem item;
             String hz = cursor.getString(COL_HZ);
             String lang = cursor.getString(COL_LANG);
-            String language = DB.getLanguageByLabel(lang);
-            item = menu.findItem(R.id.menu_item_goto_info);
-            item.setTitle(String.format(Objects.requireNonNull(item.getTitle()).toString(), language));
-            item.setOnMenuItemClickListener(i -> {
-                App.info(v.getContext(), lang);
-                return true;
-            });
-            item = menu.findItem(R.id.menu_item_custom_language);
-            LanguageGroupsDialog.bind(item, v.getContext(), language);
+            if (v == mViewLang) {
+                menu.removeGroup(R.id.reading);
+                menu.removeGroup(R.id.hz);
+                String language = DB.getLanguageByLabel(lang);
+                item = menu.findItem(R.id.menu_item_goto_info);
+                item.setTitle(String.format(Objects.requireNonNull(item.getTitle()).toString(), language));
+                item.setOnMenuItemClickListener(i -> {
+                    App.info(v.getContext(), lang);
+                    return true;
+                });
+                item = menu.findItem(R.id.menu_item_custom_language);
+                LanguageGroupsDialog.bind(item, v.getContext(), language);
+                item = menu.findItem(R.id.menu_item_copy_lang_all_readings);
+                item.setTitle(Pref.getString(R.string.copy_lang_all_readings, hz));
+                item.setOnMenuItemClickListener(i -> {
+                    int pos = cursor.getPosition();
+                    StringBuilder reading = new StringBuilder();
+                    reading.append(String.format("%s [%s]\n", hz, lang));
+                    for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
+                        String hz1 = cursor.getString(COL_HZ);
+                        String lang1 = cursor.getString(COL_LANG);
+                        if (!hz1.contentEquals(hz) || !lang1.contentEquals(lang)) continue;
+                        String ipa1 = cursor.getString(COL_IPA);
+                        String zs1 = cursor.getString(COL_ZS);
+                        if (!TextUtils.isEmpty(zs1)) zs1 = String.format("{%s}", DisplayHelper.formatJS(hz, zs1));
+                        reading.append(String.format("%s%s\n", DisplayHelper.getIPA(lang1, ipa1), zs1));
+                    }
+                    cursor.moveToPosition(pos);
+                    return App.copyText(reading.toString().trim());
+                });
+                showMenu(popupMenu);
+                return;
+            }
+
+            menu.removeGroup(R.id.lang);
             item = menu.findItem(R.id.menu_item_copy_lang_current_reading);
             item.setTitle(Pref.getString(R.string.copy_lang_current_reading, hz));
             String ipa = cursor.getString(COL_IPA);
+            String zs = cursor.getString(COL_ZS);
             item.setOnMenuItemClickListener(i -> {
-                String zs = cursor.getString(COL_ZS);
-                if (!TextUtils.isEmpty(zs)) zs = String.format("{%s}", DisplayHelper.formatJS(hz, zs));
-                String reading = String.format("[%s] %s %s%s", lang, hz, DisplayHelper.getIPA(lang, ipa), zs);
+                String note = TextUtils.isEmpty(zs) ? "" : String.format("{%s}", DisplayHelper.formatJS(hz, zs));
+                String reading = String.format("[%s] %s %s%s", lang, hz, DisplayHelper.getIPA(lang, ipa), note);
                 return App.copyText(reading);
-            });
-            item = menu.findItem(R.id.menu_item_copy_lang_all_readings);
-            item.setTitle(Pref.getString(R.string.copy_lang_all_readings, hz));
-            item.setOnMenuItemClickListener(i -> {
-                int pos = cursor.getPosition();
-                StringBuilder reading = new StringBuilder();
-                reading.append(String.format("%s [%s]\n", hz, lang));
-                for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
-                    String hz1 = cursor.getString(COL_HZ);
-                    String lang1 = cursor.getString(COL_LANG);
-                    if (!hz1.contentEquals(hz) || !lang1.contentEquals(lang)) continue;
-                    String ipa1 = cursor.getString(COL_IPA);
-                    String zs1 = cursor.getString(COL_ZS);
-                    if (!TextUtils.isEmpty(zs1)) zs1 = String.format("{%s}", DisplayHelper.formatJS(hz, zs1));
-                    reading.append(String.format("%s%s\n", DisplayHelper.getIPA(lang1, ipa1), zs1));
-                }
-                cursor.moveToPosition(pos);
-                return App.copyText(reading.toString().trim());
             });
             item = menu.findItem(R.id.menu_item_copy_readings);
             item.setTitle(Pref.getString(R.string.copy_readings, hz));
@@ -562,17 +568,11 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 }
                 return true;
             });
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                for (int i = 0; i < menu.size(); i++) {
-                    MenuItem item1 = menu.getItem(i);
-                    CharSequence title = item1.getTitle();
-                    if (!TextUtils.isEmpty(title)) {
-                        SpannableString span = new SpannableString(title);
-                        span.setSpan(new TypefaceSpan(FontUtil.getDictTypeface()), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        item1.setTitle(span);
-                    }
-                }
-            }
+            showMenu(popupMenu);
+        }
+
+        private void showMenu(PopupMenu popupMenu) {
+            FontUtil.setMenuTypeface(popupMenu.getMenu());
             popupMenu.show();
         }
     }

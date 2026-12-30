@@ -31,11 +31,11 @@ def executable(name):
     return result
 
 source = root / 'app/src/main/java/com/osfans/mcpdict'
-production = [source / 'custom' / (name + '.java') for name in ['CustomSchemes', 'PathTree', 'CustomResults', 'SchemeWorkbook']]
+production = [source / 'custom' / (name + '.java') for name in ['CustomSchemes', 'SchemeLinks', 'PathTree', 'CustomResults', 'SchemeWorkbook']]
 production.append(source / 'UI/ListReadings.java')
 with tempfile.TemporaryDirectory(prefix='mcpdict-custom-') as output:
     dependencies = os.pathsep.join([str(Path(args.json_jar).resolve()), str(Path(args.xml_jar).resolve())])
     subprocess.run([executable('javac'), '-encoding', 'UTF-8', '-cp', dependencies, '-d', output,
                     *map(str, production), *map(str, (here / 'src').rglob('*.java'))], check=True)
-    for check in sorted((here / 'src').glob('*Checks.java')):
-        subprocess.run([executable('java'), '-cp', output + os.pathsep + dependencies, check.stem], check=True)
+    for check in sorted((here / 'src').rglob('*Checks.java')):
+        subprocess.run([executable('java'), '-cp', output + os.pathsep + dependencies, '.'.join(check.relative_to(here / 'src').with_suffix('').parts)], check=True)

@@ -14,13 +14,13 @@ public final class SchemeColorPicker {
     public static int parse(String value) {
         try { return Color.parseColor(value); } catch (RuntimeException ignored) { return 0xffb71c1c; }
     }
-    public static void showOverall(Context context, String title, CustomSchemes.Scheme scheme, String group, Runnable saved) {
+    public static void showOverall(Context context, CustomSchemes.Store store, String title, CustomSchemes.Scheme scheme, String group, Runnable saved) {
         String key = group == null ? "" : group;
         show(context, title, scheme.colors.getOrDefault(key, ""), group == null ? "沿用音典原色" : "跟隨上級顏色", value -> {
             Consumer<Boolean> apply = reset -> {
                 CustomSchemes.applyOverallColor(scheme, group, value, reset);
-                CustomSchemes.replaceCurrent(scheme);
-                com.osfans.mcpdict.Util.Pref.putBool(com.osfans.mcpdict.R.string.pref_key_custom_language_color_by_scheme, true);
+                store.replaceCurrent(scheme);
+                com.osfans.mcpdict.Util.Pref.putBool(store.colorKey(), true);
                 saved.run();
             };
             if (!CustomSchemes.hasColorOverrides(scheme, group)) { apply.accept(false); return; }

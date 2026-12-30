@@ -20,6 +20,8 @@ import com.osfans.mcpdict.Adapter.PagerAdapter;
 import com.osfans.mcpdict.Favorite.FavoriteDialogs;
 import com.osfans.mcpdict.Favorite.FavoriteFragment;
 import com.osfans.mcpdict.Orth.Orthography;
+import com.osfans.mcpdict.UI.GuessHzFragment;
+import com.osfans.mcpdict.UI.GuessLangFragment;
 import com.osfans.mcpdict.UI.MapView;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.Favorite.UserDB;
@@ -35,6 +37,14 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private ViewPager2 mPager;
+    private Toolbar sectionToolbar;
+    private boolean showingFavorites;
+    private final OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            if (section() != null) closeSection();
+            else showHome();
+        }
+    };
     private PagerAdapter.PAGE requestedCatalog;
     private boolean dataReady;
     private IpaSpeechPlayer ipaSpeech;
@@ -51,6 +61,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         boolean inWordList = mPager != null && mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
+        menu.findItem(R.id.menu_item_favorite).setEnabled(dataReady);
+        menu.findItem(R.id.menu_item_yindian_games).setEnabled(dataReady);
         MenuItem wordList = menu.findItem(R.id.menu_item_wordlist);
         if (wordList != null) {
             wordList.setTitle(inWordList ? R.string.wordlist_back_to_dictionary : R.string.wordlist);
@@ -125,7 +137,7 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_item_favorite) {
-            if (mPager.getCurrentItem() != PagerAdapter.PAGE.FAVORITE.ordinal()) mPager.setCurrentItem(PagerAdapter.PAGE.FAVORITE.ordinal());
+            openSection(new FavoriteFragment());
             return true;
         }
         if (id == R.id.menu_item_wordlist) {
@@ -134,12 +146,8 @@ public class MainActivity extends AppCompatActivity {
             mPager.setCurrentItem(target.ordinal(), false);
             return true;
         }
-        if (id == R.id.menu_item_guess_hz) {
-            if (mPager.getCurrentItem() != PagerAdapter.PAGE.GUESS_HZ.ordinal()) mPager.setCurrentItem(PagerAdapter.PAGE.GUESS_HZ.ordinal());
-            return true;
-        }
-        if (id == R.id.menu_item_guess_lang) {
-            if (mPager.getCurrentItem() != PagerAdapter.PAGE.GUESS_LANG.ordinal()) mPager.setCurrentItem(PagerAdapter.PAGE.GUESS_LANG.ordinal());
+        if (id == R.id.menu_item_yindian_games) {
+            openSection(new GamesFragment());
             return true;
         }
         if (id == R.id.menu_item_yindian_tools) {
@@ -185,7 +193,9 @@ public class MainActivity extends AppCompatActivity {
             handler.post(() -> {
                 if (isDestroyed() || isFinishing()) return;
                 dataReady = true;
-                if (getCurrentFragment() instanceof HomeFragment home) home.refresh();
+                invalidateOptionsMenu();
+                if (getFragment(PagerAdapter.PAGE.HOME.ordinal()) instanceof HomeFragment home) home.refresh();
+                if (section() instanceof RefreshableFragment restored) restored.refresh();
                 if (getDictionaryFragment() != null && getDictionaryFragment().getView() != null) {
                     if (!TextUtils.isEmpty(query)) {
                         getDictionaryFragment().refresh(query.toString(), "");
@@ -203,26 +213,68 @@ public class MainActivity extends AppCompatActivity {
         setSupportActionBar(myToolbar);
         mPager = findViewById(R.id.pager);
         mPager.setUserInputEnabled(true);
-        OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
-            @Override public void handleOnBackPressed() { showHome(); }
-        };
+        sectionToolbar = findViewById(R.id.section_toolbar);
+        sectionToolbar.setNavigationOnClickListener(v -> closeSection());
         getOnBackPressedDispatcher().addCallback(this, backToHome);
+        getSupportFragmentManager().addOnBackStackChangedListener(this::updateSection);
         mPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override public void onPageSelected(int position) {
-                backToHome.setEnabled(position != PagerAdapter.PAGE.HOME.ordinal());
+                backToHome.setEnabled(section() != null || position != PagerAdapter.PAGE.HOME.ordinal());
                 invalidateOptionsMenu();
             }
         });
         initAdapter();
+        updateSection();
         // Text shared from another app still goes straight to the dictionary.
         if (!TextUtils.isEmpty(query)) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
     }
 
-    private void showHome() {
-        requestedCatalog = null;
+    private void hideKeyboard() {
         android.view.inputmethod.InputMethodManager keyboard =
                 getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(mPager.getWindowToken(), 0);
+    }
+
+    private Fragment section() {
+        return getSupportFragmentManager().findFragmentById(R.id.section_content);
+    }
+
+    // Leave the three pager fragments intact, including their current query and scroll position.
+    void openSection(Fragment screen) {
+        if (!dataReady || getSupportFragmentManager().isStateSaved()) return;
+        hideKeyboard();
+        getSupportFragmentManager().beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.section_content, screen)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void closeSection() {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        hideKeyboard();
+        getSupportFragmentManager().popBackStack();
+    }
+
+    private void updateSection() {
+        Fragment screen = section();
+        boolean open = screen != null;
+        findViewById(R.id.main_pages).setVisibility(open ? View.GONE : View.VISIBLE);
+        findViewById(R.id.section_panel).setVisibility(open ? View.VISIBLE : View.GONE);
+        backToHome.setEnabled(open || mPager.getCurrentItem() != PagerAdapter.PAGE.HOME.ordinal());
+        if (screen instanceof GamesFragment) sectionToolbar.setTitle(R.string.games_title);
+        else if (screen instanceof GuessHzFragment) sectionToolbar.setTitle(R.string.game_guess_hz);
+        else if (screen instanceof GuessLangFragment) sectionToolbar.setTitle(R.string.game_guess_lang);
+        else if (screen instanceof FavoriteFragment) sectionToolbar.setTitle(R.string.favorite_title);
+
+        if (showingFavorites && !open && getCurrentFragment() instanceof DictFragment dict)
+            dict.refreshFavoriteMarks();
+        showingFavorites = screen instanceof FavoriteFragment;
+    }
+
+    private void showHome() {
+        requestedCatalog = null;
+        hideKeyboard();
         RefreshableFragment current = getCurrentFragment();
         if (current instanceof DictFragment dict && !dict.isAtHome()) {
             dict.goHome();
@@ -235,7 +287,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    boolean isDataReady() {
+    public boolean isDataReady() {
         return dataReady;
     }
 
@@ -292,6 +344,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public RefreshableFragment getCurrentFragment() {
+        if (section() instanceof RefreshableFragment current) return current;
         return getFragment(mPager.getCurrentItem());
     }
 
@@ -300,7 +353,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public FavoriteFragment getFavoriteFragment() {
-        return (FavoriteFragment) getFragment(PagerAdapter.PAGE.FAVORITE.ordinal());
+        return section() instanceof FavoriteFragment favorite ? favorite : null;
     }
 
     public void refresh() {

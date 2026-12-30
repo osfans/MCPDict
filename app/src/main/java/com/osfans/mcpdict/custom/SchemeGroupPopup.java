@@ -10,8 +10,13 @@ import java.util.*;
 
 /** Group-only dropdown for the first selector. Schemes have their own activity. */
 public final class SchemeGroupPopup {
-    public static PopupWindow show(View anchor,Runnable changed){return new SchemeGroupPopup(anchor,changed,null).window;}
-    public static PopupWindow show(View anchor,Runnable changed,Runnable beforeDialog){return new SchemeGroupPopup(anchor,changed,beforeDialog).window;}
+    private final CustomSchemes.Store store;
+    public static PopupWindow show(View anchor, Runnable changed) {
+        return show(anchor, CustomSchemes.CHARACTERS, changed, null);
+    }
+    static PopupWindow show(View anchor, CustomSchemes.Store store, Runnable changed, Runnable beforeDialog) {
+        return new SchemeGroupPopup(anchor, store, changed, beforeDialog).window;
+    }
     private PopupWindow window;private final Runnable beforeDialog;
     private final Context context; private final Runnable changed;
     private final List<String> groups=new ArrayList<>();
@@ -20,14 +25,15 @@ public final class SchemeGroupPopup {
     private String movingSource,parentSelection;
     private ItemTouchHelper groupDrag;private String pendingBranch,pendingParent,pendingSibling;
     private int dp(int n){return SchemeColorPicker.dp(context,n);}
-    private SchemeGroupPopup(View anchor,Runnable changed,Runnable beforeDialog){
+    private SchemeGroupPopup(View anchor, CustomSchemes.Store store, Runnable changed, Runnable beforeDialog){
+        this.store = store;
         context=anchor.getContext();this.changed=changed;this.beforeDialog=beforeDialog;
         LinearLayout root=column();root.setPadding(dp(8),dp(4),dp(8),dp(4));
         android.util.TypedValue color=new android.util.TypedValue();context.getTheme().resolveAttribute(android.R.attr.colorBackground,color,true);root.setBackgroundColor(color.data);
-        allGroups=new TextView(context);allGroups.setText("全部分區（"+CustomSchemes.languageCount("")+"）");allGroups.setTextSize(14);allGroups.setGravity(Gravity.CENTER_VERTICAL);allGroups.setPadding(dp(8),0,0,0);
+        allGroups=new TextView(context);allGroups.setText("全部分區（"+store.languageCount("")+"）");allGroups.setTextSize(14);allGroups.setGravity(Gravity.CENTER_VERTICAL);allGroups.setPadding(dp(8),0,0,0);
         root.addView(allGroups,new LinearLayout.LayoutParams(-1,dp(36)));allGroups.setOnClickListener(v->{
             if(movingSource!=null){parentSelection="";refresh();return;}
-            CustomSchemes.setScope("");refresh();changed.run();
+            store.setScope("");refresh();changed.run();
         });
         RecyclerView groupList=list(root,groupRows);groupDrag=attach(groupList,groupRows);
         LinearLayout actions=new LinearLayout(context);root.addView(actions,new LinearLayout.LayoutParams(-1,dp(36)));
@@ -35,7 +41,7 @@ public final class SchemeGroupPopup {
         actions.addView(add,actionParams(1));actions.addView(renameGroup,actionParams(1));actions.addView(moveGroup,actionParams(1));actions.addView(deleteGroup,actionParams(1));
         add.setOnClickListener(v->{
             if(movingSource!=null){finishMoveMode();return;}
-            closeForDialog();CustomLanguagePopup.promptGroup(context,name->{refresh();changed.run();});
+            closeForDialog();CustomLanguagePopup.promptGroup(context,store,name->{refresh();changed.run();});
         });
         renameGroup.setOnClickListener(v->{
             if(movingSource==null){rename();return;}
@@ -85,10 +91,10 @@ public final class SchemeGroupPopup {
     }
     private void refresh(){
         boolean moving=movingSource!=null;
-        allGroups.setText(moving?"頂層（不設父分區）":"全部分區（"+CustomSchemes.languageCount("")+"）");
-        groups.clear();groups.addAll(CustomSchemes.groups());
-        selectionBackground(allGroups,moving?"".equals(parentSelection):CustomSchemes.scope().isEmpty());groupRows.notifyDataSetChanged();
-        boolean selected=groups.contains(CustomSchemes.scope());
+        allGroups.setText(moving?"頂層（不設父分區）":"全部分區（"+store.languageCount("")+"）");
+        groups.clear();groups.addAll(store.groups());
+        selectionBackground(allGroups,moving?"".equals(parentSelection):store.scope().isEmpty());groupRows.notifyDataSetChanged();
+        boolean selected=groups.contains(store.scope());
         addGroup.setText(moving?"取消移動":"新建分區");renameGroup.setText(moving?"提升一級":"改名");
         moveGroup.setText(moving?"確定移動":"移動");deleteGroup.setText(moving?"設為頂層":"刪除");
         renameGroup.setEnabled(moving?!CustomSchemes.parentGroup(movingSource).isEmpty():selected);
@@ -97,22 +103,22 @@ public final class SchemeGroupPopup {
     private void finishMoveMode(){movingSource=null;parentSelection=null;refresh();}
     private void rename(){
         closeForDialog();
-        String old=CustomSchemes.scope();EditText name=new EditText(context);name.setSingleLine();name.setText(CustomSchemes.displayGroup(old));name.selectAll();
+        String old=store.scope();EditText name=new EditText(context);name.setSingleLine();name.setText(CustomSchemes.displayGroup(old));name.selectAll();
         AlertDialog dialog=new AlertDialog.Builder(context).setTitle("分區改名").setView(name).setNegativeButton("取消",null).setPositiveButton("儲存",null).create();
         dialog.setOnShowListener(x->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
-            if(!CustomSchemes.renameGroup(old,name.getText().toString().trim())){name.setError("名稱空白、重複或與既有分區衝突");return;}dialog.dismiss();refresh();changed.run();
+            if(!store.renameGroup(old,name.getText().toString().trim())){name.setError("名稱空白、重複或與既有分區衝突");return;}dialog.dismiss();refresh();changed.run();
         }));dialog.show();
     }
-    private void delete(){closeForDialog();String name=CustomSchemes.scope();new AlertDialog.Builder(context).setTitle("刪除分區")
-        .setMessage("刪除分區「"+CustomSchemes.displayGroup(name)+"」及其子分區內的語言選擇？")
-        .setNegativeButton("取消",null).setPositiveButton("刪除",(d,w)->{CustomSchemes.deleteGroup(name);refresh();changed.run();}).show();}
+    private void delete(){closeForDialog();String name=store.scope();new AlertDialog.Builder(context).setTitle("刪除分區")
+        .setMessage("刪除分區「"+CustomSchemes.displayGroup(name)+"」及其子分區內的語言選擇？"+(store.current().linked()?"\n另一表的對應選擇也會移除，專屬語言仍保留。":""))
+        .setNegativeButton("取消",null).setPositiveButton("刪除",(d,w)->{store.deleteGroup(name);refresh();changed.run();}).show();}
     private void move(){
-        String source=CustomSchemes.scope();if(!groups.contains(source))return;
+        String source=store.scope();if(!groups.contains(source))return;
         movingSource=source;parentSelection=CustomSchemes.parentGroup(source);
         refresh();
     }
     private void moveTo(String source,String parent){
-        if(!CustomSchemes.reparentGroup(source,parent)){
+        if(!store.reparentGroup(source,parent)){
             Toast.makeText(context,"無法移動：目標已有同名分區或形成循環",Toast.LENGTH_SHORT).show();return;
         }
         movingSource=null;parentSelection=null;refresh();changed.run();
@@ -148,10 +154,10 @@ public final class SchemeGroupPopup {
                     try {
                         boolean moved;
                         if(sibling!=null){
-                            List<String> order=new ArrayList<>(CustomSchemes.groups());
+                            List<String> order=new ArrayList<>(store.groups());
                             moved=CustomSchemes.moveGroupBranch(order,order.indexOf(branch),order.indexOf(sibling));
-                            if(moved)CustomSchemes.reorderGroups(order);
-                        }else moved=CustomSchemes.reparentGroup(branch,parent);
+                            if(moved)store.reorderGroups(order);
+                        }else moved=store.reparentGroup(branch,parent);
                         if(!moved)Toast.makeText(context,"無法移動：目標已有同名分區或形成循環",Toast.LENGTH_SHORT).show();
                     }catch(IllegalArgumentException error){Toast.makeText(context,"分區清單已改變，請重新選擇目標",Toast.LENGTH_SHORT).show();}
                     refresh();changed.run();
@@ -177,24 +183,24 @@ public final class SchemeGroupPopup {
         public void onBindViewHolder(Row row,int position) {
             String value=names().get(position);
             int split=value.lastIndexOf('／');
-            row.name.setText(value.substring(split+1)+"（"+CustomSchemes.languageCount(value)+"）");
+            row.name.setText(value.substring(split+1)+"（"+store.languageCount(value)+"）");
             int depth=value.split("／").length-1;
             row.itemView.setPadding(dp(Math.min(depth,6)*12),0,0,0);
             row.name.setTextSize(Math.max(10,14-depth));
             row.name.setContentDescription(CustomSchemes.displayGroup(value));
             boolean allowed=movingSource==null||(!value.equals(movingSource)&&!value.startsWith(movingSource+"／"));
             row.itemView.setAlpha(allowed?1f:.35f);row.handle.setEnabled(movingSource==null);
-            selectionBackground(row.itemView,value.equals(movingSource==null?CustomSchemes.scope():parentSelection));
+            selectionBackground(row.itemView,value.equals(movingSource==null?store.scope():parentSelection));
             row.itemView.setFocusable(true);
             row.itemView.setContentDescription("分區："+(CustomSchemes.displayGroup(value)));
             row.itemView.setOnClickListener(v->{
                 if(!allowed)return;
                 if(movingSource!=null){parentSelection=CustomSchemes.normalizeGroup(value);refresh();return;}
-                CustomSchemes.setScope(value);
+                store.setScope(value);
                 refresh(); changed.run();
             });
             row.name.setOnClickListener(v->row.itemView.performClick());
-            row.name.setOnLongClickListener(v->{if(movingSource!=null)return false;CustomSchemes.setScope(value);refresh();changed.run();move();return true;});
+            row.name.setOnLongClickListener(v->{if(movingSource!=null)return false;store.setScope(value);refresh();changed.run();move();return true;});
             row.handle.setContentDescription("按住拖動調整同級順序；更換父分區請選擇移動");
             row.handle.setOnTouchListener((v,event)->{ if(movingSource==null&&event.getActionMasked()==MotionEvent.ACTION_DOWN) groupDrag.startDrag(row); return false; });
         }

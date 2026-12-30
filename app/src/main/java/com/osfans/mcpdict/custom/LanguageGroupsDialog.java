@@ -19,6 +19,7 @@ import static com.osfans.mcpdict.custom.GroupTreePopup.dp;
 
 /** A draft lives only as long as the dialog. Cancelling also discards any new groups. */
 public final class LanguageGroupsDialog {
+    private final CustomSchemes.Store store;
     private final Context context;
     private final String language;
     private final String scheme;
@@ -44,15 +45,20 @@ public final class LanguageGroupsDialog {
     }
 
     public static void bind(android.view.MenuItem item, Context context, String language) {
+        bind(item, context, CustomSchemes.CHARACTERS, language);
+    }
+
+    public static void bind(android.view.MenuItem item, Context context, CustomSchemes.Store store, String language) {
         if (TextUtils.isEmpty(language)) {
             item.setVisible(false);
             return;
         }
-        if (!CustomSchemes.languageGroups(CustomSchemes.current(), language).isEmpty())
+        if (!CustomSchemes.languageGroups(store.current(), language).isEmpty())
             item.setTitle("調整自選分區（加入／移出）");
         item.setOnMenuItemClickListener(action -> {
-            show(context, language, () -> {
+            show(context, store, language, () -> {
                 if (context instanceof MainActivity activity) {
+                    if (store.words) { activity.refresh(); return; }
                     DictFragment fragment = activity.getDictionaryFragment();
                     if (fragment != null && fragment.isAdded()) fragment.customChanged();
                 }
@@ -61,23 +67,24 @@ public final class LanguageGroupsDialog {
         });
     }
 
-    static void show(Context context, String language, Runnable changed) {
-        new LanguageGroupsDialog(context, language, changed);
+    static void show(Context context, CustomSchemes.Store store, String language, Runnable changed) {
+        new LanguageGroupsDialog(context, store, language, changed);
     }
 
-    private LanguageGroupsDialog(Context context, String language, Runnable changed) {
+    private LanguageGroupsDialog(Context context, CustomSchemes.Store store, String language, Runnable changed) {
+        this.store = store;
         this.context = context;
         this.language = language;
         this.changed = changed;
-        CustomSchemes.Scheme current = CustomSchemes.current();
+        CustomSchemes.Scheme current = store.current();
         scheme = current.name;
         original = CustomSchemes.languageGroups(current, language);
         checked = new LinkedHashSet<>(original);
-        paths = new ArrayList<>(CustomSchemes.groups());
+        paths = new ArrayList<>(store.groups());
         for (String path : original) if (!paths.contains(path)) paths.add(path);
         // The old fallback remains an explicit option. Opening the dialog never creates it.
         if (!paths.contains("未分區")) paths.add("未分區");
-        String scope = CustomSchemes.scope();
+        String scope = store.scope();
         Set<String> reveal = new LinkedHashSet<>(checked);
         if (paths.contains(scope)) reveal.add(scope);
         tree = new PathTree('／', paths, reveal);
@@ -115,7 +122,7 @@ public final class LanguageGroupsDialog {
 
     private void update() {
         rows.notifyDataSetChanged();
-        summary.setText(scheme + " · 已選 " + checked.size() + " 個分區（可多選）");
+        summary.setText(store.title() + " · " + scheme + " · 已選 " + checked.size() + " 個分區（可多選）");
         Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         save.setEnabled(!checked.equals(original));
         if (!original.isEmpty()) save.setText(checked.isEmpty() ? "移出自選" : "儲存");
@@ -166,7 +173,7 @@ public final class LanguageGroupsDialog {
     }
 
     private void save() {
-        if (!CustomSchemes.setLanguageGroups(scheme, language, checked)) {
+        if (!store.setLanguageGroups(scheme, language, checked)) {
             Toast.makeText(context, "方案已變更，請重新選擇", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
             return;

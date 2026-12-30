@@ -74,6 +74,10 @@ public class GuessLangFragment extends Fragment implements RefreshableFragment {
 
     @Override
     public void refresh() {
+        // A restored screen can be created before the dictionary is ready.
+        if (adapterProvince == null || adapterDivision == null || DB.FQ == null) return;
+        if (adapterProvince.getCount() == 1) adapterProvince.addAll(DB.getArrays(DB.PROVINCE));
+        if (adapterDivision.getCount() == 1) adapterDivision.addAll(DB.getDivisions());
     }
 
     private void append(String s) {
@@ -248,14 +252,13 @@ public class GuessLangFragment extends Fragment implements RefreshableFragment {
         spinnerProvinces = selfView.findViewById(R.id.spinner_provinces);
         adapterProvince = new StringArrayAdapter(requireActivity());
         adapterProvince.add(Pref.getString(R.string.province));
-        adapterProvince.addAll(DB.getArrays(DB.PROVINCE));
         spinnerProvinces.setAdapter(adapterProvince);
 
         spinnerDivisions = selfView.findViewById(R.id.spinner_divisions);
         adapterDivision = new DivisionAdapter(requireActivity());
         adapterDivision.add(Pref.getString(R.string.division));
-        adapterDivision.addAll(DB.getDivisions());
         spinnerDivisions.setAdapter(adapterDivision);
+        refresh();
 
         hintDirection = Pref.getBool(R.string.pref_key_hint_direction, true);
         hintDistance = Pref.getBool(R.string.pref_key_hint_distance, true);

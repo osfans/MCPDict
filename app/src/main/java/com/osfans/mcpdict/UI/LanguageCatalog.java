@@ -9,13 +9,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.Filter;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.SearchView;
 import androidx.core.widget.TextViewCompat;
 
 import com.osfans.mcpdict.DB;
@@ -23,11 +21,9 @@ import com.osfans.mcpdict.DB.CatalogEntry;
 import com.osfans.mcpdict.wordlist.WordDB;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.FontUtil;
-import com.osfans.mcpdict.Util.OpenCC;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Locale;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -41,8 +37,7 @@ public class LanguageCatalog extends LinearLayout {
     private final View header;
     private final ListView list;
     private final Rows adapter = new Rows();
-    private final SearchView search;
-    private CatalogFilter filter;
+    private List<CatalogEntry> originalOrder;
     private List<CatalogEntry> entries;
     private int[] headings;
     private TextView[] columns;
@@ -53,34 +48,15 @@ public class LanguageCatalog extends LinearLayout {
         super(context, attrs);
         setOrientation(VERTICAL);
         setFocusableInTouchMode(true);
-        // Keep the editable header out of the recycled rows so filtering cannot scroll it away.
         header = LayoutInflater.from(context).inflate(R.layout.catalog_header, this, false);
         addView(header);
         list = new ListView(context);
         list.setDividerHeight(Math.max(1, Math.round(getResources().getDisplayMetrics().density * .5f)));
         addView(list, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
-        search = header.findViewById(R.id.catalog_search);
-        // In the horizontal search frame, the last child sits after the text and clear button.
-        View magnifier = search.findViewById(androidx.appcompat.R.id.search_mag_icon);
-        if (magnifier != null) magnifier.bringToFront();
-        TextView input = search.findViewById(androidx.appcompat.R.id.search_src_text);
-        input.setTextSize(14);
-        input.setContentDescription(context.getString(R.string.catalog_search_hint));
-        search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override public boolean onQueryTextChange(String value) {
-                if (filter != null) filter.filter(value);
-                return true;
-            }
-
-            @Override public boolean onQueryTextSubmit(String value) {
-                search.clearFocus();
-                return true;
-            }
-        });
     }
 
     public void bind(boolean words, String version, List<CatalogEntry> rows, Consumer<CatalogEntry> open) {
-        filter = new CatalogFilter(rows);
+        originalOrder = rows;
         entries = new ArrayList<>(rows);
         headings = words ? WORD_HEADERS : CHAR_HEADERS;
         TextView stats = header.findViewById(R.id.catalog_stats);
@@ -95,7 +71,6 @@ public class LanguageCatalog extends LinearLayout {
         updateHeadings();
         list.setAdapter(adapter);
         header.findViewById(R.id.catalog_empty).setVisibility(entries.isEmpty() ? VISIBLE : GONE);
-        if (search.getQuery().length() > 0) filter.filter(search.getQuery());
         list.setOnItemClickListener((parent, view, position, id) -> {
             if (parent.getItemAtPosition(position) instanceof CatalogEntry entry) open.accept(entry);
         });
@@ -118,68 +93,19 @@ public class LanguageCatalog extends LinearLayout {
     }
 
     public boolean isAtStart() {
-        return getVisibility() == VISIBLE && search.getQuery().length() == 0
-                && sortColumn == 1 && descending && !list.canScrollVertically(-1);
+        return getVisibility() == VISIBLE && sortColumn == 1 && descending && !list.canScrollVertically(-1);
     }
 
-    public void resetSearch() {
-        search.clearFocus();
+    public void resetOrderAndScroll() {
         if (isBound() && (sortColumn != 1 || !descending)) {
             sortColumn = 1;
             descending = true;
+            // Preserve the database order for entries sharing the same date.
+            entries = new ArrayList<>(originalOrder);
             updateHeadings();
-            // Rebuild from source to restore the original order for rows with equal dates.
-            if (search.getQuery().length() == 0) filter.filter("");
+            adapter.notifyDataSetChanged();
         }
-        search.setQuery("", false);
         list.setSelection(0);
-    }
-
-    // Convert the query once off the UI thread. Sorting never mutates this source list.
-    private final class CatalogFilter extends Filter {
-        private final List<CatalogEntry> source;
-
-        CatalogFilter(List<CatalogEntry> rows) {
-            source = rows;
-        }
-
-        @Override protected FilterResults performFiltering(CharSequence constraint) {
-            String query = constraint.toString().trim().toLowerCase(Locale.ROOT);
-            List<CatalogEntry> matches = new ArrayList<>();
-            if (query.isEmpty()) {
-                matches.addAll(source);
-            } else {
-                String[] variants;
-                if (query.codePoints().anyMatch(Character::isIdeographic)) {
-                    OpenCC.initOpenCC();
-                    variants = new String[]{query, OpenCC.convert(query, "s2t"), OpenCC.convert(query, "t2s")};
-                } else {
-                    variants = new String[]{query};
-                }
-                for (CatalogEntry row : source) {
-                    String name = row.name() == null ? "" : row.name().toLowerCase(Locale.ROOT);
-                    String label = row.label() == null ? "" : row.label().toLowerCase(Locale.ROOT);
-                    for (String variant : variants) {
-                        if (!variant.isEmpty() && (name.contains(variant) || label.contains(variant))) {
-                            matches.add(row);
-                            break;
-                        }
-                    }
-                }
-            }
-            FilterResults result = new FilterResults();
-            result.values = matches;
-            result.count = matches.size();
-            return result;
-        }
-
-        @Override @SuppressWarnings("unchecked")
-        protected void publishResults(CharSequence constraint, FilterResults result) {
-            if (this != filter || !TextUtils.equals(search.getQuery(), constraint) || result.values == null) return;
-            entries = (List<CatalogEntry>) result.values;
-            header.findViewById(R.id.catalog_empty).setVisibility(entries.isEmpty() ? VISIBLE : GONE);
-            applyOrder();
-        }
     }
 
     private TextView[] prepareCells(View row, boolean isHeader) {
@@ -190,6 +116,7 @@ public class LanguageCatalog extends LinearLayout {
             cell.setVisibility(i < cells.length ? VISIBLE : GONE);
             if (i >= cells.length) continue;
             cells[i] = cell;
+            if (words) ((LinearLayout.LayoutParams) cell.getLayoutParams()).weight = 1f;
             if (isHeader) {
                 int column = i;
                 cell.setTypeface(cell.getTypeface(), Typeface.BOLD);
@@ -197,16 +124,16 @@ public class LanguageCatalog extends LinearLayout {
                 cell.setMinHeight(Math.round(34 * getResources().getDisplayMetrics().density));
                 cell.setMaxLines(i == 5 ? 2 : 1);
                 TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        cell, 10, words ? 14 : 12, 1, TypedValue.COMPLEX_UNIT_SP);
+                        cell, 10, 12, 1, TypedValue.COMPLEX_UNIT_SP);
             } else if (i == 0) {
                 FontUtil.setTypeface(cell);
                 cell.setTextColor(getContext().getColor(R.color.accent));
-                cell.setTextSize(words ? 16 : 14);
+                cell.setTextSize(14);
             } else {
                 if (i == 1) cell.setAlpha(.78f);
                 cell.setMaxLines(2);
                 TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                        cell, 11, words ? 14 : (i == 1 ? 12 : 13), 1, TypedValue.COMPLEX_UNIT_SP);
+                        cell, 11, i == 1 ? 12 : 13, 1, TypedValue.COMPLEX_UNIT_SP);
             }
         }
         return cells;
@@ -235,11 +162,6 @@ public class LanguageCatalog extends LinearLayout {
         descending = column != sortColumn || !descending;
         sortColumn = column;
         updateHeadings();
-        applyOrder();
-    }
-
-    private void applyOrder() {
-        int column = sortColumn;
         Comparator<CatalogEntry> order = column < 2
                 ? Comparator.comparing(e -> value(e, column), Comparator.nullsFirst(Comparator.naturalOrder()))
                 : Comparator.comparingInt(e -> {

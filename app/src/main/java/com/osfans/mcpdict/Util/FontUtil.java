@@ -9,7 +9,12 @@ import android.graphics.fonts.Font;
 import android.graphics.fonts.FontFamily;
 import android.graphics.fonts.SystemFonts;
 import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.TypefaceSpan;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.TextView;
 
 import com.osfans.mcpdict.R;
@@ -242,6 +247,19 @@ public class FontUtil {
         String locale = Pref.getStr(R.string.pref_key_locale);
         if (!TextUtils.isEmpty(locale) && locale.contentEquals("zh-cn")) return "";
         return "ss12";
+    }
+
+    public static void setMenuTypeface(Menu menu) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
+        Typeface face = getDictTypeface();
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            CharSequence title = item.getTitle();
+            if (TextUtils.isEmpty(title)) continue;
+            SpannableString span = new SpannableString(title);
+            span.setSpan(new TypefaceSpan(face), 0, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            item.setTitle(span);
+        }
     }
 
     public static void setTypeface(TextView tv) {

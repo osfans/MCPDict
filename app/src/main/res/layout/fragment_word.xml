@@ -43,33 +43,7 @@
                 <Spinner android:id="@+id/spinner_area_level" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:entries="@array/entries_area_level" />
 
             </LinearLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/layout_custom" android:layout_width="match_parent" android:layout_height="wrap_content">
-
-                <LinearLayout android:id="@+id/layout_custom_scheme_actions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
-
-                    <Spinner android:id="@+id/spinner_custom_scheme" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
-
-                    <Button android:id="@+id/button_custom_scheme_new" style="@style/Widget.AppCompat.Button.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?attr/selectableItemBackgroundBorderless" android:text="@string/custom_scheme_new" />
-
-                    <Button android:id="@+id/button_custom_scheme_rename" style="@style/Widget.AppCompat.Button.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?attr/selectableItemBackgroundBorderless" android:text="@string/custom_scheme_rename" />
-
-                    <Button android:id="@+id/button_custom_scheme_delete" style="@style/Widget.AppCompat.Button.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?attr/selectableItemBackgroundBorderless" android:text="@string/custom_scheme_delete" />
-
-                </LinearLayout>
-
-                <AutoCompleteTextView android:id="@+id/text_custom_lang" android:layout_width="0dp" android:layout_height="wrap_content" android:completionThreshold="0" android:hint="@string/custom_languages" android:singleLine="true" android:textSize="@dimen/text_size" android:paddingStart="0dp" android:paddingEnd="@dimen/button_icon_size" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toStartOf="@id/layout_custom_checkboxes" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/layout_custom_scheme_actions" />
-
-                <ImageButton android:id="@+id/button_custom_lang_clear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_spinner_caret" app:layout_constraintBottom_toBottomOf="@id/text_custom_lang" app:layout_constraintEnd_toEndOf="@id/text_custom_lang" app:layout_constraintTop_toTopOf="@id/text_custom_lang" />
-
-                <LinearLayout android:id="@+id/layout_custom_checkboxes" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toEndOf="@id/text_custom_lang" app:layout_constraintTop_toTopOf="@id/text_custom_lang">
-
-                    <Spinner android:id="@+id/spinner_custom_scope" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-
-                    <CheckBox android:id="@+id/checkBox_color_by_scheme" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/custom_language_color_by_scheme" />
-
-                </LinearLayout>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
+            <include layout="@layout/custom_scheme_bar" />
 
             <LinearLayout android:id="@+id/layout_division" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
 

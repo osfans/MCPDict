@@ -1,6 +1,6 @@
 package com.osfans.mcpdict.wordlist;
 
-import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -11,8 +11,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.AutoCompleteTextView;
-import android.widget.CheckBox;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -27,6 +25,10 @@ import androidx.fragment.app.Fragment;
 
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.MainActivity;
+import com.osfans.mcpdict.custom.CustomSchemes;
+import com.osfans.mcpdict.custom.CustomSchemesActivity;
+import com.osfans.mcpdict.custom.CustomLanguagePopup;
+import com.osfans.mcpdict.custom.GroupTreePopup;
 import com.osfans.mcpdict.Adapter.PagerAdapter;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Adapter.DivisionAdapter;
@@ -36,8 +38,6 @@ import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.UI.SearchView;
 import com.osfans.mcpdict.Util.Pref;
 
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -55,13 +55,13 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private SearchView searchView;
     private Spinner searchType;
     private View languageRequired;
-    private AutoCompleteTextView acSearchLang,acCustomLang;
+    private AutoCompleteTextView acSearchLang;
     private LinearLayout layoutFilters;
     private WordResultFragment fragmentResult;
-    private Spinner spinnerFilters,spinnerProvinces,spinnerAreaLevel,spinnerDivisions,spinnerRecommend,spinnerEditor,spinnerCustomScheme,spinnerCustomScope;
-    private StringArrayAdapter adapterProvince,adapterRecommend,adapterEditor,adapterCustomScheme;
-    private DivisionAdapter adapterDivision,adapterCustomScope;
-    private WordMultiLanguageAdapter customLanguageAdapter;
+    private Spinner spinnerFilters,spinnerProvinces,spinnerAreaLevel,spinnerDivisions,spinnerRecommend,spinnerEditor;
+    private StringArrayAdapter adapterProvince,adapterRecommend,adapterEditor;
+    private DivisionAdapter adapterDivision;
+    private static final CustomSchemes.Store schemes = CustomSchemes.WORDS;
 
     @Override public View onCreateView(@NonNull LayoutInflater inflater,ViewGroup container,Bundle state){
 
@@ -142,23 +142,23 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         spinnerEditor=selfView.findViewById(R.id.spinner_editor); adapterEditor=new StringArrayAdapter(requireActivity()); spinnerEditor.setAdapter(adapterEditor);
         spinnerEditor.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){ public void onItemSelected(AdapterView<?>p,View v,int pos,long id){ String x=Objects.toString(adapterEditor.getItem(pos),""); Pref.putStr(R.string.pref_key_word_editor,pos==0?"":x); refresh(); } public void onNothingSelected(AdapterView<?>p){} });
 
-        acCustomLang=selfView.findViewById(R.id.text_custom_lang); customLanguageAdapter=new WordMultiLanguageAdapter(requireContext());
-        customLanguageAdapter.setOnItemClickListener(v->{ updateCustomLanguage(((TextView)v).getText().toString()); }); acCustomLang.setAdapter(customLanguageAdapter);
-        acCustomLang.setOnFocusChangeListener((v,b)->{ AutoCompleteTextView t=(AutoCompleteTextView)v; if(b)t.showDropDown(); else t.setText(""); });
-        selfView.findViewById(R.id.button_custom_lang_clear).setOnClickListener(v->{ acCustomLang.setText(""); acCustomLang.requestFocus(); });
-
-        spinnerCustomScheme=selfView.findViewById(R.id.spinner_custom_scheme); adapterCustomScheme=new StringArrayAdapter(requireActivity()); spinnerCustomScheme.setAdapter(adapterCustomScheme);
-        spinnerCustomScheme.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){ public void onItemSelected(AdapterView<?>p,View v,int pos,long id){ String scheme=Objects.toString(adapterCustomScheme.getItem(pos),""); if(!TextUtils.isEmpty(scheme)&&!scheme.equals(WordPrefs.getCurrentCustomLanguageSchemeName())){ WordPrefs.setCurrentCustomLanguageSchemeName(scheme); acCustomLang.setHint(WordPrefs.getCustomLanguageSummary()); if(currentFilter()==FILTER.CUSTOM)refresh(); } } public void onNothingSelected(AdapterView<?>p){} });
-
-        spinnerCustomScope=selfView.findViewById(R.id.spinner_custom_scope); adapterCustomScope=new DivisionAdapter(requireActivity()); spinnerCustomScope.setAdapter(adapterCustomScope);
-        spinnerCustomScope.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){ public void onItemSelected(AdapterView<?>p,View v,int pos,long id){ String scope=pos==0?"ALL":pos==1?"":Objects.toString(adapterCustomScope.getItem(pos),""); WordPrefs.setCustomLanguageSchemeScope(scope); if(currentFilter()==FILTER.CUSTOM)refresh(); } public void onNothingSelected(AdapterView<?>p){} });
-
-        CheckBox color=selfView.findViewById(R.id.checkBox_color_by_scheme); color.setChecked(Pref.getBool(R.string.word_scheme_colors,false));
-        color.setOnCheckedChangeListener((b,checked)->{ Pref.putBool(R.string.word_scheme_colors,checked); customLanguageAdapter.notifyDataSetChanged(); if(currentFilter()==FILTER.CUSTOM)refresh(); });
-
-        selfView.findViewById(R.id.button_custom_scheme_new).setOnClickListener(v->showSchemeNameDialog(R.string.custom_scheme_new,"",name->{ if(WordPrefs.createCustomLanguageScheme(name)){refreshCustomSchemes();Toast.makeText(requireContext(),Pref.getString(R.string.custom_scheme_new_done,name),Toast.LENGTH_SHORT).show();}else Toast.makeText(requireContext(),R.string.custom_scheme_name_exists,Toast.LENGTH_SHORT).show(); }));
-        selfView.findViewById(R.id.button_custom_scheme_rename).setOnClickListener(v->showSchemeNameDialog(R.string.custom_scheme_rename,WordPrefs.getCurrentCustomLanguageSchemeName(),name->{ if(WordPrefs.renameCurrentCustomLanguageScheme(name)){refreshCustomSchemes();Toast.makeText(requireContext(),Pref.getString(R.string.custom_scheme_rename_done,name),Toast.LENGTH_SHORT).show();}else Toast.makeText(requireContext(),R.string.custom_scheme_name_exists,Toast.LENGTH_SHORT).show(); }));
-        selfView.findViewById(R.id.button_custom_scheme_delete).setOnClickListener(v->{ if(WordPrefs.getCustomLanguageSchemeNames().length<=1){Toast.makeText(requireContext(),R.string.custom_scheme_delete_last,Toast.LENGTH_SHORT).show();return;} String old=WordPrefs.getCurrentCustomLanguageSchemeName(); new AlertDialog.Builder(requireContext()).setTitle(R.string.custom_scheme_delete).setMessage(Pref.getString(R.string.custom_scheme_delete_confirm,old)).setPositiveButton(R.string.ok,(d,w)->{if(WordPrefs.deleteCurrentCustomLanguageScheme()){refreshCustomSchemes();Toast.makeText(requireContext(),Pref.getString(R.string.custom_scheme_delete_done,old),Toast.LENGTH_SHORT).show();}}).setNegativeButton(R.string.cancel,null).show(); });
+        // Word queries already return each word row once, including multi-group selections.
+        selfView.findViewById(R.id.checkbox_custom_deduplicate).setVisibility(View.GONE);
+        selfView.findViewById(R.id.text_custom_count).setOnClickListener(anchor ->
+                CustomLanguagePopup.show(anchor, schemes, this::customChanged));
+        selfView.findViewById(R.id.spinner_custom_scheme).setOnClickListener(anchor ->
+                startActivity(new Intent(requireContext(), CustomSchemesActivity.class)
+                        .putExtra(CustomSchemesActivity.EXTRA_WORDS, true)));
+        selfView.findViewById(R.id.button_custom_group).setOnClickListener(anchor -> {
+            java.util.List<String> paths = new java.util.ArrayList<>();
+            paths.add("");
+            paths.add(CustomSchemes.ALL_SCOPE);
+            paths.addAll(schemes.groups());
+            GroupTreePopup.show(anchor, paths, schemes.scope(), '／', "全部分區", scope -> {
+                schemes.setScope(scope);
+                customChanged();
+            });
+        });
 
         selfView.findViewById(R.id.button_hz_option).setOnClickListener(this::showWordOptions);
         fragmentResult=(WordResultFragment)getChildFragmentManager().findFragmentById(R.id.fragment_search_result);
@@ -212,11 +212,21 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     }
     private void fill(StringArrayAdapter a,String head,String[] values,String selected,Spinner s){ a.clear();a.add(head);a.addAll(values);int i=a.getPosition(selected);s.setSelection(i<0?0:i); }
 
-    public void updateCustomLanguage(String lang){ WordPrefs.putCustomLanguage(lang);acCustomLang.setHint(WordPrefs.getCustomLanguageSummary());if(currentFilter()==FILTER.CUSTOM)refresh(); }
-    private void refreshCustomSchemes(){ adapterCustomScheme.clear();adapterCustomScheme.addAll(WordPrefs.getCustomLanguageSchemeNames());String cur=WordPrefs.getCurrentCustomLanguageSchemeName();int i=adapterCustomScheme.getPosition(cur);if(i<0)i=0;if(adapterCustomScheme.getCount()>0)spinnerCustomScheme.setSelection(i);acCustomLang.setHint(WordPrefs.getCustomLanguageSummary());refreshCustomScope(); }
-    private void refreshCustomScope(){ adapterCustomScope.clear();adapterCustomScope.add("全部方案");adapterCustomScope.add("當前方案");LinkedHashSet<String> names=new LinkedHashSet<>();for(String n:WordPrefs.getCustomLanguageSchemeNames()){int i=-1;while((i=n.indexOf("－",i+1))!=-1)names.add(n.substring(0,i));names.add(n);}String[] a=names.toArray(new String[0]);Arrays.sort(a);for(String n:a)adapterCustomScope.add(n);String scope=WordPrefs.getCustomLanguageSchemeScope();int i="ALL".equals(scope)?0:scope.isEmpty()?1:adapterCustomScope.getPosition(scope);spinnerCustomScope.setSelection(i<0?0:i); }
-
-    private interface SchemeNameHandler{void onConfirm(String name);} private void showSchemeNameDialog(int title,String value,SchemeNameHandler h){EditText in=new EditText(requireContext());in.setSingleLine(true);in.setHint(R.string.custom_scheme_name_hint);in.setText(value);new AlertDialog.Builder(requireContext()).setTitle(title).setView(in).setPositiveButton(R.string.ok,(DialogInterface d,int w)->{String n=in.getText().toString().trim();if(TextUtils.isEmpty(n)){Toast.makeText(requireContext(),R.string.custom_scheme_save_empty,Toast.LENGTH_SHORT).show();return;}h.onConfirm(n);}).setNegativeButton(R.string.cancel,null).show();}
+    private void customChanged() {
+        if (selfView == null) return;
+        refreshCustomSchemes();
+        if (currentFilter() == FILTER.CUSTOM) refresh();
+    }
+    private void refreshCustomSchemes() {
+        String path = schemes.scope();
+        String group = path.isEmpty() ? "全部分區" : path.equals(CustomSchemes.ALL_SCOPE)
+                ? "全部方案" : CustomSchemes.displayGroup(path);
+        TextView button = selfView.findViewById(R.id.button_custom_group);
+        button.setText(group);
+        String description = schemes.currentName() + " | " + group;
+        button.setContentDescription(description);
+        selfView.findViewById(R.id.spinner_custom_scheme).setContentDescription(description);
+    }
 
     private void showWordOptions(View anchor) {
         PopupMenu popup=new PopupMenu(anchor.getContext(),anchor);
@@ -258,7 +268,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         String[] levels=getResources().getStringArray(R.array.entries_area_level);
         int levelIndex=Pref.getInt(R.string.pref_key_word_area_level,0);
         String level=levelIndex>=0&&levelIndex<levels.length?levels[levelIndex]:"";
-        Set<String> custom=filter==FILTER.CUSTOM?new LinkedHashSet<>(WordPrefs.getCustomLanguages()):java.util.Collections.emptySet();
+        Set<String> custom=filter==FILTER.CUSTOM?schemes.languages():java.util.Collections.emptySet();
         Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
         String province=Pref.getStr(R.string.pref_key_word_province,"");
         String division=Pref.getStr(R.string.pref_key_word_division,"");
@@ -291,7 +301,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(selfView.getWindowToken(), 0);
         refresh();
-        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetSearch();
+        ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetOrderAndScroll();
     }
 
     private void searchWords() {
@@ -428,8 +438,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         for(AlertDialog dialog:new java.util.ArrayList<>(mapDetails))dialog.dismiss();
         mapDetails.clear();
         if(acSearchLang!=null&&acSearchLang.getAdapter() instanceof WordLanguageAdapter) ((WordLanguageAdapter)acSearchLang.getAdapter()).changeCursor(null);
-        if(customLanguageAdapter!=null) customLanguageAdapter.changeCursor(null);
-        fragmentResult=null;selfView=null;searchView=null;acSearchLang=null;acCustomLang=null;
+        fragmentResult=null;selfView=null;searchView=null;acSearchLang=null;
         super.onDestroyView();
     }
     @Override public void onDestroy(){queries.shutdownNow();super.onDestroy();}

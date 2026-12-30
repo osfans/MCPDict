@@ -124,8 +124,9 @@ public final class GroupTreePopup {
             arrow.setRotation(expanded ? 0 : -90);
             arrow.setContentDescription((expanded ? "收起 " : "展開 ") + tree.label(path));
             arrow.setOnClickListener(v -> toggle(path, row));
-            name.setText(path.isEmpty() ? rootLabel : tree.label(path));
-            name.setContentDescription(path.isEmpty() ? rootLabel : path);
+            boolean allSchemes = CustomSchemes.ALL_SCOPE.equals(path);
+            name.setText(allSchemes ? "全部方案" : path.isEmpty() ? rootLabel : tree.label(path));
+            name.setContentDescription(allSchemes ? "全部方案" : path.isEmpty() ? rootLabel : path);
             name.setTextSize(Math.max(14, 16 - depth));
             name.setChecked(checked.contains(path));
             row.setBackgroundColor(!multiple && name.isChecked()
