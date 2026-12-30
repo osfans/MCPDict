@@ -349,7 +349,7 @@ def 加載(省=None, *, workbook=None, sheet=None, save=True):
 		if 歷史音:
 			d[簡稱]["歷史音"] = 歷史音
 		if not 經緯度: continue
-		if 經緯度 in 經緯度典:
+		if 經緯度 in 經緯度典 and not 語言[0].isnumeric() and not 經緯度典[經緯度][0].isnumeric():
 			print(f"{語言} 經緯度 {經緯度} 與 {經緯度典[經緯度]} {','.join(經緯度.split(',')[::-1])} 重複")
 			continue
 		else:
