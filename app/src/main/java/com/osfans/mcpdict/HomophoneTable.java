@@ -2,6 +2,7 @@ package com.osfans.mcpdict;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -21,12 +22,59 @@ public final class HomophoneTable {
     private HomophoneTable() {}
 
     public record Entry(String sound, String character, String note) {}
-    public record Run(String character, String note) {}
+    // Display the source glyph, but look it up under the exact headword stored in langs.
+    public record Run(String character, String note, String headword) {}
     public record Row(String rime, String initial, Map<String, List<Run>> tones) {
-        public boolean heading() { return initial == null; }
+        // A heading contains just the component shared by the rows below it.
+        public boolean heading() { return initial == null || rime == null; }
+        public boolean initialHeading() { return rime == null; }
+        public String title() { return initialHeading() ? initial : rime; }
     }
 
-    private record Parts(String rime, String initial, String tone) {}
+    record Parts(String rime, String initial, String tone) {}
+
+    /** One component, matched as a whole. An asterisk isn't a SQL/FTS prefix operator. */
+    record Component(boolean rime, String value) {
+        static Component parse(String input) {
+            String text = input.strip().replace('＊', '*');
+            int star = text.indexOf('*');
+            if (star < 0 || text.length() < 2 || star != text.lastIndexOf('*')
+                    || (star != 0 && star != text.length() - 1)) return null;
+            String key = text.replace("*", "").strip();
+            if (key.isEmpty() || key.matches("[0-9]+[a-z=]?")) return null;
+            return new Component(star == 0, key);
+        }
+
+        private static String normalize(String key) {
+            return Normalizer.normalize(key.replace('ɡ', 'g'), Normalizer.Form.NFC);
+        }
+
+        private boolean matches(String candidate) {
+            String key = normalize(candidate);
+            String target = normalize(value);
+            if (target.equals(key)) return true;
+            if (key.indexOf('/') >= 0) {
+                for (String alternative : key.split("/")) if (target.equals(alternative)) return true;
+            }
+            return false;
+        }
+
+        List<Row> select(List<Row> table) {
+            List<Row> result = new ArrayList<>();
+            Row heading = null;
+            for (Row row : table) {
+                if (row.heading()) {
+                    heading = row;
+                } else if (matches(rime ? row.rime : row.initial)) {
+                    if (rime && heading != null) result.add(heading);
+                    if (!rime && result.isEmpty()) result.add(new Row(null, value, Collections.emptyMap()));
+                    heading = null;
+                    result.add(row);
+                }
+            }
+            return result;
+        }
+    }
     private static final Pattern CODE = Pattern.compile("^(.+?)([0-9]+[a-z=]?)$");
     private static final Comparator<String> INITIAL = Comparator
             .comparing((String s) -> !s.equals("∅")).thenComparing(Comparator.naturalOrder());
@@ -39,7 +87,7 @@ public final class HomophoneTable {
         return n == 0 ? Integer.MAX_VALUE : Integer.parseInt(tone.substring(0, n));
     }
 
-    private static Parts parts(String raw, int split, UnaryOperator<String> source,
+    static Parts parts(String raw, int split, UnaryOperator<String> source,
                                UnaryOperator<String> convert) {
         // Explicit source boundaries take precedence over inferred medial glides.
         if (split >= 0) {
@@ -85,6 +133,7 @@ public final class HomophoneTable {
         int split = -1;
         // Append any valid search rows missing from the original, without dropping unplaced □ or notes.
         for (int i = 0; i < order.length + entries.size(); i++) {
+            if ((i & 255) == 0 && Thread.currentThread().isInterrupted()) return Collections.emptyList();
             int ref = i < order.length ? order[i] : i - order.length;
             if (ref < 0) {
                 split = -1 - ref;
@@ -110,7 +159,7 @@ public final class HomophoneTable {
                     key -> original ? new LinkedHashMap<>() : new TreeMap<>(INITIAL));
             Row row = initials.computeIfAbsent(p.initial, key -> new Row(p.rime, key,
                     original ? new LinkedHashMap<>() : new TreeMap<>(TONE)));
-            row.tones.computeIfAbsent(p.tone, key -> new ArrayList<>()).add(new Run(character, entry.note));
+            row.tones.computeIfAbsent(p.tone, key -> new ArrayList<>()).add(new Run(character, entry.note, entry.character));
         }
         List<Row> rows = new ArrayList<>();
         for (Map.Entry<String, Map<String, Row>> section : sections.entrySet()) {
@@ -122,11 +171,13 @@ public final class HomophoneTable {
 
     public static void writeTsv(List<Row> rows, Writer writer) throws IOException {
         // Use the same #韻母 / 聲母[調]字{註} notation as the original homophone sheets.
+        boolean byInitial = false;
         for (Row row : rows) {
             if (row.heading()) {
-                writer.write("#" + field(row.rime));
+                byInitial = row.initialHeading();
+                writer.write("#" + field(row.title()));
             } else {
-                writer.write(field(row.initial));
+                writer.write(field(byInitial ? row.rime : row.initial));
                 writer.write('\t');
                 for (Map.Entry<String, List<Run>> group : row.tones.entrySet()) {
                     writer.write("[" + field(group.getKey()) + "]");

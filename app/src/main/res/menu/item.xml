@@ -20,6 +20,15 @@
         <item
             android:id="@+id/menu_item_search_homophone"
             android:title="@string/search_homophone" />
+        <item
+            android:id="@+id/menu_item_search_syllable"
+            android:title="@string/search_syllable" />
+        <item
+            android:id="@+id/menu_item_search_rime"
+            android:title="@string/search_rime" />
+        <item
+            android:id="@+id/menu_item_search_initial"
+            android:title="@string/search_initial" />
     </group>
     <group android:id="@+id/hz">
         <item

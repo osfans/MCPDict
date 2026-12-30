@@ -12,10 +12,9 @@
         <item>詞條</item>
         <item>讀音</item>
         <item>釋義</item>
-        <item>注釋</item>
     </string-array>
     <string name="pref_key_word_search_type" translatable="false">WORD_SEARCH_TYPE</string>
-    <string name="word_search_definition_hint">輸入釋義關鍵詞</string>
+    <string name="word_search_definition_hint">搜尋釋義或注釋</string>
     <string name="search_word_hint">輸入繁體或簡體詞條</string>
     <string name="word_reading_language_required">請先輸入完整語言名稱、簡稱，或從清單選擇語言，再查讀音。</string>
     <string name="word_globe" translatable="false">🌏</string>
@@ -50,6 +49,7 @@
     <string name="word_show_spelling_title">顯示拼音</string>
     <string name="word_mode_by_word">按詞條顯示</string>
     <string name="word_mode_by_language">按語言顯示</string>
+    <string name="word_mode_toggle_hint">目前%1$s，點擊切換為%2$s</string>
     <string name="wordlist_languages">已收錄詞表</string>
     <string name="wordlist_view_complete">查看完整詞表</string>
     <string name="wordlist_complete_title">%1$s・完整詞表</string>

@@ -83,6 +83,21 @@ public class Orthography {
         return s;
     }
 
+    private record ToneDisplay(int category, int value) {}
+    private static final ThreadLocal<ToneDisplay> localDisplay = new ThreadLocal<>();
+
+    /** Limit a tool's tone settings to this formatting pass, including nested display helpers. */
+    public static <T> T withToneDisplay(int category, int value, java.util.function.Supplier<T> action) {
+        ToneDisplay previous = localDisplay.get();
+        localDisplay.set(new ToneDisplay(category, value));
+        try {
+            return action.get();
+        } finally {
+            if (previous == null) localDisplay.remove();
+            else localDisplay.set(previous);
+        }
+    }
+
     public static String formatTone(String base, String tone, String lang) {
         if (analysisTone.get()) return base;
         if (TextUtils.isEmpty(tone) || tone.contentEquals("_")) return base;
@@ -94,15 +109,17 @@ public class Orthography {
             }
         } catch (Exception ignored) {
         }
+        ToneDisplay display = localDisplay.get();
         if (styles == null || styles.length() != 5) {
-            if (tone.contentEquals("0")) return base;
+            if (tone.contentEquals("0") || (display != null && display.category() == 6)) return base;
             return base + tone;
         }
         String tv = getJSONString(styles, 0);
         String style1 = getJSONString(styles, 1);
-        if (mToneStyle == 5) mToneValueStyle = 1;
+        int toneStyle = display == null ? mToneStyle : display.category();
+        int valueStyle = display == null ? (toneStyle == 5 ? 1 : mToneValueStyle) : display.value();
         if (!TextUtils.isEmpty(tv)) {
-            if (mToneValueStyle == 0) { //符號
+            if (valueStyle == 0) { //符號
 //                if (tv.length() == 2 && tv.charAt(0) == tv.charAt(1)) tv = tv.substring(0, 1);
                 if (tv.contains("-")) {
                     String [] tvs = tv.split("-");
@@ -114,24 +131,24 @@ public class Orthography {
                 } else {
                     tv = formatToneBar(tv, 0);
                 }
-            } else if (mToneValueStyle == 1) { //數字
+            } else if (valueStyle == 1) { //數字
                 tv = formatToneBar(tv, 4).replace('-', '⁻');
             } else tv = "";
         }
-        switch (mToneStyle) {
+        switch (toneStyle) {
             case 6:
                 return base + tv;
             case 0:
                 return base + tv + tone;
             default:
-                String sTone = getJSONString(styles, mToneStyle == 5 ? 1 : mToneStyle);
+                String sTone = getJSONString(styles, toneStyle == 5 ? 1 : toneStyle);
                 if (TextUtils.isEmpty(sTone)) return base + tv;
-                if (mToneStyle == 4 && !TextUtils.isEmpty(style1)) {
+                if (toneStyle == 4 && !TextUtils.isEmpty(style1)) {
                     char a = style1.charAt(0);
                     if (a >= '1' && a <= '4') return sTone + base + tv;
                     else return base + tv + sTone;
                 }
-                if (mToneStyle <= 2) {
+                if (toneStyle <= 2) {
                     char a = sTone.charAt(0);
                     sTone = sTone.replace('0', '⓪').replace(a, (char)(a - '1' + '①'));
                     if (sTone.length() == 2) {
@@ -140,7 +157,7 @@ public class Orthography {
                     }
                     return base + tv + sTone;
                 }
-                if (mToneStyle == 5) {
+                if (toneStyle == 5) {
                     char a = sTone.charAt(0);
                     sTone = sTone.replace(a, (char)(a - '0' + '₀'));
                     if (sTone.length() == 2) {

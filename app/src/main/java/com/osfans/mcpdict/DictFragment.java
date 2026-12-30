@@ -24,6 +24,7 @@ import android.widget.AutoCompleteTextView;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,6 +41,7 @@ import com.osfans.mcpdict.Adapter.LanguageAdapter;
 import com.osfans.mcpdict.Adapter.StringArrayAdapter;
 import com.osfans.mcpdict.DB.FILTER;
 import com.osfans.mcpdict.Adapter.PagerAdapter;
+import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Util.App;
 import com.osfans.mcpdict.UI.MatrixTableView;
@@ -48,7 +50,10 @@ import com.osfans.mcpdict.UI.ResultFragment;
 import com.osfans.mcpdict.UI.SearchView;
 import com.osfans.mcpdict.Util.Pref;
 
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.Future;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 
@@ -69,6 +74,25 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     private LinearLayout layoutFilters;
     private View buttonFullscreen;
     private boolean mInitialized = false;
+    private ListView soundResults;
+    private Spinner spinnerFilters;
+    private Future<?> soundTask;
+    private int soundGeneration, soundPosition, soundTop;
+    private Query activeSoundQuery;
+    private final ArrayDeque<Previous> previousQueries = new ArrayDeque<>();
+    private Query navigationTarget;
+
+    private record Query(String text, String language, DB.SEARCH type, FILTER filter) {
+        static Query current() {
+            return new Query(Pref.getInput(), Pref.getLanguage(),
+                    DB.SEARCH.values()[Pref.getInt(R.string.pref_key_type)], Pref.getFilter());
+        }
+        boolean component() {
+            return type == DB.SEARCH.YIN && (text.contains("*") || text.contains("＊"));
+        }
+    }
+
+    private record Previous(Query query, int position, int top) {}
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -116,8 +140,6 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             Menu menu = popup.getMenu();
             MenuItem item = menu.findItem(R.id.menu_item_allow_variants);
             item.setChecked(Pref.getBool(R.string.pref_key_allow_variants, true));
-            item = menu.findItem(R.id.menu_item_long_text_ipa);
-            item.setChecked(Pref.getBool(R.string.pref_key_show_ipa, false));
             menu.findItem(R.id.menu_item_merge_comment_results).setChecked(Pref.getBool(R.string.pref_key_merge_comment_results, false));
             item = menu.findItem(R.id.menu_group_hz_range);
             SubMenu subMenu = item.getSubMenu();
@@ -156,9 +178,6 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                 else if (id == R.id.menu_item_fullscreen) toggleFullscreen();
                 else if (id == R.id.menu_item_allow_variants) {
                     Pref.putBool(R.string.pref_key_allow_variants, !item1.isChecked());
-                    search();
-                } else if (id == R.id.menu_item_long_text_ipa) {
-                    Pref.putBool(R.string.pref_key_show_ipa, !item1.isChecked());
                     search();
                 }
                 return true;
@@ -281,7 +300,8 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             String lang = "";
             acSearchLang.setText(lang);
             Pref.putLanguage(lang);
-            if (TextUtils.isEmpty(Pref.getInput()) || "□".equals(Pref.getInput().trim())) refresh();
+            if (TextUtils.isEmpty(Pref.getInput()) || "□".equals(Pref.getInput().trim())
+                    || Query.current().component()) refresh();
             acSearchLang.requestFocus();
         });
 
@@ -307,7 +327,8 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             if (Pref.getFilter() == FILTER.CUSTOM) search();
         });
         // Set up the checkboxes
-        Spinner spinnerFilters = selfView.findViewById(R.id.spinner_filters);
+        soundResults = selfView.findViewById(R.id.sound_search_results);
+        spinnerFilters = selfView.findViewById(R.id.spinner_filters);
         ((ArrayAdapter<?>)spinnerFilters.getAdapter()).setDropDownViewResource(R.layout.spinner_item);
         spinnerFilters.setOnItemSelectedListener(new OnItemSelectedListener() {
             @Override
@@ -389,7 +410,32 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
         boolean showCatalog = TextUtils.isEmpty(Pref.getInput()) && DB.isMainPage(Pref.getLanguage());
         View results = selfView.findViewById(R.id.fragment_search_result);
-        View scopeHint = selfView.findViewById(R.id.unknown_scope_hint);
+        TextView scopeHint = selfView.findViewById(R.id.unknown_scope_hint);
+        Query query = Query.current();
+        if (query.component() && query.filter() != FILTER.CURRENT && !DB.isNotLang(Pref.getLabel())
+                && HomophoneTable.Component.parse(query.text()) != null) {
+            Pref.putFilter(FILTER.CURRENT.ordinal());
+            spinnerFilters.setSelection(FILTER.CURRENT.ordinal());
+            query = Query.current();
+        }
+        if (!query.equals(navigationTarget)) {
+            soundPosition = soundTop = 0;
+            previousQueries.clear();
+            navigationTarget = null;
+        }
+        // Recognize a component before DB.search normalizes punctuation and limits ordinary results.
+        boolean component = query.component();
+        spinnerFilters.setEnabled(!component);
+        layoutFilters.setVisibility(component ? View.GONE : View.VISIBLE);
+        selfView.findViewById(R.id.button_view_toggle).setVisibility(component ? View.INVISIBLE : View.VISIBLE);
+        if (component) {
+            catalog.setVisibility(View.GONE);
+            results.setVisibility(View.GONE);
+            showSoundResults(query, scopeHint);
+            return;
+        }
+        clearSoundResults();
+        scopeHint.setText(R.string.unknown_scope_hint);
         scopeHint.setVisibility(View.GONE);
         results.setVisibility(showCatalog ? View.GONE : View.VISIBLE);
         catalog.setVisibility(showCatalog ? View.VISIBLE : View.GONE);
@@ -437,18 +483,121 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     }
 
     void goHome() {
+        previousQueries.clear();
+        navigationTarget = null;
         selfView.clearFocus();
         acSearchLang.dismissDropDown();
         setType(DB.SEARCH.HZ.ordinal());
         Pref.putFilter(FILTER.ALL.ordinal());
-        Spinner filters = selfView.findViewById(R.id.spinner_filters);
-        filters.setSelection(FILTER.ALL.ordinal());
+        spinnerFilters.setSelection(FILTER.ALL.ordinal());
         toggleLayoutFilters(FILTER.ALL);
         Pref.putLanguage("");
         acSearchLang.setText("", false);
         searchView.setQuery("", false);
         refresh();
         ((LanguageCatalog) selfView.findViewById(R.id.language_catalog)).resetOrderAndScroll();
+    }
+
+    private void clearSoundResults() {
+        if (activeSoundQuery == null) return;
+        activeSoundQuery = null;
+        soundGeneration++;
+        if (soundTask != null) soundTask.cancel(true);
+        soundTask = null;
+        soundResults.setVisibility(View.GONE);
+        soundResults.setAdapter(null);
+    }
+
+    private void showSoundResults(Query query, TextView hint) {
+        if (query.equals(activeSoundQuery)) return;
+        clearSoundResults();
+        activeSoundQuery = query;
+        hint.setVisibility(View.VISIBLE);
+        HomophoneTable.Component component = HomophoneTable.Component.parse(query.text());
+        if (component == null) {
+            hint.setText(R.string.sound_search_pattern);
+            return;
+        }
+        String label = Pref.getLabel();
+        if (DB.isNotLang(label)) {
+            hint.setText(R.string.sound_search_language);
+            return;
+        }
+        hint.setText(R.string.homophone_loading);
+        int request = ++soundGeneration;
+        MainActivity activity = (MainActivity) requireActivity();
+        soundTask = activity.mExecutorService.submit(() -> {
+            try {
+                List<HomophoneTable.Row> rows = component.select(DB.homophones(label));
+                activity.runOnUiThread(() -> {
+                    if (request != soundGeneration || getView() == null) return;
+                    if (rows.isEmpty()) {
+                        hint.setText(R.string.no_matches);
+                        return;
+                    }
+                    hint.setVisibility(View.GONE);
+                    soundResults.setAdapter(new HomophoneDialog.TableAdapter(label, rows,
+                            hint.getCurrentTextColor(), hz -> navigate(new Query(hz, query.language(),
+                                    DB.SEARCH.HZ, FILTER.CURRENT))));
+                    soundResults.setVisibility(View.VISIBLE);
+                    soundResults.setSelectionFromTop(soundPosition, soundTop);
+                });
+            } catch (RuntimeException error) {
+                Log.e(TAG, "Cannot load reading results", error);
+                activity.runOnUiThread(() -> {
+                    if (request == soundGeneration && getView() != null) hint.setText(R.string.homophone_load_error);
+                });
+            }
+        });
+    }
+
+    void searchReading(String text, String label) {
+        navigate(new Query(text, DB.getLanguageByLabel(label), DB.SEARCH.YIN, FILTER.CURRENT));
+    }
+
+    private void navigate(Query target) {
+        Query current = Query.current();
+        if (target.equals(current)) return;
+        ViewGroup list = current.component() ? soundResults : selfView.findViewById(R.id.recycler_view);
+        View first = list.getChildAt(0);
+        int position = list == soundResults ? soundResults.getFirstVisiblePosition()
+                : first == null ? 0 : ((androidx.recyclerview.widget.RecyclerView) list).getChildAdapterPosition(first);
+        previousQueries.push(new Previous(current, Math.max(position, 0), first == null ? 0 : first.getTop()));
+        if (previousQueries.size() > 32) previousQueries.removeLast();
+        applyQuery(target, 0, 0);
+    }
+
+    boolean backToQuery() {
+        if (previousQueries.isEmpty() || !Query.current().equals(navigationTarget)) return false;
+        Previous previous = previousQueries.pop();
+        applyQuery(previous.query(), previous.position(), previous.top());
+        return true;
+    }
+
+    private void applyQuery(Query target, int position, int top) {
+        navigationTarget = target;
+        selfView.clearFocus();
+        acSearchLang.dismissDropDown();
+        Pref.putLanguage(target.language());
+        setType(target.type().ordinal());
+        Pref.putFilter(target.filter().ordinal());
+        spinnerFilters.setSelection(target.filter().ordinal());
+        toggleLayoutFilters(target.filter());
+        searchView.setQuery(target.text(), false);
+        refreshSearchLang();
+        soundPosition = position;
+        soundTop = top;
+        refresh();
+        if (!target.component()) {
+            androidx.recyclerview.widget.RecyclerView list = selfView.findViewById(R.id.recycler_view);
+            if (list.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager layout)
+                layout.scrollToPositionWithOffset(position, top);
+        }
+    }
+
+    @Override public void onDestroyView() {
+        clearSoundResults();
+        super.onDestroyView();
     }
 
     private void refreshSearchLang() {

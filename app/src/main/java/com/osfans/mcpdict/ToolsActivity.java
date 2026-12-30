@@ -14,10 +14,11 @@ public class ToolsActivity extends AppCompatActivity {
  @Override public void onCreate(Bundle saved){App.setLocale();App.setActivityTheme(this);super.onCreate(saved);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);setContentView(root);
   androidx.appcompat.widget.Toolbar toolbar=new androidx.appcompat.widget.Toolbar(this);toolbar.setTitle("音典小工具");root.addView(toolbar);setSupportActionBar(toolbar);getSupportActionBar().setDisplayHomeAsUpEnabled(true);toolbar.setNavigationOnClickListener(v->finish());
-  String[] names={"中古→方言","方言→中古","兩地對應","單字音類","字音比較",getString(R.string.audio_demo_title)};int[] modes={0,1,3,2,4};
+  String[] names={"中古→方言","方言→中古","兩地對應","單字音類","字音比較",getString(R.string.long_text_ipa),getString(R.string.audio_demo_title)};int[] modes={0,1,3,2,4};
   ListView list=SectionList.create(this, names);
   list.setOnItemClickListener((p,v,pos,id)->{
-   if(pos==modes.length)startActivity(new Intent(this,RecordingAnalysisActivity.class));
+   if(pos==modes.length)startActivity(new Intent(this,LongTextActivity.class));
+   else if(pos==modes.length+1)startActivity(new Intent(this,RecordingAnalysisActivity.class));
    else startActivity(new Intent(this,PhonologyActivity.class).putExtra("module",modes[pos]));
   });root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
   TextView acknowledgements = new TextView(this);

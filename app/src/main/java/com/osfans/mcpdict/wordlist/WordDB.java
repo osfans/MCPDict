@@ -27,7 +27,7 @@ import java.util.*;
 
 /** Independent, read-only word database. All language metadata comes from its registry. */
 public final class WordDB {
-    public enum SearchField { HEADWORD, READING, DEFINITION, COMMENT }
+    public enum SearchField { HEADWORD, READING, DEFINITION }
 
     public static final int COL_WORD=0, COL_LANG=1, COL_IPA=2, COL_DEFINITION=3, COL_NOTE=4, COL_SPELLING=5;
     private static SQLiteDatabase database;
@@ -339,12 +339,11 @@ public final class WordDB {
             args.add(label);
             readingCondition(sql,args,input.trim());
         } else if (!input.isEmpty()) {
-            String column = switch(searchField) {
-                case DEFINITION -> "w.釋義";
-                case COMMENT -> "w.注釋";
-                default -> "w.詞語";
-            };
-            textCondition(sql,args,input,column);
+            if (searchField == SearchField.DEFINITION) {
+                textCondition(sql, args, input, "w.釋義", "w.注釋");
+            } else {
+                textCondition(sql, args, input, "w.詞語");
+            }
         } else if (filter == FILTER.ALL) {
             sql.append(" AND 0");
         }

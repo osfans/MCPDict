@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     private final OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() {
             if (section() != null) closeSection();
+            else if (getCurrentFragment() instanceof DictFragment dict && dict.backToQuery()) hideKeyboard();
             else showHome();
         }
     };
@@ -270,6 +271,17 @@ public class MainActivity extends AppCompatActivity {
         if (showingFavorites && !open && getCurrentFragment() instanceof DictFragment dict)
             dict.refreshFavoriteMarks();
         showingFavorites = screen instanceof FavoriteFragment;
+    }
+
+    void searchReading(String query, String label) {
+        requestedCatalog = null;
+        hideKeyboard();
+        if (section() != null) closeSection();
+        mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
+        mPager.post(() -> {
+            DictFragment dict = getDictionaryFragment();
+            if (dict != null && dict.getView() != null) dict.searchReading(query, label);
+        });
     }
 
     private void showHome() {

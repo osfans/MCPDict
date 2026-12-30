@@ -30,7 +30,31 @@
 
             <Spinner android:id="@+id/spinner_filters" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" android:entries="@array/pref_entries_word_filters" />
 
-            <Button android:id="@+id/button_hz_option" style="@style/Widget.AppCompat.Button.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?attr/selectableItemBackgroundBorderless" android:text="@string/hz_option" />
+            <ImageButton
+                android:id="@+id/button_hz_option"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:minWidth="0dp"
+                android:minHeight="32dp"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_results_more"
+                android:contentDescription="更多選項"
+                app:tint="?android:attr/textColorPrimary" />
+
+            <ImageButton
+                android:id="@+id/button_word_view_toggle"
+                android:layout_width="28dp"
+                android:layout_height="match_parent"
+                android:minWidth="0dp"
+                android:minHeight="32dp"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_word_entries"
+                android:contentDescription="@string/word_mode_by_word"
+                app:tint="?android:attr/textColorPrimary" />
 
         </LinearLayout>
 

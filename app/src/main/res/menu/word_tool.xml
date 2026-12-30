@@ -16,8 +16,4 @@
     <item
         android:id="@+id/menu_item_word_fullscreen"
         android:title="@string/toggle_fullscreen" />
-    <group android:id="@+id/group_word_display_mode" android:checkableBehavior="single">
-        <item android:id="@+id/menu_item_word_by_word" android:title="@string/word_mode_by_word" />
-        <item android:id="@+id/menu_item_word_by_language" android:title="@string/word_mode_by_language" />
-    </group>
 </menu>

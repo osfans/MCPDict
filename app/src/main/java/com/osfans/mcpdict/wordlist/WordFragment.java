@@ -6,7 +6,6 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
@@ -21,6 +20,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.fragment.app.Fragment;
 
 import com.osfans.mcpdict.R;
@@ -73,6 +73,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         searchType = selfView.findViewById(R.id.spinner_word_type);
         ((android.widget.ArrayAdapter<?>)searchType.getAdapter()).setDropDownViewResource(R.layout.spinner_item);
         int savedType = Pref.getInt(R.string.pref_key_word_search_type, 0);
+        if (savedType == 3) savedType = 2; // The former 注釋 search is now part of 釋義.
         searchType.setSelection(savedType >= 0 && savedType < searchType.getCount() ? savedType : 0);
         updateSearchHint();
         searchType.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -161,6 +162,9 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         });
 
         selfView.findViewById(R.id.button_hz_option).setOnClickListener(this::showWordOptions);
+        selfView.findViewById(R.id.button_word_view_toggle).setOnClickListener(v ->
+                setWordDisplayMode(!displayByLanguage()));
+        updateWordDisplayButton();
         fragmentResult=(WordResultFragment)getChildFragmentManager().findFragmentById(R.id.fragment_search_result);
         refreshFilterAdapters(); toggleLayoutFilters(currentFilter());
         if(!searchView.getQuery().trim().isEmpty()||!acSearchLang.getText().toString().trim().isEmpty()) refresh();
@@ -171,7 +175,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         return switch (searchType.getSelectedItemPosition()) {
             case 1 -> WordDB.SearchField.READING;
             case 2 -> WordDB.SearchField.DEFINITION;
-            case 3 -> WordDB.SearchField.COMMENT;
             default -> WordDB.SearchField.HEADWORD;
         };
     }
@@ -181,7 +184,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
             case HEADWORD -> R.string.search_word_hint;
             case READING -> R.string.search_ipa_hint;
             case DEFINITION -> R.string.word_search_definition_hint;
-            case COMMENT -> R.string.search_comment_hint;
         });
     }
 
@@ -228,13 +230,31 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         selfView.findViewById(R.id.spinner_custom_scheme).setContentDescription(description);
     }
 
+    private boolean displayByLanguage() {
+        return Pref.getBool(R.string.word_display_by_language, false);
+    }
+
+    private void setWordDisplayMode(boolean byLanguage) {
+        Pref.putBool(R.string.word_display_by_language, byLanguage);
+        updateWordDisplayButton();
+        refresh();
+    }
+
+    private void updateWordDisplayButton() {
+        View button = selfView.findViewById(R.id.button_word_view_toggle);
+        boolean byLanguage = displayByLanguage();
+        String hint = getString(R.string.word_mode_toggle_hint,
+                getString(byLanguage ? R.string.word_mode_by_language : R.string.word_mode_by_word),
+                getString(byLanguage ? R.string.word_mode_by_word : R.string.word_mode_by_language));
+        button.setContentDescription(hint);
+        TooltipCompat.setTooltipText(button, hint);
+    }
+
     private void showWordOptions(View anchor) {
         PopupMenu popup=new PopupMenu(anchor.getContext(),anchor);
         popup.inflate(R.menu.word_tool);
         popup.getMenu().findItem(R.id.menu_item_word_show_spelling)
                 .setChecked(Pref.getBool(R.string.word_show_spelling,true));
-        boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
-        popup.getMenu().findItem(byLanguage ? R.id.menu_item_word_by_language : R.id.menu_item_word_by_word).setChecked(true);
         Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
         popup.getMenu().findItem(R.id.menu_item_show_islands).setChecked(visibility.islands());
         popup.getMenu().findItem(R.id.menu_item_show_history).setChecked(visibility.history());
@@ -243,10 +263,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
             if(id==R.id.menu_item_word_map) {showMap();return true;}
             if(id==R.id.menu_item_word_show_spelling) {
                 Pref.putBool(R.string.word_show_spelling,!item.isChecked());
-                refresh(); return true;
-            }
-            if(id==R.id.menu_item_word_by_word || id==R.id.menu_item_word_by_language) {
-                Pref.putBool(R.string.word_display_by_language,id==R.id.menu_item_word_by_language);
                 refresh(); return true;
             }
             if (id == R.id.menu_item_show_islands || id == R.id.menu_item_show_history) {
@@ -307,7 +323,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private void searchWords() {
         if(fragmentResult==null||selfView==null) return;
         java.util.function.Supplier<WordDB.Query> buildQuery=captureQuery();
-        boolean byLanguage=Pref.getBool(R.string.word_display_by_language,false);
+        boolean byLanguage=displayByLanguage();
         int generation=++queryGeneration;
         mapGeneration++;
         LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);

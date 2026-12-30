@@ -13,6 +13,13 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.Layout;
+import android.text.Selection;
+import android.text.Spannable;
+import android.text.TextPaint;
+import android.view.MotionEvent;
+import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.SubscriptSpan;
@@ -53,6 +60,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.function.Consumer;
 
 public class HomophoneDialog extends AppCompatDialogFragment {
     private static final String TAG = "Homophones";
@@ -155,15 +163,56 @@ public class HomophoneDialog extends AppCompatDialogFragment {
         }, "homophone-export").start();
     }
 
-    private static class TableAdapter extends BaseAdapter {
+    // Adjacent characters share caret positions. Use the glyph under the finger, not the
+    // first span touching the nearest caret (which can be the preceding character).
+    private static final LinkMovementMethod CHARACTER_LINKS = new LinkMovementMethod() {
+        @Override public boolean onTouchEvent(TextView view, Spannable text, MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_CANCEL) {
+                Selection.removeSelection(text);
+                return false;
+            }
+            if (action != MotionEvent.ACTION_DOWN && action != MotionEvent.ACTION_UP) return false;
+            Layout layout = view.getLayout();
+            float x = event.getX() - view.getTotalPaddingLeft() + view.getScrollX();
+            int y = (int) event.getY() - view.getTotalPaddingTop() + view.getScrollY();
+            int line = layout.getLineForVertical(y);
+            int pressed = Selection.getSelectionStart(text);
+            Selection.removeSelection(text);
+            if (y < 0 || y >= layout.getHeight() || x < layout.getLineLeft(line)
+                    || x >= layout.getLineRight(line)) return false;
+            int offset = layout.getOffsetForHorizontal(line, x);
+            if (offset > layout.getLineStart(line) && layout.getPrimaryHorizontal(offset) > x) offset--;
+            if (offset >= text.length()) return false;
+            ClickableSpan[] links = text.getSpans(offset, offset + 1, ClickableSpan.class);
+            if (links.length == 0) return false;
+            int start = text.getSpanStart(links[0]);
+            if (action == MotionEvent.ACTION_DOWN) {
+                Selection.setSelection(text, start, text.getSpanEnd(links[0]));
+            } else if (pressed == start) {
+                links[0].onClick(view);
+            }
+            return true;
+        }
+    };
+
+    public static class TableAdapter extends BaseAdapter {
+        private final Consumer<String> onCharacter;
         private final List<Row> rows;
+        private final boolean byInitial;
         private final int color;
         private final Map<String, String> toneLabels = new HashMap<>();
         private final String label;
 
         TableAdapter(String label, List<Row> rows, int color) {
+            this(label, rows, color, null);
+        }
+
+        public TableAdapter(String label, List<Row> rows, int color, Consumer<String> onCharacter) {
+            this.onCharacter = onCharacter;
             this.label = label;
             this.rows = rows;
+            this.byInitial = !rows.isEmpty() && rows.get(0).initialHeading();
             this.color = color;
         }
 
@@ -190,14 +239,14 @@ public class HomophoneDialog extends AppCompatDialogFragment {
             if (row.heading()) {
                 sound.setVisibility(View.GONE);
                 chars.setTypeface(FontUtil.getIPATypeface(), Typeface.BOLD);
-                chars.setText(row.rime());
+                chars.setText(row.title());
                 view.setBackgroundColor(ColorUtils.setAlphaComponent(color, 16));
                 return view;
             }
             view.setBackgroundColor(Color.TRANSPARENT);
             sound.setVisibility(View.VISIBLE);
             sound.setTypeface(FontUtil.getIPATypeface());
-            sound.setText(row.initial());
+            sound.setText(byInitial ? row.rime() : row.initial());
             FontUtil.setTypeface(chars);
             SpannableStringBuilder text = new SpannableStringBuilder();
             for (Map.Entry<String, List<Run>> group : row.tones().entrySet()) {
@@ -210,7 +259,18 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                     text.append('\u2060');
                 }
                 for (Run run : group.getValue()) {
+                    int offset = text.length();
                     text.append(run.character());
+                    if (onCharacter != null) {
+                        text.setSpan(new ClickableSpan() {
+                            @Override public void onClick(@NonNull View widget) {
+                                onCharacter.accept(run.headword());
+                            }
+                            @Override public void updateDrawState(@NonNull TextPaint paint) {
+                                // Leave dense homophone rows in the dictionary's regular type.
+                            }
+                        }, offset, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
                     if (run.note().isEmpty()) continue;
                     text.append('\u2060');
                     int start = text.length();
@@ -221,6 +281,7 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                             start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
             }
+            if (onCharacter != null) chars.setMovementMethod(CHARACTER_LINKS);
             chars.setText(text);
             return view;
         }

@@ -23,6 +23,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.zip.InflaterInputStream;
 import java.util.ArrayList;
@@ -493,6 +496,9 @@ public class DB extends SQLiteAssetHelper {
 
     public static Cursor getInputCursor(String input) {
         if (TextUtils.isEmpty(input) || isHzInput()) return null;
+        // Component expressions belong to the dictionary, not the keyboard's FTS suggestions.
+        if ((input.contains("*") || input.contains("＊"))
+                && Pref.getInt(R.string.pref_key_type) == SEARCH.YIN.ordinal()) return null;
         String lang = Pref.getShape();
         boolean isYinPrompt = isYinPrompt();
         boolean isYinInput = isYinInput();
@@ -1063,6 +1069,98 @@ public class DB extends SQLiteAssetHelper {
         return rows;
     }
 
+    // Suggestions and direct submissions must match the same language even if the user
+    // types a simplified name, a label, a place, or a different width of hyphen.
+    static Cursor longTextLanguages(CharSequence constraint) {
+        SQLiteDatabase database = db;
+        if (database == null) return null;
+        String name = constraint == null ? "" : constraint.toString().trim();
+        if (name.isEmpty()) {
+            return database.rawQuery("SELECT 語言, rowid AS _id, 簡稱, 3 AS priority FROM info "
+                    + "WHERE 音節數 IS NOT NULL ORDER BY " + ORDER + ", rowid", null);
+        }
+        String normalized = name.replace('－', '-').replace('—', '-').replace('–', '-');
+        List<String> args = new ArrayList<>(Arrays.asList(OpenCC.convertAll(normalized)));
+        String placeholders = String.join(",", Collections.nCopies(args.size(), "(?)"));
+        args.add(name);
+        String sql = "WITH forms(value) AS (VALUES " + placeholders + ") "
+                + "SELECT 語言, rowid AS _id, 簡稱, CASE WHEN 語言=? THEN 0 "
+                + "WHEN replace(語言,'－','-') IN (SELECT value FROM forms) THEN 1 "
+                + "WHEN replace(簡稱,'－','-') IN (SELECT value FROM forms) THEN 2 "
+                + "ELSE 3 END AS priority FROM info WHERE 音節數 IS NOT NULL AND EXISTS "
+                + "(SELECT 1 FROM forms WHERE instr(replace(語言,'－','-'),value)>0 "
+                + "OR instr(replace(簡稱,'－','-'),value)>0 OR instr(地點,value)>0) "
+                + "ORDER BY priority, " + ORDER + ", rowid";
+        return database.rawQuery(sql, args.toArray(new String[0]));
+    }
+
+    record TextReading(String sound, String note) {}
+
+    // Query one language, independently of the character search's filters and 100-key limit.
+    // Only the lookup is deduplicated. The view annotates each occurrence in the original text.
+    static Map<String, List<TextReading>> longTextReadings(String label, String text) {
+        Set<String> requested = new LinkedHashSet<>();
+        text.codePoints().filter(cp -> HanZi.isHz(cp) && !HanZi.isUnknown(cp))
+                .forEach(cp -> requested.add(HanZi.toHz(cp)));
+        if (requested.isEmpty()) return Collections.emptyMap();
+
+        // The same simplified character can map to several headwords, e.g. 发 -> 發, 髮.
+        Map<String, Set<String>> forms = new HashMap<>();
+        Set<String> wanted = new HashSet<>(requested);
+        List<String> keys = new ArrayList<>(requested);
+        for (int i = 0; i < keys.size(); i += 128) {
+            if (Thread.currentThread().isInterrupted()) return Collections.emptyMap();
+            String match = String.join(" OR ", keys.subList(i, Math.min(i + 128, keys.size())));
+            try (Cursor c = db.rawQuery("SELECT 漢字,異體字 FROM mcpdict WHERE 異體字 MATCH ? ORDER BY rowid",
+                    new String[]{match})) {
+                while (c.moveToNext()) {
+                    String head = c.getString(0);
+                    wanted.add(head);
+                    for (String form : c.getString(1).split(" ")) {
+                        if (requested.contains(form)) {
+                            forms.computeIfAbsent(form, k -> new LinkedHashSet<>()).add(head);
+                        }
+                    }
+                }
+            }
+        }
+
+        Map<String, Map<String, TextReading>> found = new HashMap<>();
+        String match = "\"" + label.replace("\"", "\"\"") + "\"";
+        try (Cursor c = db.rawQuery("SELECT 字組,讀音,註釋 FROM langs WHERE 語言 MATCH ? AND 語言=? ORDER BY rowid",
+                new String[]{match, label})) {
+            while (c.moveToNext()) {
+                if (Thread.currentThread().isInterrupted()) return Collections.emptyMap();
+                String raw = c.getString(1);
+                if (TextUtils.isEmpty(raw)) continue;
+                String sound = raw.replaceAll("\\(.*?\\)", "").trim();
+                if (sound.isEmpty()) continue;
+                for (String hz : c.getString(0).split(" ")) {
+                    if (!wanted.contains(hz)) continue;
+                    String note = DisplayHelper.formatJS(hz, c.getString(2));
+                    Map<String, TextReading> choices = found.computeIfAbsent(hz, k -> new LinkedHashMap<>());
+                    TextReading previous = choices.get(sound);
+                    if (previous == null || previous.note().isEmpty()) {
+                        choices.put(sound, new TextReading(sound, note));
+                    }
+                }
+            }
+        }
+        Map<String, List<TextReading>> result = new HashMap<>();
+        for (String hz : requested) {
+            Map<String, TextReading> choices = found.get(hz);
+            if (choices == null && forms.containsKey(hz)) {
+                choices = new LinkedHashMap<>();
+                for (String head : forms.get(hz)) {
+                    Map<String, TextReading> alternatives = found.get(head);
+                    if (alternatives != null) alternatives.forEach(choices::putIfAbsent);
+                }
+            }
+            if (choices != null && !choices.isEmpty()) result.put(hz, new ArrayList<>(choices.values()));
+        }
+        return result;
+    }
+
     private static volatile Map<String, String> homophoneForms;
 
     // The index refers to characters in rowid order, not to a copy of the displayed table.
@@ -1072,6 +1170,7 @@ public class DB extends SQLiteAssetHelper {
         try (Cursor c = db.rawQuery("SELECT 字組,讀音,註釋 FROM langs WHERE 語言 MATCH ? AND 語言=? ORDER BY rowid",
                 new String[]{match, label})) {
             while (c.moveToNext()) {
+                if (Thread.currentThread().isInterrupted()) return Collections.emptyList();
                 String sound = c.getString(1);
                 String note = c.getString(2);
                 for (String ch : c.getString(0).split(" ")) {
@@ -1079,22 +1178,67 @@ public class DB extends SQLiteAssetHelper {
                 }
             }
         }
-        int[] order = new int[0];
+        int[] order = homophoneOrder(label);
         Map<String, String> forms = Collections.emptyMap();
-        try (Cursor schema = db.rawQuery("SELECT 1 FROM sqlite_master WHERE name='homophone_order'", null)) {
-            if (schema.moveToFirst()) {
-                try (Cursor c = db.rawQuery("SELECT 順序 FROM homophone_order WHERE 語言=?", new String[]{label})) {
-                    if (c.moveToFirst()) {
-                        forms = getHomophoneForms();
-                        order = readHomophoneOrder(c.getBlob(0));
-                    }
-                } catch (IOException | RuntimeException error) {
-                    Log.w("Homophones", "Using automatic order for " + label, error);
-                }
+        if (order.length > 0) {
+            try {
+                forms = getHomophoneForms();
+            } catch (RuntimeException error) {
+                Log.w("Homophones", "Using dictionary forms for " + label, error);
+                order = new int[0];
             }
         }
         return HomophoneTable.arrange(entries, order, forms,
                 raw -> DisplayHelper.getAnalysisSource(label, raw),
+                body -> DisplayHelper.getAnalysisIPA(label, body));
+    }
+
+    private static int[] homophoneOrder(String label) {
+        try (Cursor schema = db.rawQuery("SELECT 1 FROM sqlite_master WHERE name='homophone_order'", null)) {
+            if (schema.moveToFirst()) {
+                try (Cursor c = db.rawQuery("SELECT 順序 FROM homophone_order WHERE 語言=?", new String[]{label})) {
+                    if (c.moveToFirst()) return readHomophoneOrder(c.getBlob(0));
+                }
+            }
+        } catch (IOException | RuntimeException error) {
+            Log.w("Homophones", "Using automatic order for " + label, error);
+        }
+        return new int[0];
+    }
+
+    // Keep only the last language's explicit onset boundaries. No characters or notes are cached.
+    private record Boundaries(String label, Map<String, Integer> splits) {}
+    private static volatile Boundaries lastBoundaries;
+
+    static HomophoneTable.Parts readingParts(String label, String raw) {
+        Boundaries index = lastBoundaries;
+        if (index == null || !label.equals(index.label())) {
+            int[] order = homophoneOrder(label);
+            Map<String, Integer> splits = new HashMap<>();
+            if (Arrays.stream(order).anyMatch(ref -> ref < 0)) {
+                // References count individual characters, including those grouped in one langs row.
+                List<String> sounds = new ArrayList<>();
+                String match = "\"" + label.replace("\"", "\"\"") + "\"";
+                try (Cursor c = db.rawQuery("SELECT 字組,讀音 FROM langs WHERE 語言 MATCH ? AND 語言=? ORDER BY rowid",
+                        new String[]{match, label})) {
+                    while (c.moveToNext()) {
+                        String sound = c.getString(1);
+                        for (String ch : c.getString(0).split(" ")) if (!ch.isEmpty()) sounds.add(sound);
+                    }
+                }
+                int boundary = -1;
+                for (int ref : order) {
+                    if (ref < 0) boundary = -1 - ref;
+                    else if (!sounds.isEmpty()) {
+                        splits.putIfAbsent(sounds.get(ref % sounds.size()), boundary);
+                        boundary = -1;
+                    }
+                }
+            }
+            lastBoundaries = index = new Boundaries(label, splits);
+        }
+        return HomophoneTable.parts(raw, index.splits().getOrDefault(raw, -1),
+                value -> DisplayHelper.getAnalysisSource(label, value),
                 body -> DisplayHelper.getAnalysisIPA(label, body));
     }
 

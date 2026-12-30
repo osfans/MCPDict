@@ -2,4 +2,21 @@
 <resources>
     <string name="yindian_tools">🧰音典小工具</string>
     <string name="tools_acknowledgements"><![CDATA[<b>鳴謝</b><br/>部分功能構思與展示方式參考了 <a href="http://www.kaom.net/">kaom.net</a> 與<a href="https://dialects.yzup.top">方音圖鑑</a>，感謝相關網站的建設與分享。]]></string>
+    <string name="long_text_input">輸入或貼上需要注音的原文</string>
+    <string name="long_text_go">注音</string>
+    <string name="long_text_busy">正在注音…</string>
+    <string name="long_text_language">請從列表選擇語言</string>
+    <string name="long_text_choose">點擊帶下劃線的字可選擇讀音。</string>
+    <string name="long_text_pick">選擇「%1$s」的讀音</string>
+    <string name="long_text_no_readings">所選語言未收錄這段文字的讀音。</string>
+    <string name="long_text_error">讀取失敗，請稍後再試。</string>
+    <string name="long_text_clear_language">清空注音語言</string>
+    <string name="long_text_select_language">展開語言列表</string>
+    <string name="long_text_copy">複製 ▾</string>
+    <string name="long_text_copy_both">原文及讀音</string>
+    <string name="long_text_copy_sounds">僅讀音</string>
+    <string name="long_text_copy_text">僅原文</string>
+    <string name="long_text_copy_failed">無法複製，請嘗試分段複製。</string>
+    <string name="long_text_ambiguous">請從候選列表選擇一種語言</string>
+    <string name="long_text_not_found">找不到這個語言，請試試名稱、簡稱或地點</string>
 </resources>

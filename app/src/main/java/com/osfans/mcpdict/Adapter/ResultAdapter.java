@@ -1,6 +1,5 @@
 package com.osfans.mcpdict.Adapter;
 
-import static com.osfans.mcpdict.DB.BA;
 import static com.osfans.mcpdict.DB.COL_FIRST_DICT;
 import static com.osfans.mcpdict.DB.COL_HZ;
 import static com.osfans.mcpdict.DB.COL_IPA;
@@ -49,11 +48,10 @@ import androidx.core.view.MenuCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.osfans.mcpdict.DB;
-import com.osfans.mcpdict.DictFragment;
+import com.osfans.mcpdict.ReadingSearch;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.Favorite.FavoriteDialogs;
 import com.osfans.mcpdict.MainActivity;
-import com.osfans.mcpdict.Orth.BaiSha;
 import com.osfans.mcpdict.Orth.HanZi;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.R;
@@ -513,17 +511,6 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 cursor.moveToPosition(pos);
                 return App.copyHTML(readingText.toString().trim(), reading.toString().trim());
             });
-            item = menu.findItem(R.id.menu_item_search_homophone);
-            final String menu_ipa;
-            if (lang.contentEquals(BA)) menu_ipa = BaiSha.display(ipa.replaceAll("\\([^()]*?\\)$", "").trim());
-            else menu_ipa = ipa.replaceAll("\\([^()]*?\\)", "").replaceAll("[/〚].*$","").replace("*", "").trim();
-            item.setTitle(Pref.getString(R.string.search_homophone, menu_ipa));
-            item.setOnMenuItemClickListener(i->{
-                DictFragment dictFragment = ((MainActivity) v.getContext()).getDictionaryFragment();
-                dictFragment.setType(1);
-                dictFragment.refresh(menu_ipa, lang);
-                return true;
-            });
             item = menu.findItem(R.id.menu_item_copy_hz);
             item.setTitle(Pref.getString(R.string.copy_hz, hz));
             item.setOnMenuItemClickListener(i -> App.copyText(hz));
@@ -568,7 +555,11 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 }
                 return true;
             });
-            showMenu(popupMenu);
+            int position = getBindingAdapterPosition();
+            ReadingSearch.bind((MainActivity) v.getContext(), menu, lang, ipa, () -> {
+                if (v.isShown() && position == getBindingAdapterPosition() && cursor == getCursor())
+                    showMenu(popupMenu);
+            });
         }
 
         private void showMenu(PopupMenu popupMenu) {

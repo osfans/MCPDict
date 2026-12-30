@@ -1,8 +1,6 @@
 package com.osfans.mcpdict.Adapter;
 
 import static com.osfans.mcpdict.DB.COL_HZ;
-import static com.osfans.mcpdict.DB.COL_IPA;
-import static com.osfans.mcpdict.DB.COL_LANG;
 
 import android.database.Cursor;
 import android.view.LayoutInflater;
@@ -13,40 +11,31 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.osfans.mcpdict.DB;
-import com.osfans.mcpdict.Orth.DisplayHelper;
-import com.osfans.mcpdict.Orth.HanZi;
-import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.FontUtil;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class IndexAdapter extends RecyclerView.Adapter<IndexAdapter.ViewHolder> {
 
     public final static List<String> mHZs = new ArrayList<>();
-    public final static Map<String, String> mIPAs = new HashMap<>();
     public final static List<Integer> mPositions = new ArrayList<>();
     public static RecyclerView mRecyclerView;
-    public static String mCurrentLanguage;
 
     /**
      * Provide a reference to the type of views that you are using
      * (custom ViewHolder)
      */
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        private final TextView tvHZ, tvIPA;
+        private final TextView tvHZ;
         View mView;
 
         public ViewHolder(View view) {
             super(view);
             mView = view;
             // Define click listener for the ViewHolder's View
-            tvIPA = view.findViewById(R.id.ipa);
-            FontUtil.setTypeface(tvIPA);
+            view.findViewById(R.id.ipa).setVisibility(View.GONE);
             tvHZ = view.findViewById(R.id.hz);
             tvHZ.setTextAppearance(R.style.FontDetail);
             FontUtil.setTypeface(tvHZ);
@@ -61,13 +50,6 @@ public class IndexAdapter extends RecyclerView.Adapter<IndexAdapter.ViewHolder> 
         public void set(int position) {
             String hz = mHZs.get(position);
             tvHZ.setText(hz);
-
-            boolean showIPA = !mIPAs.isEmpty() && Pref.getBool(R.string.pref_key_show_ipa, false);
-            tvIPA.setVisibility(showIPA ? View.VISIBLE : View.GONE);
-            if (showIPA && !HanZi.isUnknown(hz)) {
-                String ipa = mIPAs.getOrDefault(hz, "");
-                tvIPA.setText(DisplayHelper.getIPA(mCurrentLanguage, ipa));
-            }
         }
     }
 
@@ -84,22 +66,14 @@ public class IndexAdapter extends RecyclerView.Adapter<IndexAdapter.ViewHolder> 
     public void changeCursor(Cursor cursor, RecyclerView recyclerView) {
         mRecyclerView = recyclerView;
         mHZs.clear();
-        mIPAs.clear();
         mPositions.clear();
         String lastHz = "";
-        mCurrentLanguage = Pref.getLabel();
         if (cursor != null) {
             for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
                 String hz = com.osfans.mcpdict.UI.ListReadings.isMerged(cursor) ? "□" : cursor.getString(COL_HZ);
                 if (!hz.contentEquals(lastHz)) {
                     mHZs.add(hz);
                     mPositions.add(cursor.getPosition());
-                }
-                String lang = cursor.getString(COL_LANG);
-                String ipa = cursor.getString(COL_IPA);
-                if (!com.osfans.mcpdict.UI.ListReadings.isMerged(cursor) && lang.contentEquals(mCurrentLanguage) && ipa != null && !ipa.isEmpty()) {
-                    String lastIpa = mIPAs.getOrDefault(hz, "") + " ";
-                    mIPAs.put(hz, (lastIpa + ipa).replaceAll("\\(.*?\\)", "").trim());
                 }
                 lastHz = hz;
             }
