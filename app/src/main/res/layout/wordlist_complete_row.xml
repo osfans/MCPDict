@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/FullTableRow"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@android:id/text1"
+        style="@style/FullTableText"
+        android:layout_width="match_parent" />
+
+    <TextView
+        android:id="@android:id/text2"
+        style="@style/FullTableText"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/full_table_line_spacing"
+        android:textColor="?android:attr/textColorSecondary" />
+</LinearLayout>

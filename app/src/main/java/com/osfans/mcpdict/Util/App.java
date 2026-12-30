@@ -24,6 +24,7 @@ import androidx.core.text.HtmlCompat;
 import com.osfans.mcpdict.BuildConfig;
 import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.UI.WebView;
 
@@ -54,10 +55,16 @@ public class App extends Application {
     }
 
     public static void showCharacterInfo(Context context, String language) {
-        Dialog dialog = new AlertDialog.Builder(context)
+        String label = DB.getLabelByLanguage(language);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context)
                 .setMessage(HtmlCompat.fromHtml(DB.getLanguageIntro(language, false), HtmlCompat.FROM_HTML_MODE_COMPACT))
                 .setTitle(language)
-                .show();
+                .setPositiveButton(R.string.ok, null);
+        if (!TextUtils.isEmpty(label) && !DB.isNotLang(label)) {
+            builder.setNeutralButton(R.string.homophone_view,
+                    (d, which) -> HomophoneDialog.open(context, language, label));
+        }
+        Dialog dialog = builder.show();
         TextView textView = dialog.findViewById(android.R.id.message);
         if (textView != null) {
             textView.setTextIsSelectable(true);

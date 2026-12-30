@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from tables._表 import 表 as _表
+from tables._表 import 表 as _表, YDS
 from tables.__init__ import 上標
 import re
 
@@ -189,6 +189,10 @@ class 表(_表):
 		if 自.info.get("字表使用調值", False):
 			音 = 自.轉調類(音)
 		音 = 自.正音(音, True)
+		if hasattr(自, "原聲長") and 自.列序 and len(自.列序) >= 4:
+			i, j = 自.列序[1:3]
+			if i != j and 0 <= i < len(列) and 0 <= j < len(列) and 列[j] and 音.startswith(列[i] + 列[j]):
+				自.原聲長.setdefault(音, len(列[i]))
 		l = list()
 		if 自.註符:
 			if 自.註符 == "{}":
@@ -224,5 +228,5 @@ class 表(_表):
 			註 = 號 + 註
 			l.append((字, 音 + c, 註))
 			if 音 not in 自.音表: 自.音表[音] = list()
-			自.音表[音].append(字)
+			自.音表[音].append((字, ("（" + YDS.get(c, c) + "）" if c else "") + 註))
 		return l

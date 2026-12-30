@@ -1,0 +1,146 @@
+package com.osfans.mcpdict;
+
+import java.io.IOException;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** The dictionary and this view share the same character, reading and note records. */
+public final class HomophoneTable {
+    private HomophoneTable() {}
+
+    public record Entry(String sound, String character, String note) {}
+    public record Run(String character, String note) {}
+    public record Row(String rime, String initial, Map<String, List<Run>> tones) {
+        public boolean heading() { return initial == null; }
+    }
+
+    private record Parts(String rime, String initial, String tone) {}
+    private static final Pattern CODE = Pattern.compile("^(.+?)([0-9]+[a-z=]?)$");
+    private static final Comparator<String> INITIAL = Comparator
+            .comparing((String s) -> !s.equals("∅")).thenComparing(Comparator.naturalOrder());
+    private static final Comparator<String> TONE = Comparator
+            .comparingInt(HomophoneTable::toneNumber).thenComparing(Comparator.naturalOrder());
+
+    private static int toneNumber(String tone) {
+        int n = 0;
+        while (n < tone.length() && n < 6 && Character.isDigit(tone.charAt(n))) n++;
+        return n == 0 ? Integer.MAX_VALUE : Integer.parseInt(tone.substring(0, n));
+    }
+
+    private static Parts parts(String raw, int split, UnaryOperator<String> source,
+                               UnaryOperator<String> convert) {
+        // Explicit source boundaries take precedence over inferred medial glides.
+        if (split >= 0) {
+            Matcher m = CODE.matcher(raw);
+            String body = m.matches() ? m.group(1) : raw;
+            if (split < body.codePointCount(0, body.length())) {
+                int offset = body.offsetByCodePoints(0, split);
+                return new Parts(body.substring(offset), offset == 0 ? "∅" : body.substring(0, offset),
+                        body.equals(raw) ? "" : m.group(2));
+            }
+        }
+        String reading = source.apply(raw);
+        // Parallel spellings such as tʃɑ1/tsɑ1 share a rime and a tone in the source.
+        if (reading.contains("/")) {
+            Set<String> initials = new LinkedHashSet<>(), rimes = new LinkedHashSet<>(), tones = new LinkedHashSet<>();
+            for (String alternative : reading.split("/")) {
+                if (alternative.isEmpty()) continue;
+                Parts p = analyze(alternative, convert);
+                initials.add(p.initial);
+                rimes.add(p.rime);
+                tones.add(p.tone);
+            }
+            if (!initials.isEmpty()) return new Parts(String.join("/", rimes), String.join("/", initials), String.join("/", tones));
+        }
+        return analyze(reading, convert);
+    }
+
+    private static Parts analyze(String raw, UnaryOperator<String> convert) {
+        PhoneticAnalysis a = PhoneticAnalysis.parse(raw, Collections.emptyMap(), convert);
+        String rime = a.dimension(1), initial = a.dimension(0), tone = a.dimension(2);
+        if (rime.isEmpty()) return new Parts(raw, "∅", "");
+        if (initial.isEmpty() || initial.equals("未識別")) initial = "∅";
+        return new Parts(rime, initial, tone.equals("∅") ? "" : tone);
+    }
+
+    static List<Row> arrange(List<Entry> entries, int[] order, Map<String, String> forms,
+                             UnaryOperator<String> source, UnaryOperator<String> convert) {
+        if (entries.isEmpty()) return Collections.emptyList();
+        boolean original = order.length != 0;
+        Map<String, Map<String, Row>> sections = original ? new LinkedHashMap<>() : new TreeMap<>();
+        Map<String, Parts> parsed = new HashMap<>();
+        boolean[] used = new boolean[entries.size()];
+        int split = -1;
+        // Append any valid search rows missing from the original, without dropping unplaced □ or notes.
+        for (int i = 0; i < order.length + entries.size(); i++) {
+            int ref = i < order.length ? order[i] : i - order.length;
+            if (ref < 0) {
+                split = -1 - ref;
+                continue;
+            }
+            int index = ref % entries.size();
+            if (i >= order.length && used[index]) continue;
+            used[index] = true;
+            Entry entry = entries.get(index);
+            String character = entry.character;
+            int variant = ref / entries.size();
+            if (variant > 0) {
+                String options = forms.get(character);
+                if (options != null && variant <= options.codePointCount(0, options.length())) {
+                    int start = options.offsetByCodePoints(0, variant - 1);
+                    character = options.substring(start, options.offsetByCodePoints(start, 1));
+                }
+            }
+            int boundary = split;
+            split = -1;
+            Parts p = parsed.computeIfAbsent(entry.sound, key -> parts(key, boundary, source, convert));
+            Map<String, Row> initials = sections.computeIfAbsent(p.rime,
+                    key -> original ? new LinkedHashMap<>() : new TreeMap<>(INITIAL));
+            Row row = initials.computeIfAbsent(p.initial, key -> new Row(p.rime, key,
+                    original ? new LinkedHashMap<>() : new TreeMap<>(TONE)));
+            row.tones.computeIfAbsent(p.tone, key -> new ArrayList<>()).add(new Run(character, entry.note));
+        }
+        List<Row> rows = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Row>> section : sections.entrySet()) {
+            rows.add(new Row(section.getKey(), null, Collections.emptyMap()));
+            rows.addAll(section.getValue().values());
+        }
+        return rows;
+    }
+
+    public static void writeTsv(List<Row> rows, Writer writer) throws IOException {
+        // Use the same #韻母 / 聲母[調]字{註} notation as the original homophone sheets.
+        for (Row row : rows) {
+            if (row.heading()) {
+                writer.write("#" + field(row.rime));
+            } else {
+                writer.write(field(row.initial));
+                writer.write('\t');
+                for (Map.Entry<String, List<Run>> group : row.tones.entrySet()) {
+                    writer.write("[" + field(group.getKey()) + "]");
+                    for (Run run : group.getValue()) {
+                        writer.write(run.character);
+                        if (!run.note.isEmpty()) writer.write("{" + field(run.note) + "}");
+                    }
+                }
+            }
+            writer.write('\n');
+        }
+    }
+
+    private static String field(String text) {
+        return text.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
+    }
+}

@@ -246,7 +246,7 @@ def 獲取同音字頻(get=False):
 	conn.close()
 	return 同音字頻, 高頻字
 
-def getLangs(items, 參數, args):
+def getLangs(items, 參數, args, 字序=None):
 	省 = args.省
 	同音字頻, 高頻字 = 獲取同音字頻(args.s or args.c)
 	計算相似度 = args.s
@@ -316,7 +316,10 @@ def getLangs(items, 參數, args):
 				語.不計入調 = 不計入調
 			語.info = d
 			# print(d["文件名"])
-			語.加載條目(items, 更新=args.c)
+			起點 = len(items)
+			語.原聲長 = {}
+			讀原稿 = 字序 is not None and d["字表格式"] in ("縣志", "跳跳老鼠")
+			語.加載條目(items, 更新=args.c or 讀原稿)
 			if d["文件名"] != "mcpdict.db":
 				if 語.字數 == 0:
 					if 語.spath: print(f"{語} 未成功解析")
@@ -404,21 +407,11 @@ def getLangs(items, 參數, args):
 				print(f"{語.全稱}（{語}）-{語.文件名}-{all_editors} *{len(語.誤)}", file=t)
 				for 誤 in 語.誤:
 					print(f"\t{誤}", file=t)
-			if 語.音表:
-				同音字表 = ""
-				上聲韻 = ""
-				for 音, 字組 in 語.音表.items():
-					聲韻, 調 = 語.分音(音)
-					if 上聲韻 == 聲韻:
-						同音字表 += "\t"
-					else: 
-						同音字表 += "\n" + 聲韻
-						上聲韻 = 聲韻
-					if 調:
-						同音字表 += f"[{調}]{''.join(字組[:4])}"
-					else:
-						同音字表 += f"{''.join(字組[:4])}"
-				語.info["同音字表"] = 同音字表.strip()
+			if 字序 is not None and 語.音表:
+				def 正字(字):
+					字 = 語.kCompatibilityVariants.get(字, 字)
+					return s2t(字, 語.simplified) if 語.爲方言() and 語.simplified else 字
+				字序.save(語.簡稱, 語.音表, items[起點:], 語.原聲長, 正字)
 		else:
 			語 = import_module(f"tables.{mod}").表()
 			d = dict()

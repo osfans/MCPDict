@@ -7,6 +7,7 @@ import io.requery.android.database.sqlite.SQLiteQueryBuilder;
 import android.graphics.Color;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.JsonReader;
 
 import com.osfans.mcpdict.Orth.*;
 import com.osfans.mcpdict.Util.OpenCC;
@@ -17,6 +18,13 @@ import com.readystatesoftware.sqliteasset.SQLiteAssetHelper;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.zip.InflaterInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -127,7 +135,8 @@ public class DB extends SQLiteAssetHelper {
     }
 
     public DB(Context context) {
-        super(context, DB_NAME, null, BuildConfig.DB_VER);
+        // Reserve the last digit for schema updates within the same build date.
+        super(context, DB_NAME, null, BuildConfig.DB_VER * 10 + 2);
         setForcedUpgrade();
     }
 
@@ -1054,6 +1063,67 @@ public class DB extends SQLiteAssetHelper {
         return rows;
     }
 
+    private static volatile Map<String, String> homophoneForms;
+
+    // The index refers to characters in rowid order, not to a copy of the displayed table.
+    public static List<HomophoneTable.Row> homophones(String label) {
+        List<HomophoneTable.Entry> entries = new ArrayList<>();
+        String match = "\"" + label.replace("\"", "\"\"") + "\"";
+        try (Cursor c = db.rawQuery("SELECT 字組,讀音,註釋 FROM langs WHERE 語言 MATCH ? AND 語言=? ORDER BY rowid",
+                new String[]{match, label})) {
+            while (c.moveToNext()) {
+                String sound = c.getString(1);
+                String note = c.getString(2);
+                for (String ch : c.getString(0).split(" ")) {
+                    if (!ch.isEmpty()) entries.add(new HomophoneTable.Entry(sound, ch, DisplayHelper.formatJS(ch, note)));
+                }
+            }
+        }
+        int[] order = new int[0];
+        Map<String, String> forms = Collections.emptyMap();
+        try (Cursor schema = db.rawQuery("SELECT 1 FROM sqlite_master WHERE name='homophone_order'", null)) {
+            if (schema.moveToFirst()) {
+                try (Cursor c = db.rawQuery("SELECT 順序 FROM homophone_order WHERE 語言=?", new String[]{label})) {
+                    if (c.moveToFirst()) {
+                        forms = getHomophoneForms();
+                        order = readHomophoneOrder(c.getBlob(0));
+                    }
+                } catch (IOException | RuntimeException error) {
+                    Log.w("Homophones", "Using automatic order for " + label, error);
+                }
+            }
+        }
+        return HomophoneTable.arrange(entries, order, forms,
+                raw -> DisplayHelper.getAnalysisSource(label, raw),
+                body -> DisplayHelper.getAnalysisIPA(label, body));
+    }
+
+    private static Map<String, String> getHomophoneForms() {
+        if (homophoneForms == null) {
+            Map<String, String> forms = new HashMap<>();
+            try (Cursor c = db.rawQuery("SELECT 正字,原字 FROM homophone_forms", null)) {
+                while (c.moveToNext()) forms.put(c.getString(0), c.getString(1));
+            }
+            homophoneForms = forms;
+        }
+        return homophoneForms;
+    }
+
+    private static int[] readHomophoneOrder(byte[] data) throws IOException {
+        try (JsonReader json = new JsonReader(new InputStreamReader(new InflaterInputStream(
+                new ByteArrayInputStream(data)), StandardCharsets.UTF_8))) {
+            int[] refs = new int[1024];
+            int size = 0;
+            json.beginArray();
+            while (json.hasNext()) {
+                if (size == refs.length) refs = Arrays.copyOf(refs, size * 2);
+                refs[size++] = json.nextInt();
+            }
+            json.endArray();
+            return Arrays.copyOf(refs, size);
+        }
+    }
+
     public static String getLanguageIntro(String language) {
         return getLanguageIntro(language, true);
     }
@@ -1067,7 +1137,7 @@ public class DB extends SQLiteAssetHelper {
         if (TextUtils.isEmpty(language)) language = Pref.getLanguage();
         String intro = getIntro(language, respectCharacterFilter);
         StringBuilder sb = new StringBuilder().append(intro);
-        String[] fields = new String[]{"音系說明", "解析日志", "同音字表"};
+        String[] fields = new String[]{"音系說明", "解析日志"};
         for (String field: fields) {
             String text = getFieldByLanguage(language, field).replace("\n", "<br>");
             if (TextUtils.isEmpty(text)) continue;

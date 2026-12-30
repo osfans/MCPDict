@@ -4,6 +4,7 @@ import sqlite3, os, sys
 from collections import defaultdict
 from time import time
 from tables import *
+from tables import _homophones
 import argparse
 
 parser = argparse.ArgumentParser(description='Create mcpdict database')
@@ -53,7 +54,9 @@ else:
 	conn = sqlite3.connect(NAME)
 	c = conn.cursor()
 	items = list()
-	langs, 高頻字 = getLangs(items, argv, args)
+	字序 = _homophones.HomophoneOrder(conn)
+	langs, 高頻字 = getLangs(items, argv, args, 字序)
+	字序.finish()
 	keys = [f"{lang.簡稱}" for lang in langs]
 	for i in keys:
 		if keys.count(i) > 1:

@@ -168,7 +168,7 @@ public class WordResultFragment extends Fragment {
     private void showCompleteWordlist(String label) {
         Context context = requireContext();
         ListView list = new ListView(context);
-        SimpleCursorAdapter adapter = new SimpleCursorAdapter(context, android.R.layout.simple_list_item_2,
+        SimpleCursorAdapter adapter = new SimpleCursorAdapter(context, R.layout.wordlist_complete_row,
                 WordDB.getCompleteWordlist(label), new String[]{"詞語", "讀音"},
                 new int[]{android.R.id.text1, android.R.id.text2}, 0);
         adapter.setViewBinder((view, cursor, column) -> {

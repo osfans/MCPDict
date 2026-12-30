@@ -59,6 +59,13 @@
     <string name="copy_hz">複製“%s”字</string>
     <string name="dict_links">去在線詞典查詢“%s”字</string>
     <string name="one_dict_links">去“%2$s”查詢“%1$s”字</string>
+    <string name="homophone_view">查看完整同音字表</string>
+    <string name="homophone_title">%1$s同音字表</string>
+    <string name="homophone_loading">正在讀取同音字表…</string>
+    <string name="homophone_empty">暫無可用的讀音。</string>
+    <string name="homophone_load_error">無法讀取同音字表。</string>
+    <string name="homophone_saved">已儲存完整同音字表。</string>
+    <string name="homophone_save_failed">無法儲存同音字表。</string>
     <string name="search_homophone">查詢該語言中“%s”的同音字</string>
     <string name="share_readings">分享“%s”字的所有讀音</string>
     <string name="goto_info">查看“%s”的詳細信息</string>

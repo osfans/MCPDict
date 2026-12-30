@@ -2,7 +2,7 @@
 
 import re
 from collections import defaultdict
-from tables._表 import 表 as _表
+from tables._表 import 表 as _表, YDS
 from tables.__init__ import 有字, 爲字, 上標
 
 class 表(_表):
@@ -674,6 +674,8 @@ class 表(_表):
 									k = re.sub("([^ʔ])7", "\\g<1>2", k)
 								if k not in 音: 音.append(k)
 						音 = "/".join(音)
+					if hasattr(自, "原聲長") and 韻 and 音 == ("" if 聲 == 韻 else 聲) + 韻 + 調:
+						自.原聲長.setdefault(音, 0 if 聲 == 韻 else len(聲))
 					字組 = 自.normG(字組)
 					字組 = re.sub("!([-=]?)(｛.*?｝)", "\\1\\2□\\2", 字組)
 					字組 = re.findall(rf"(.)([\d⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]?)([<\+\-/=\*\?$&r@\u1ab6]?)(\+?)([\d⁰¹²³⁴⁵⁶⁷⁸⁹₀-₉]?) *(｛.*?｝)?", 字組)
@@ -699,9 +701,10 @@ class 表(_表):
 							自.誤.append(f"括號未成對:{註}")
 							註 = 註.replace("{", "").replace("}", "")
 						if not 序號 and 序號2: 序號 = 序號2
-						音義 = 音 + 異讀 + "\t" + 序號 + 音義 + 註
+						原註 = 序號 + 音義 + 註
+						音義 = 音 + 異讀 + "\t" + 原註
 						if 音義 not in 典[字]:
 							典[字].append(音義)
 						if 音 not in 自.音表: 自.音表[音] = list()
-						自.音表[音].append(字)
+						自.音表[音].append((字, ("（" + YDS.get(異讀, 異讀) + "）" if 異讀 else "") + 原註))
 		自.寫(典)

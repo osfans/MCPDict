@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/FullTableRow"
+    android:gravity="top"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/homophone_sound"
+        style="@style/FullTableText"
+        android:layout_width="wrap_content"
+        android:minWidth="34dp"
+        android:maxWidth="72dp"
+        android:paddingEnd="4dp" />
+
+    <TextView
+        android:id="@+id/homophone_chars"
+        style="@style/FullTableText"
+        android:layout_width="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

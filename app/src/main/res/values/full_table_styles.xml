@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="full_table_heading_size">17sp</dimen>
+    <dimen name="full_table_text_size">16sp</dimen>
+    <dimen name="full_table_line_spacing">1dp</dimen>
+
+    <style name="FullTableRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+    </style>
+
+    <style name="FullTableText">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textSize">@dimen/full_table_text_size</item>
+        <item name="android:lineSpacingExtra">@dimen/full_table_line_spacing</item>
+    </style>
+</resources>
