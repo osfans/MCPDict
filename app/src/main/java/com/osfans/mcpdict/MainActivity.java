@@ -19,6 +19,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.osfans.mcpdict.Adapter.PagerAdapter;
 import com.osfans.mcpdict.Favorite.FavoriteFragment;
 import com.osfans.mcpdict.Favorite.MemoEditor;
+import com.osfans.mcpdict.Favorite.MemoOrganizer;
 import com.osfans.mcpdict.Orth.Orthography;
 import com.osfans.mcpdict.UI.GuessHzFragment;
 import com.osfans.mcpdict.UI.GuessLangFragment;
@@ -253,6 +254,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void openMemo(String id) {
         if (!(section() instanceof MemoEditor)) openSection(MemoEditor.page(id));
+    }
+
+    public void organizeMemo(String id, long selected) {
+        if (section() instanceof MemoEditor) openSection(MemoOrganizer.page(id,selected));
     }
 
     private void closeSection() {

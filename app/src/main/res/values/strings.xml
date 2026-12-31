@@ -66,6 +66,10 @@
     <string name="homophone_empty">暫無可用的讀音。</string>
     <string name="homophone_load_error">無法讀取同音字表。</string>
     <string name="homophone_saved">已儲存完整同音字表。</string>
+    <string name="save_xlsx">儲存 Excel</string>
+    <string name="export_xlsx">導出 Excel</string>
+    <string name="memo_database_backup">備份資料庫 (.db)</string>
+    <string name="memo_database_restore">導入備份 (.db)</string>
     <string name="homophone_save_failed">無法儲存同音字表。</string>
     <string name="search_homophone">查詢該語言中的同音字“%s”</string>
     <string name="search_syllable">查詢該語言中的同音節字“%s”</string>

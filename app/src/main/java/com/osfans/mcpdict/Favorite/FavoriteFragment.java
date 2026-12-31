@@ -22,6 +22,7 @@ import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.Util.FontUtil;
+import com.osfans.mcpdict.Util.ExcelWorkbook;
 
 public class FavoriteFragment extends Fragment implements RefreshableFragment {
     private FavoriteAdapter adapter;
@@ -36,6 +37,9 @@ public class FavoriteFragment extends Fragment implements RefreshableFragment {
             });
     private final ActivityResultLauncher<String[]> selectFile = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(),this::chooseImport);
+
+    private final ActivityResultLauncher<String> createExcel = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument(ExcelWorkbook.MIME),uri -> backup.transfer(uri,MemoBackup.EXCEL));
 
     private void chooseImport(Uri uri) {
         if (uri == null) return;
@@ -56,7 +60,7 @@ public class FavoriteFragment extends Fragment implements RefreshableFragment {
         if (message == null) return;
         if (message.isEmpty()) {
             cancelScan();
-            progress = new AlertDialog.Builder(requireContext()).setMessage("正在處理備份…")
+            progress = new AlertDialog.Builder(requireContext()).setMessage("正在處理檔案…")
                     .setCancelable(false).show();
             return;
         }
@@ -98,9 +102,10 @@ public class FavoriteFragment extends Fragment implements RefreshableFragment {
             });
             popup.setOnMenuItemClickListener(item -> {
                 int id = item.getItemId();
-                if (id == R.id.menu_item_export) {
+                if (id == R.id.menu_item_export || id == R.id.menu_item_export_excel) {
                     String date = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(new Date());
-                    createFile.launch("漢字音典備忘錄_" + date + ".db");
+                    if (id == R.id.menu_item_export_excel) createExcel.launch("漢字音典備忘錄_" + date + ".xlsx");
+                    else createFile.launch("漢字音典備忘錄_" + date + ".db");
                 } else if (id == R.id.menu_item_import) selectFile.launch(new String[]{"*/*"});
                 else if (id == R.id.menu_item_clear) FavoriteDialogs.confirm(requireContext(),
                         getString(R.string.favorite_clear_confirm), () -> {

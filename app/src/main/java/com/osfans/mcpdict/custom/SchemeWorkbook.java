@@ -4,7 +4,7 @@ import android.util.Xml;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import java.io.*;
-import java.nio.charset.StandardCharsets;
+import com.osfans.mcpdict.Util.ExcelWorkbook;
 import java.util.*;
 import java.util.zip.*;
 
@@ -193,42 +193,9 @@ public final class SchemeWorkbook {
         if (result == 0) throw new IOException("Excel 儲存格座標無效。");
         return result - 1;
     }
-    private static String reference(int i) {
-        StringBuilder s = new StringBuilder();
-        for (i++; i > 0; i = (i - 1) / 26) s.insert(0, (char) ('A' + (i - 1) % 26));
-        return s.toString();
-    }
-    private static String escape(String s) {
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
-    }
-    private static void part(ZipOutputStream zip, String name, String text) throws IOException {
-        zip.putNextEntry(new ZipEntry(name));
-        zip.write(text.getBytes(StandardCharsets.UTF_8));
-        zip.closeEntry();
-    }
     public static void write(OutputStream output,List<List<String>> rows) throws IOException {
-        writeSheets(output,Collections.singletonList("自選分區"),Collections.singletonList(rows));
-    }
-    private static void writeSheets(OutputStream output,List<String> names,List<List<List<String>>> sheets) throws IOException {
-        try(ZipOutputStream zip=new ZipOutputStream(output,StandardCharsets.UTF_8)) {
-            StringBuilder types=new StringBuilder("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>");
-            StringBuilder workbook=new StringBuilder("<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets>");
-            StringBuilder rels=new StringBuilder("<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">");
-            for(int i=1;i<=sheets.size();i++) {
-                types.append("<Override PartName=\"/xl/worksheets/sheet"+i+".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>");
-                workbook.append("<sheet name=\""+escape(names.get(i-1))+"\" sheetId=\""+i+"\" r:id=\"rId"+i+"\"/>");
-                rels.append("<Relationship Id=\"rId"+i+"\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet"+i+".xml\"/>");
-            }
-            part(zip,"[Content_Types].xml",types.append("</Types>").toString());
-            part(zip,"_rels/.rels","<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
-            part(zip,"xl/workbook.xml",workbook.append("</sheets></workbook>").toString());part(zip,"xl/_rels/workbook.xml.rels",rels.append("</Relationships>").toString());
-            for(int n=0;n<sheets.size();n++) {
-                zip.putNextEntry(new ZipEntry("xl/worksheets/sheet"+(n+1)+".xml"));Writer writer=new OutputStreamWriter(zip,StandardCharsets.UTF_8);
-                writer.write("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" state=\"frozen\"/></sheetView></sheetViews><cols><col min=\"1\" max=\"20\" width=\"28\" customWidth=\"1\"/></cols><sheetData>");
-                List<List<String>> data=sheets.get(n);
-                for(int i=0;i<data.size();i++){writer.write("<row r=\""+(i+1)+"\">");for(int j=0;j<data.get(i).size();j++)writer.write("<c r=\""+reference(j)+(i+1)+"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"+escape(data.get(i).get(j))+"</t></is></c>");writer.write("</row>");}
-                writer.write("</sheetData></worksheet>");writer.flush();zip.closeEntry();
-            }
-        }
+        ExcelWorkbook.write(output,new ExcelWorkbook.Sheet("自選分區",new int[0],sheet -> {
+            for (List<String> row : rows) sheet.row(row.toArray());
+        }));
     }
 }

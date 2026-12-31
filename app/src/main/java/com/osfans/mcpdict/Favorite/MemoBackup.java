@@ -23,25 +23,35 @@ import io.requery.android.database.sqlite.SQLiteDatabase;
 
 /** File providers supply streams. SQLite only sees an app-private temporary copy. */
 public final class MemoBackup extends AndroidViewModel {
-    static final int EXPORT = -1, RECENT = 1, REPLACE = 2;
+    static final int EXCEL = -2, EXPORT = -1, RECENT = 1, REPLACE = 2;
     final MutableLiveData<String> status = new MutableLiveData<>();
 
     public MemoBackup(Application app) { super(app); }
 
     boolean busy() { return "".equals(status.getValue()); }
 
-    void transfer(Uri uri, int mode) {
+    void transfer(Uri uri, int mode) { transfer(uri,mode,null); }
+
+    void transfer(Uri uri, int mode, String memoId) {
         if (uri == null || busy()) return;
         status.setValue("");
         MemoUpdates.worker.execute(() -> {
             try {
                 Application app = getApplication();
                 UserDB.initialize(app);
+                if (mode == EXCEL) {
+                    try (OutputStream output = app.getContentResolver().openOutputStream(uri,"wt")) {
+                        if (output == null) throw new IOException("Cannot open document");
+                        MemoWorkbook.write(output,memoId);
+                    }
+                    status.postValue("備忘錄已導出為 Excel。");
+                    return;
+                }
                 transferFile(app,uri,mode);
                 status.postValue(mode == EXPORT ? "備忘錄已導出到所選位置。" : "已導入備忘錄，原備份文件已保留。");
             } catch (Exception error) {
                 Log.e("MemoBackup","Document transfer failed",error);
-                status.postValue(mode == EXPORT ? "導出失敗，請檢查儲存空間和寫入權限。"
+                status.postValue(mode == EXPORT || mode == EXCEL ? "導出失敗，請檢查儲存空間和寫入權限。"
                         : "導入失敗，請確認所選文件是有效的音典備份。原有備忘錄已保留。");
             }
         });
@@ -96,7 +106,7 @@ public final class MemoBackup extends AndroidViewModel {
                 SQLiteDatabase db = UserDB.database();
                 db.execSQL("CREATE TABLE archive.memo AS SELECT * FROM main.memo");
                 db.execSQL("CREATE TABLE archive.memo_item AS SELECT * FROM main.memo_item");
-                db.execSQL("CREATE INDEX archive.by_memo ON memo_item(memo,id)");
+                db.execSQL("CREATE INDEX archive.by_memo ON memo_item(memo,sort_order,id)");
             });
             Os.rename(temp.getAbsolutePath(),file.getAbsolutePath());
         } finally {
@@ -114,6 +124,7 @@ public final class MemoBackup extends AndroidViewModel {
             SQLiteDatabase db = UserDB.database();
             boolean modern = exists("SELECT 1 FROM archive.sqlite_master WHERE type='table' AND name='memo'");
             boolean hasSource = false, hasTable = false;
+            String itemOrder = "id";
             if (exists("SELECT 1 FROM archive.sqlite_master WHERE type IN ('view','trigger')"
                     + " OR upper(sql) LIKE 'CREATE VIRTUAL TABLE%' LIMIT 1"))
                 throw new IllegalArgumentException("Unsupported backup schema");
@@ -123,6 +134,7 @@ public final class MemoBackup extends AndroidViewModel {
             }
             if (modern) {
                 try (Cursor columns = db.rawQuery("SELECT * FROM archive.memo_item LIMIT 0",null)) {
+                    if (columns.getColumnIndex("sort_order") >= 0) itemOrder = "sort_order,id";
                     hasSource = columns.getColumnIndex("source") >= 0;
                     hasTable = columns.getColumnIndex("table_version") >= 0;
                     if (hasTable && (columns.getColumnIndex("table_file") < 0
@@ -164,18 +176,20 @@ public final class MemoBackup extends AndroidViewModel {
                     if (modern) {
                         db.execSQL("""
                             INSERT INTO memo_item(memo,kind,head,label,language,raw,shown,definition,note,remark,created,source,
-                                                  table_version,table_file,original_source)
-                            SELECT ?,kind,head,label,language,raw,shown,definition,note,remark,created,%s
-                            FROM archive.memo_item WHERE memo=? ORDER BY id
+                                                  table_version,table_file,original_source,sort_order)
+                            SELECT ?,kind,head,label,language,raw,shown,definition,note,remark,created,%s,
+                                   ? + row_number() OVER (ORDER BY %order%)
+                            FROM archive.memo_item WHERE memo=? ORDER BY %order%
                             ON CONFLICT(memo,kind,head,label,raw,definition,note) DO UPDATE SET remark=CASE
                               WHEN remark='' THEN excluded.remark
                               WHEN excluded.remark='' OR instr(char(10)||remark||char(10),char(10)||excluded.remark||char(10))>0 THEN remark
                               ELSE remark||char(10)||excluded.remark END,
                               source=coalesce(source,excluded.source)
-                            """.replace("%s",metadata),new Object[]{dest,src});
+                            """.replace("%s",metadata).replace("%order%",itemOrder),
+                                new Object[]{dest,UserDB.lastOrder(dest),src});
                     } else {
-                        db.execSQL("INSERT OR IGNORE INTO memo_item(memo,kind,head,created) VALUES(?,'hz',?,?)",
-                                new Object[]{dest,c.getString(1),c.getDouble(6)});
+                        db.execSQL("INSERT OR IGNORE INTO memo_item(memo,kind,head,created,sort_order) VALUES(?,'hz',?,?,?)",
+                                new Object[]{dest,c.getString(1),c.getDouble(6),UserDB.lastOrder(dest)+1});
                     }
                 }
             }

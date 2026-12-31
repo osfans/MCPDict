@@ -28,6 +28,10 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
@@ -42,6 +46,7 @@ import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.UI.TextDrawable;
+import com.osfans.mcpdict.Util.ExcelWorkbook;
 import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.custom.CustomSchemes;
@@ -69,6 +74,11 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
     private final Runnable autosave = this::save;
     private String id;
     private Memo note;
+    private MemoBackup export;
+    private final ActivityResultLauncher<String> createExcel = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument(ExcelWorkbook.MIME),uri -> {
+                if (id != null) export.transfer(uri,MemoBackup.EXCEL,id);
+            });
     private List<Item> items;
     private ListView list;
     private Toolbar toolbar;
@@ -115,6 +125,12 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         toolbar = requireActivity().findViewById(R.id.section_toolbar);
         toolbar.setTitle(null);
+        export = new ViewModelProvider(this).get(MemoBackup.class);
+        export.status.observe(getViewLifecycleOwner(),message -> {
+            if (message == null || message.isEmpty()) return;
+            Toast.makeText(requireContext(),message,Toast.LENGTH_LONG).show();
+            export.status.setValue(null);
+        });
         refresh();
     }
 
@@ -125,6 +141,15 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
             getParentFragmentManager().popBackStack();
             return;
         }
+        toolbar.getMenu().add(R.string.export_xlsx).setOnMenuItemClickListener(item -> {
+            save();
+            if (id == null) {
+                Toast.makeText(requireContext(),"請先填寫標題或正文。",Toast.LENGTH_SHORT).show();
+            } else if (!export.busy()) {
+                createExcel.launch(note.title().replaceAll("[\\\\/:*?\"<>|]","_") + ".xlsx");
+            }
+            return true;
+        });
         if (note.inbox()) {
             toolbar.setTitle(note.title());
         } else {
@@ -197,7 +222,7 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
         String body = content.getText().toString();
         if (id == null && name.isEmpty() && body.trim().isEmpty()) return;
         if (name.isEmpty()) name = note.title();
-        id = UserDB.save(id == null ? null : note,name,body,note.tags(),note.color(),note.pinned(),null,"");
+        id = UserDB.save(id == null ? null : note,name,body,note.tags(),note.color(),note.pinned(),null,"",null);
         note = UserDB.get(id);
     }
 
@@ -234,7 +259,19 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
             FavoriteDialogs.onChange(content,this::scheduleSave);
         }
         if (!items.isEmpty()) {
-            line(header,"關聯資料（" + items.size() + "）",13).setAlpha(.7f);
+            LinearLayout actions = new LinearLayout(context);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
+            header.addView(actions,-1,-2);
+            TextView count = line(actions,"關聯資料（" + items.size() + "）",13);
+            count.setAlpha(.7f);
+            count.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+            TextView arrange = text(context,14);
+            arrange.setText("排序／多選");
+            arrange.setTextColor(ContextCompat.getColor(context,R.color.accent));
+            arrange.setGravity(Gravity.CENTER);
+            arrange.setPadding(dp(context,10),0,dp(context,4),0);
+            arrange.setOnClickListener(v -> organize(0));
+            actions.addView(arrange,-2,dp(context,40));
         } else if (note.inbox()) {
             line(header,"可從字表或詞表加入資料，稍後在這裡整理。",15);
         }
@@ -252,6 +289,10 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
                 row.setOnClickListener(v -> {
                     save();
                     FavoriteDialogs.editItem(context,id,item,MemoEditor.this::reload);
+                });
+                row.setOnLongClickListener(v -> {
+                    organize(item.id());
+                    return true;
                 });
                 MemoUpdates.Change change = changes.get(item.id());
                 if (change != null) {
@@ -280,9 +321,14 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
         });
     }
 
+    private void organize(long selected) {
+        save();
+        ((MainActivity) requireActivity()).organizeMemo(id,selected);
+    }
+
     private void options() {
         save();
-        FavoriteDialogs.edit(requireContext(),note,null,"",saved -> {
+        FavoriteDialogs.edit(requireContext(),note,null,"",null,saved -> {
             id = saved;
             reload();
         });
@@ -321,7 +367,7 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
     }
 
     /** Resolve the current palettes once per view, never persist a colour in the notebook. */
-    private static final class LabelColors {
+    static final class LabelColors {
         private Map<String,Integer> characters, words;
 
         Integer get(String label, boolean word) {
@@ -354,7 +400,7 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
         return value.trim().replaceAll("\\s*[\\r\\n]+\\s*"," ");
     }
 
-    private static void readingLine(LinearLayout parent, Reading reading, String remark,
+    static void readingLine(LinearLayout parent, Reading reading, String remark,
                                     LabelColors colors, boolean preview) {
         Context c = parent.getContext();
         LinearLayout row = new LinearLayout(c);

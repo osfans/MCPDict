@@ -1,7 +1,9 @@
 package com.osfans.mcpdict;
 
 import java.io.IOException;
-import java.io.Writer;
+import java.io.OutputStream;
+import com.osfans.mcpdict.Util.ExcelWorkbook;
+import com.osfans.mcpdict.Util.ExcelWorkbook.Sheet;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -169,29 +171,39 @@ public final class HomophoneTable {
         return rows;
     }
 
-    public static void writeTsv(List<Row> rows, Writer writer) throws IOException {
-        // Use the same #韻母 / 聲母[調]字{註} notation as the original homophone sheets.
-        boolean byInitial = false;
-        for (Row row : rows) {
-            if (row.heading()) {
-                byInitial = row.initialHeading();
-                writer.write("#" + field(row.title()));
-            } else {
-                writer.write(field(byInitial ? row.rime : row.initial));
-                writer.write('\t');
-                for (Map.Entry<String, List<Run>> group : row.tones.entrySet()) {
-                    writer.write("[" + field(group.getKey()) + "]");
-                    for (Run run : group.getValue()) {
-                        writer.write(run.character);
-                        if (!run.note.isEmpty()) writer.write("{" + field(run.note) + "}");
+    public static void writeExcel(List<Row> rows, String language, OutputStream output) throws IOException {
+        ExcelWorkbook.write(output,
+                new Sheet("同音字表",new int[]{18,94},sheet -> {
+                    sheet.row("韻母／聲母",language + "　[聲調]同音字{註釋}");
+                    boolean byInitial = false;
+                    for (Row row : rows) {
+                        if (row.heading()) {
+                            byInitial = row.initialHeading();
+                            sheet.heading("#" + row.title(),"");
+                            continue;
+                        }
+                        StringBuilder text = new StringBuilder();
+                        for (Map.Entry<String,List<Run>> group : row.tones.entrySet()) {
+                            if (text.length() > 0) text.append('　');
+                            text.append('[').append(group.getKey()).append(']');
+                            for (Run run : group.getValue()) {
+                                text.append(run.character);
+                                if (!run.note.isEmpty()) text.append('{').append(run.note).append('}');
+                            }
+                        }
+                        sheet.row(byInitial ? row.rime : row.initial,text);
                     }
-                }
-            }
-            writer.write('\n');
-        }
-    }
-
-    private static String field(String text) {
-        return text.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
+                }),
+                new Sheet("逐字明細",new int[]{22,14,14,12,12,56},sheet -> {
+                    sheet.row("語言","韻母","聲母","聲調","漢字","註釋");
+                    for (Row row : rows) {
+                        if (row.heading()) continue;
+                        for (Map.Entry<String,List<Run>> group : row.tones.entrySet()) {
+                            for (Run run : group.getValue()) {
+                                sheet.row(language,row.rime,row.initial,group.getKey(),run.character,run.note);
+                            }
+                        }
+                    }
+                }));
     }
 }

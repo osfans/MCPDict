@@ -52,11 +52,9 @@ import com.osfans.mcpdict.Orth.Orthography;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.FontUtil;
 
-import java.io.BufferedWriter;
+import com.osfans.mcpdict.Util.ExcelWorkbook;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -66,7 +64,7 @@ public class HomophoneDialog extends AppCompatDialogFragment {
     private static final String TAG = "Homophones";
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ActivityResultLauncher<String> export = registerForActivityResult(
-            new ActivityResultContracts.CreateDocument("text/tab-separated-values"), this::save);
+            new ActivityResultContracts.CreateDocument(ExcelWorkbook.MIME), this::save);
     private List<Row> rows;
 
     public static void open(Context context, String language, String label) {
@@ -100,13 +98,13 @@ public class HomophoneDialog extends AppCompatDialogFragment {
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(getString(R.string.homophone_title, language))
                 .setView(content)
-                .setNeutralButton(R.string.wordlist_save_tsv, null)
+                .setNeutralButton(R.string.save_xlsx, null)
                 .setPositiveButton(R.string.ok, null)
                 .create();
         dialog.setOnShowListener(ignored -> {
             Button button = dialog.getButton(DialogInterface.BUTTON_NEUTRAL);
             button.setEnabled(rows != null && !rows.isEmpty());
-            button.setOnClickListener(v -> export.launch(label + "同音字表.tsv"));
+            button.setOnClickListener(v -> export.launch(label + "同音字表.xlsx"));
         });
         new Thread(() -> {
             try {
@@ -142,6 +140,7 @@ public class HomophoneDialog extends AppCompatDialogFragment {
         if (uri == null) return;
         String label = requireArguments().getString(DB.LABEL);
         Context context = requireContext().getApplicationContext();
+        String language = requireArguments().getString(DB.LANGUAGE,label);
         List<Row> current = rows;
         new Thread(() -> {
             int message = R.string.homophone_saved;
@@ -151,8 +150,8 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                 if (data.isEmpty()) throw new IOException("Empty table");
                 OutputStream stream = context.getContentResolver().openOutputStream(uri, "wt");
                 if (stream == null) throw new IOException("Cannot open document");
-                try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8))) {
-                    HomophoneTable.writeTsv(data, writer);
+                try (stream) {
+                    HomophoneTable.writeExcel(data,language,stream);
                 }
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "Cannot export table", e);

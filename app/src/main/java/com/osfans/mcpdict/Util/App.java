@@ -88,14 +88,16 @@ public class App extends Application {
     }
 
     public static void help(Context context) {
-        WebView webView = new WebView(context, null);
-        HelpPage.load(webView, "index.htm");
-        new AlertDialog.Builder(context).setView(webView).show();
+        showHelpDialog(context, "index.htm");
     }
 
     public static void divisionHelp(Context context) {
+        showHelpDialog(context, "division.htm");
+    }
+
+    private static void showHelpDialog(Context context, String fileName) {
         WebView webView = new WebView(context, null);
-        HelpPage.load(webView, "division.htm");
+        HelpPage.load(webView, fileName);
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setView(webView)
                 .setPositiveButton(R.string.division_exit, null)

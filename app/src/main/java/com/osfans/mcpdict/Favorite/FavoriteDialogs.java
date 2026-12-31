@@ -24,6 +24,7 @@ import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.FontUtil;
+import com.osfans.mcpdict.Favorite.UserDB.Batch;
 import com.osfans.mcpdict.Favorite.UserDB.Item;
 import com.osfans.mcpdict.Favorite.UserDB.Memo;
 import com.osfans.mcpdict.Favorite.UserDB.Reading;
@@ -119,12 +120,26 @@ public final class FavoriteDialogs {
         Toast.makeText(c,text,Toast.LENGTH_SHORT).show();
     }
 
+    static void moveBatch(Context c, Batch batch, Runnable done) {
+        choose(c,null,batch.source(),batch,done);
+    }
+
     private static void choose(Context c, Item incoming, String sourceId, Runnable done) {
+        choose(c,incoming,sourceId,null,done);
+    }
+
+    private static void choose(Context c, Item incoming, String sourceId, Batch batch, Runnable done) {
         boolean moving = sourceId != null;
         LinearLayout body = box(c);
-        MemoEditor.preview(body,incoming.reading());
-        EditText remark = field(body,"這條資料的備註（選填）",incoming.remark(),2);
-        remark.setGravity(Gravity.BOTTOM | Gravity.START);
+        EditText remark;
+        if (batch == null) {
+            MemoEditor.preview(body,incoming.reading());
+            remark = field(body,"這條資料的備註（選填）",incoming.remark(),2);
+            remark.setGravity(Gravity.BOTTOM | Gravity.START);
+        } else {
+            remark = null;
+            line(body,"已選 " + batch.ids().size() + " 條，按原順序移到目標末尾。重複的資料留在原處。",14);
+        }
         LinearLayout controls = new LinearLayout(c);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         body.addView(controls,-1,-2);
@@ -159,18 +174,30 @@ public final class FavoriteDialogs {
             adapter.selected = adapter.getItem(position).id();
             adapter.notifyDataSetChanged();
         });
-        create.setOnClickListener(v -> edit(c,null,incoming,remark.getText().toString(),id -> {
+        create.setOnClickListener(v -> edit(c,null,incoming,remark == null ? "" : remark.getText().toString(),batch,id -> {
             dialog.dismiss();
             done.run();
         }));
         add.setOnClickListener(v -> {
             String dest = adapter.selected;
-            if (!UserDB.add(dest,incoming,remark.getText().toString())) {
-                toast(c,"此備忘錄已收錄相同資料，原有備註已保留");
-                return;
+            if (dest == null) return;
+            if (batch != null) {
+                int moved = UserDB.moveItems(batch,dest);
+                int skipped = batch.ids().size() - moved;
+                if (moved == 0) {
+                    toast(c,"沒有可移動的資料，請檢查目標中是否已有相同資料。");
+                    return;
+                }
+                toast(c,"已移動 " + moved + " 條至「" + UserDB.get(dest).title() + "」"
+                        + (skipped == 0 ? "" : "，另有 " + skipped + " 條留在原處"));
+            } else {
+                if (!UserDB.add(dest,incoming,remark.getText().toString())) {
+                    toast(c,"此備忘錄已收錄相同資料，原有備註已保留");
+                    return;
+                }
+                toast(c,"已" + (moving ? "移至" : "加入") + "「" + UserDB.get(dest).title() + "」");
             }
             dialog.dismiss();
-            toast(c,"已" + (moving ? "移至" : "加入") + "「" + UserDB.get(dest).title() + "」");
             done.run();
         });
     }
@@ -181,7 +208,7 @@ public final class FavoriteDialogs {
         return android.text.TextUtils.join(" ",tags);
     }
 
-    static void edit(Context c, Memo note, Item incoming, String remark, Consumer<String> done) {
+    static void edit(Context c, Memo note, Item incoming, String remark, Batch batch, Consumer<String> done) {
         LinearLayout body = box(c);
         String initial = incoming == null ? "" : incoming.reading().head();
         if (incoming != null && !incoming.reading().kind().equals("hz")) {
@@ -228,7 +255,7 @@ public final class FavoriteDialogs {
             }
             int mark = hex.isEmpty() ? 0 : Color.parseColor(hex.startsWith("#") ? hex : "#" + hex);
             String saved = UserDB.save(note == null || note.id() == null ? null : note,name,content.getText().toString(),normalizeTags(tags.getText().toString()),
-                    mark,pinned.isChecked(),incoming,remark);
+                    mark,pinned.isChecked(),incoming,remark,batch);
             if (saved == null) { toast(c,"儲存失敗，原資料已保留"); return; }
             dialog.dismiss();
             if (note == null) toast(c,"已保存「" + name + "」");

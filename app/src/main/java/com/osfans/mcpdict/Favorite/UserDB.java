@@ -14,11 +14,12 @@ import java.util.UUID;
 
 import io.requery.android.database.sqlite.SQLiteDatabase;
 import io.requery.android.database.sqlite.SQLiteOpenHelper;
+import io.requery.android.database.sqlite.SQLiteStatement;
 
 /** The personal database is independent of the replaceable character and word dictionaries. */
 public class UserDB extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "user";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
     private static Context app;
     private static volatile SQLiteDatabase db;
     static final String INBOX = "inbox";
@@ -50,11 +51,11 @@ public class UserDB extends SQLiteOpenHelper {
                 raw TEXT NOT NULL DEFAULT '', shown TEXT NOT NULL DEFAULT '',
                 definition TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
                 remark TEXT NOT NULL DEFAULT '', source TEXT, created REAL NOT NULL DEFAULT (julianday('now')),
-                table_version TEXT, table_file TEXT, original_source TEXT,
+                table_version TEXT, table_file TEXT, original_source TEXT, sort_order INTEGER NOT NULL DEFAULT 0,
                 UNIQUE (memo,kind,head,label,raw,definition,note))
             """);
         database.execSQL("CREATE INDEX memo_head ON memo_item(head,kind)");
-        database.execSQL("CREATE INDEX memo_order ON memo_item(memo,id)");
+        createOrderIndex(database);
         database.execSQL("INSERT INTO memo(id,title) VALUES('inbox','待整理')");
     }
 
@@ -81,6 +82,16 @@ public class UserDB extends SQLiteOpenHelper {
             database.execSQL("ALTER TABLE memo_item ADD COLUMN table_file TEXT");
             database.execSQL("ALTER TABLE memo_item ADD COLUMN original_source TEXT");
         }
+        if (oldVersion < 5) {
+            // Existing entries share rank zero and retain their original ID order.
+            database.execSQL("ALTER TABLE memo_item ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("DROP INDEX IF EXISTS memo_order");
+            createOrderIndex(database);
+        }
+    }
+
+    private static void createOrderIndex(SQLiteDatabase database) {
+        database.execSQL("CREATE INDEX memo_order ON memo_item(memo,sort_order,id)");
     }
 
     record Memo(String id, String title, String body, String tags, int color, boolean pinned,
@@ -130,7 +141,7 @@ public class UserDB extends SQLiteOpenHelper {
             SELECT m.id,m.title,m.body,m.tags,m.color,m.pinned,strftime('%Y-%m-%d',m.edited,'localtime'),
                    (SELECT count(*) FROM memo_item WHERE memo=m.id),
                    coalesce((SELECT trim(label||'  '||head||'  '||shown) FROM memo_item
-                     WHERE memo=m.id ORDER BY id DESC LIMIT 1),'')
+                     WHERE memo=m.id ORDER BY sort_order,id LIMIT 1),'')
             FROM memo m WHERE 1
             """ + where + " ORDER BY (m.id='inbox') DESC,m.pinned DESC,m.edited DESC,m.rowid DESC",args)) {
             while (c.moveToNext()) rows.add(new Memo(c.getString(0),c.getString(1),c.getString(2),
@@ -144,7 +155,7 @@ public class UserDB extends SQLiteOpenHelper {
         Map<String,String> sources = new HashMap<>();
         List<Item> resolved = new ArrayList<>();
         try (Cursor c = db.rawQuery("SELECT id,kind,head,label,language,raw,shown,definition,note,remark,source "
-                + "FROM memo_item WHERE memo=? ORDER BY id",new String[]{id})) {
+                + "FROM memo_item WHERE memo=? ORDER BY sort_order,id",new String[]{id})) {
             while (c.moveToNext()) {
                 Reading reading = new Reading(c.getString(1),c.getString(2),c.getString(3),c.getString(4),
                         c.getString(5),c.getString(6),c.getString(7),c.getString(8));
@@ -179,8 +190,52 @@ public class UserDB extends SQLiteOpenHelper {
         } finally { db.endTransaction(); }
     }
 
+    record Batch(String source, List<Long> ids) {}
+
+    static long lastOrder(String memo) {
+        try (Cursor c = db.rawQuery("SELECT coalesce(max(sort_order),0) FROM memo_item WHERE memo=?",
+                new String[]{memo})) {
+            c.moveToFirst();
+            return c.getLong(0);
+        }
+    }
+
+    // The caller owns the transaction. Update rows in place to retain all snapshot metadata.
+    private static int place(Batch batch, String dest) {
+        boolean sorting = dest.equals(batch.source);
+        long position = sorting ? 0 : lastOrder(dest);
+        int count = 0;
+        try (SQLiteStatement update = db.compileStatement(
+                "UPDATE OR IGNORE memo_item SET memo=?,sort_order=? WHERE memo=? AND id=?")) {
+            update.bindString(1,dest);
+            update.bindString(3,batch.source);
+            for (long id : batch.ids) {
+                update.bindLong(2,++position);
+                update.bindLong(4,id);
+                count += update.executeUpdateDelete();
+            }
+        }
+        if (count > 0) {
+            touch(batch.source);
+            if (!sorting) touch(dest);
+        }
+        return count;
+    }
+
+    static int moveItems(Batch batch, String dest) {
+        db.beginTransaction();
+        try {
+            Memo target = get(dest);
+            if (target == null || (batch.source.equals(dest) && target.count != batch.ids.size())) return 0;
+            int moved = place(batch,dest);
+            if (batch.source.equals(dest) && moved != batch.ids.size()) return 0;
+            db.setTransactionSuccessful();
+            return moved;
+        } finally { db.endTransaction(); }
+    }
+
     static String save(Memo existing, String title, String body, String tags, int color, boolean pinned,
-                       Item incoming, String remark) {
+                       Item incoming, String remark, Batch batch) {
         String id = existing == null ? UUID.randomUUID().toString() : existing.id;
         db.beginTransaction();
         try {
@@ -192,6 +247,7 @@ public class UserDB extends SQLiteOpenHelper {
                         new Object[]{title,body,tags,color,pinned?1:0,id});
             }
             if (incoming != null && !store(id,incoming,remark)) return null;
+            if (batch != null && place(batch,id) != batch.ids.size()) return null;
             db.setTransactionSuccessful();
             return id;
         } finally { db.endTransaction(); }
@@ -218,16 +274,17 @@ public class UserDB extends SQLiteOpenHelper {
         if (item.id == 0) {
             MemoUpdates.Table table = MemoUpdates.snapshot(r);
             db.execSQL("INSERT INTO memo_item(memo,kind,head,label,language,raw,shown,definition,note,remark,source,"
-                    + "table_version,table_file,original_source) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    + "table_version,table_file,original_source,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     new Object[]{dest,r.kind,r.head,r.label,r.language,r.raw,r.shown,r.definition,r.note,remark,
-                            item.source,table.version(),table.file(),item.source});
+                            item.source,table.version(),table.file(),item.source,lastOrder(dest)+1});
         } else {
             try (Cursor c = db.rawQuery("SELECT memo FROM memo_item WHERE id=?",
                     new String[]{Long.toString(item.id)})) {
                 if (!c.moveToFirst()) return false;
                 touch(c.getString(0));
             }
-            db.execSQL("UPDATE memo_item SET memo=?,remark=? WHERE id=?",new Object[]{dest,remark,item.id});
+            db.execSQL("UPDATE memo_item SET memo=?,remark=?,sort_order=? WHERE id=?",
+                    new Object[]{dest,remark,lastOrder(dest)+1,item.id});
         }
         touch(dest);
         return true;
