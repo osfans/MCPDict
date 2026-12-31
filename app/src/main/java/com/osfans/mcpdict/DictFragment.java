@@ -40,7 +40,6 @@ import com.osfans.mcpdict.Adapter.DivisionAdapter;
 import com.osfans.mcpdict.Adapter.LanguageAdapter;
 import com.osfans.mcpdict.Adapter.StringArrayAdapter;
 import com.osfans.mcpdict.DB.FILTER;
-import com.osfans.mcpdict.Adapter.PagerAdapter;
 import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Util.App;
@@ -103,13 +102,13 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             if (parent != null) parent.removeView(selfView);
             return selfView;
         }
-        Pref.putInput("");
 
         // Inflate the fragment view
         selfView = inflater.inflate(R.layout.fragment_dictionary, container, false);
 
         // Set up the search view
         searchView = selfView.findViewById(R.id.search_view);
+        searchView.restoreQuery(Pref.getInput());
         searchView.setSearchButtonOnClickListener(view -> refresh());
 
         // Set up the spinner
@@ -191,15 +190,17 @@ public class DictFragment extends Fragment implements RefreshableFragment {
 
         spinnerType = selfView.findViewById(R.id.spinner_type);
         ((ArrayAdapter<?>)spinnerType.getAdapter()).setDropDownViewResource(R.layout.spinner_item);
-        spinnerType.setSelection(Pref.getInt(R.string.pref_key_type));
+        int type = Pref.getInt(R.string.pref_key_type);
+        if (type < 0 || type >= spinnerType.getCount()) {
+            type = DB.SEARCH.HZ.ordinal();
+            Pref.putInt(R.string.pref_key_type, type);
+        }
+        spinnerType.setSelection(type);
         spinnerType.setOnItemSelectedListener(new OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 Pref.putInt(R.string.pref_key_type, position);
-                boolean showDictionary = (position == DB.SEARCH.DICT.ordinal());
-                spinnerDict.setVisibility(showDictionary ? View.VISIBLE : View.GONE);
-                layoutSearchLang.setVisibility(!showDictionary? View.VISIBLE : View.GONE);
-                searchView.setHint(position);
+                showSearchType(position);
                 search();
             }
             @Override
@@ -209,6 +210,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         spinnerDict = selfView.findViewById(R.id.spinner_dict);
         adapterDict = new StringArrayAdapter(requireActivity());
         spinnerDict.setAdapter(adapterDict);
+        showSearchType(type);
         spinnerDict.setOnItemSelectedListener(new OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -345,6 +347,8 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
         spinnerFilters.setSelection(Pref.getFilter().ordinal());
+        // When ViewPager restores an offscreen fragment, the selection callback may not fire.
+        toggleLayoutFilters(Pref.getFilter());
 
         CheckBox checkPfg = selfView.findViewById(R.id.checkbox_pfg);
         checkPfg.setChecked(Pref.getBool(R.string.pref_key_pfg, false));
@@ -390,6 +394,13 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         return selfView;
     }
 
+    private void showSearchType(int position) {
+        boolean dictionary = position == DB.SEARCH.DICT.ordinal();
+        spinnerDict.setVisibility(dictionary ? View.VISIBLE : View.GONE);
+        layoutSearchLang.setVisibility(dictionary ? View.GONE : View.VISIBLE);
+        searchView.setHint(position);
+    }
+
     private void toggleLayoutFilters(FILTER filter) {
         int n = layoutFilters.getChildCount();
         layoutFilters.setVisibility(View.GONE);
@@ -408,6 +419,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
 
     @Override
     public void refresh() {
+        if (!mInitialized) return;
         refreshCustomCount();
         LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
         boolean showCatalog = TextUtils.isEmpty(Pref.getInput()) && DB.isMainPage(Pref.getLanguage());
@@ -469,11 +481,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         refreshCustomSchemes();
         CheckBox deduplicate = selfView.findViewById(R.id.checkbox_custom_deduplicate);
         deduplicate.setChecked(CustomSchemes.deduplicate());
-        if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.DICTIONARY)) {
-            goHome();
-        } else {
-            refresh();
-        }
+        refresh();
     }
 
     boolean isAtHome() {
@@ -724,6 +732,8 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     }
 
     public void refreshAdapter() {
+        // A temporary empty list during a database upgrade is not a change of division.
+        if (!((MainActivity) requireActivity()).isDataReady()) return;
         refreshSearchLang();
         refreshCustomSchemes();
         if (adapterDivision != null) refreshDivision();

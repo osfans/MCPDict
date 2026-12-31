@@ -178,6 +178,12 @@ public class SearchView extends ConstraintLayout {
         return editText.getText().toString();
     }
 
+    // Restore the submitted text without triggering autocomplete or writing it back.
+    public void restoreQuery(String query) {
+        editText.setText(query, false);
+        editText.setSelection(editText.length());
+    }
+
     public void setQuery(String query, boolean submit) {
         editText.setText(query);
         saveQuery(query);

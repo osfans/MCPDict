@@ -159,7 +159,8 @@ public class Pref {
 
     public static DB.FILTER getFilter() {
         int i = getInt(R.string.pref_key_filters);
-        return DB.FILTER.values()[i];
+        DB.FILTER[] filters = DB.FILTER.values();
+        return i >= 0 && i < filters.length ? filters[i] : DB.FILTER.ALL;
     }
 
     public static void putFilter(int value) {

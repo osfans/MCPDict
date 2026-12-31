@@ -29,7 +29,6 @@ import com.osfans.mcpdict.custom.CustomSchemes;
 import com.osfans.mcpdict.custom.CustomSchemesActivity;
 import com.osfans.mcpdict.custom.CustomLanguagePopup;
 import com.osfans.mcpdict.custom.GroupTreePopup;
-import com.osfans.mcpdict.Adapter.PagerAdapter;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.Adapter.DivisionAdapter;
 import com.osfans.mcpdict.Adapter.StringArrayAdapter;
@@ -68,7 +67,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         selfView=inflater.inflate(R.layout.fragment_word,container,false); WordDB.initialize(requireContext());
 
         searchView=selfView.findViewById(R.id.search_view); searchView.setPersistQuery(false); searchView.setAutoCompleteEnabled(false);
-        searchView.setQuery(Pref.getStr(R.string.pref_key_word_input,""),false);
+        searchView.restoreQuery(Pref.getStr(R.string.pref_key_word_input,""));
         languageRequired = selfView.findViewById(R.id.word_language_required);
         searchType = selfView.findViewById(R.id.spinner_word_type);
         ((android.widget.ArrayAdapter<?>)searchType.getAdapter()).setDropDownViewResource(R.layout.spinner_item);
@@ -447,11 +446,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         if (selfView == null) return;
         refreshFilterAdapters();
         setFullscreen(Pref.getBool(R.string.pref_key_word_fullscreen, false));
-        if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.WORD)) {
-            goHome();
-        } else {
-            refresh();
-        }
+        refresh();
     }
     @Override public void onDestroyView(){
         queryGeneration++;mapGeneration++;

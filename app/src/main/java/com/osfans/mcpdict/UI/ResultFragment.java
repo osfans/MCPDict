@@ -49,6 +49,7 @@ public class ResultFragment extends Fragment {
     private android.widget.LinearLayout characterChoices;
     private final java.util.Set<String> selectedCharacters=new java.util.LinkedHashSet<>();
     private Cursor mCursor;
+    private static final String TABLE_MODE = "table_mode";
     private boolean tableMode = false;
     private boolean mergedComments;
 
@@ -207,7 +208,7 @@ public class ResultFragment extends Fragment {
 
         Orthography.setToneStyle(Pref.getToneStyle(R.string.pref_key_tone_display));
         Orthography.setToneValueStyle(Pref.getToneStyle(R.string.pref_key_tone_value_display));
-        setTableMode(false);
+        setTableMode(isMainPage && Pref.get().getBoolean(TABLE_MODE, false));
         return selfView;
     }
 
@@ -376,6 +377,7 @@ public class ResultFragment extends Fragment {
     }
 
     public void showListMode() {
+        if (isMainPage) Pref.get().edit().putBoolean(TABLE_MODE, false).apply();
         setTableMode(false);
     }
 
@@ -391,6 +393,7 @@ public class ResultFragment extends Fragment {
             mMatrixTableView.setOrientation(orientation);
             updateMatrixCornerWidth();
         }
+        if (isMainPage) Pref.get().edit().putBoolean(TABLE_MODE, true).apply();
         setTableMode(true);
     }
 

@@ -46,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
             else showHome();
         }
     };
-    private PagerAdapter.PAGE requestedCatalog;
+    private static final String LAST_PAGE = "last_main_page";
     private boolean dataReady;
     private IpaSpeechPlayer ipaSpeech;
     private Boolean ipaSpeechAvailable;
@@ -168,6 +168,11 @@ public class MainActivity extends AppCompatActivity {
 
         CharSequence query = savedInstanceState == null
                 ? getIntent().getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) : null;
+        // An explicit lookup from another app takes priority over the previous search.
+        if (!TextUtils.isEmpty(query)) {
+            Pref.putInput(query.toString());
+            Pref.putLanguage("");
+        }
         mExecutorService.execute(() -> {
             //Background work here
             Orthography.initialize(getResources());
@@ -183,15 +188,18 @@ public class MainActivity extends AppCompatActivity {
             handler.post(() -> {
                 if (isDestroyed() || isFinishing()) return;
                 dataReady = true;
+                mPager.setUserInputEnabled(true);
+                // Wait until the new dictionaries and their division lists are ready.
+                // On recreation ViewPager2 restores its own current item.
+                if (savedInstanceState == null) {
+                    PagerAdapter.PAGE page = TextUtils.isEmpty(query) ? lastPage() : PagerAdapter.PAGE.DICTIONARY;
+                    if (page != PagerAdapter.PAGE.WORD || WordDB.tableCount() > 0) openCatalog(page);
+                }
                 invalidateOptionsMenu();
                 if (getFragment(PagerAdapter.PAGE.HOME.ordinal()) instanceof HomeFragment home) home.refresh();
                 if (section() instanceof RefreshableFragment restored) restored.refresh();
                 if (getDictionaryFragment() != null && getDictionaryFragment().getView() != null) {
-                    if (!TextUtils.isEmpty(query)) {
-                        getDictionaryFragment().refresh(query.toString(), "");
-                    } else {
-                        getDictionaryFragment().refreshAdapter();
-                    }
+                    getDictionaryFragment().refreshAdapter();
                 }
             });
         });
@@ -202,13 +210,16 @@ public class MainActivity extends AppCompatActivity {
         Toolbar myToolbar = findViewById(R.id.my_toolbar);
         setSupportActionBar(myToolbar);
         mPager = findViewById(R.id.pager);
-        mPager.setUserInputEnabled(true);
+        mPager.setUserInputEnabled(false);
         sectionToolbar = findViewById(R.id.section_toolbar);
         sectionToolbar.setNavigationOnClickListener(v -> closeSection());
         getOnBackPressedDispatcher().addCallback(this, backToHome);
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateSection);
         mPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override public void onPageSelected(int position) {
+                if (dataReady) {
+                    Pref.get().edit().putString(LAST_PAGE, PagerAdapter.PAGE.values()[position].name()).apply();
+                }
                 updatePageTitle(position);
                 backToHome.setEnabled(section() != null || position != PagerAdapter.PAGE.HOME.ordinal());
                 invalidateOptionsMenu();
@@ -216,8 +227,6 @@ public class MainActivity extends AppCompatActivity {
         });
         initAdapter();
         updateSection();
-        // Text shared from another app still goes straight to the dictionary.
-        if (!TextUtils.isEmpty(query)) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
         updatePageTitle(mPager.getCurrentItem());
     }
 
@@ -279,7 +288,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void searchReading(String query, String label) {
-        requestedCatalog = null;
         hideKeyboard();
         if (section() != null) closeSection();
         mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
@@ -290,7 +298,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showHome() {
-        requestedCatalog = null;
         hideKeyboard();
         RefreshableFragment current = getCurrentFragment();
         if (current instanceof DictFragment dict && !dict.isAtHome()) {
@@ -308,16 +315,24 @@ public class MainActivity extends AppCompatActivity {
         return dataReady;
     }
 
-    void openCatalog(PagerAdapter.PAGE page) {
-        requestedCatalog = page;
-        mPager.setCurrentItem(page.ordinal(), false);
+    private PagerAdapter.PAGE lastPage() {
+        String saved = Pref.get().getString(LAST_PAGE, "");
+        for (PagerAdapter.PAGE page : PagerAdapter.PAGE.values()) {
+            if (page.name().equals(saved)) return page;
+        }
+
+        // Older releases stored the searches independently, but not the visible page.
+        boolean characters = !Pref.getInput().isEmpty() || !Pref.getLanguage().isEmpty()
+                || Pref.getFilter() != DB.FILTER.ALL;
+        boolean words = !Pref.getStr(R.string.pref_key_word_input).isEmpty()
+                || !Pref.getStr(R.string.pref_key_word_language).isEmpty()
+                || Pref.getInt(R.string.pref_key_word_filter) != 0;
+        if (characters == words) return PagerAdapter.PAGE.HOME;
+        return characters ? PagerAdapter.PAGE.DICTIONARY : PagerAdapter.PAGE.WORD;
     }
 
-    // Reset the search only on explicit entry, not on a swipe or return from settings.
-    public boolean consumeCatalogRequest(PagerAdapter.PAGE page) {
-        if (requestedCatalog != page) return false;
-        requestedCatalog = null;
-        return true;
+    void openCatalog(PagerAdapter.PAGE page) {
+        mPager.setCurrentItem(page.ordinal(), false);
     }
 
     public boolean showIpaSpeechButtons() {
