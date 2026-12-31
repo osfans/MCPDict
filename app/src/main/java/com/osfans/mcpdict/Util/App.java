@@ -24,7 +24,7 @@ import androidx.core.text.HtmlCompat;
 import com.osfans.mcpdict.BuildConfig;
 import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.R;
-import com.osfans.mcpdict.UI.DivisionHelp;
+import com.osfans.mcpdict.UI.HelpPage;
 import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.UI.WebView;
@@ -89,13 +89,13 @@ public class App extends Application {
 
     public static void help(Context context) {
         WebView webView = new WebView(context, null);
-        webView.loadUrl("file:///android_asset/help/index.htm");
+        HelpPage.load(webView, "index.htm");
         new AlertDialog.Builder(context).setView(webView).show();
     }
 
     public static void divisionHelp(Context context) {
         WebView webView = new WebView(context, null);
-        DivisionHelp.load(webView);
+        HelpPage.load(webView, "division.htm");
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setView(webView)
                 .setPositiveButton(R.string.division_exit, null)

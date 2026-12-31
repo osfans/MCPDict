@@ -18,18 +18,21 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.StringJoiner;
 
-/** Keep the HTML table and section anchors, using the fonts selected for the dictionary. */
-public final class DivisionHelp extends WebViewClient {
-    private static final String PAGE = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/help/division.htm";
+/** Render local help pages with the current dictionary fonts and keep section links in the dialog. */
+public final class HelpPage extends WebViewClient {
+    private static final String BASE_URL = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN + "/assets/help/";
+    private final String page;
     private final WebViewAssetLoader loader;
 
-    public static void load(WebView view) {
+    public static void load(WebView view, String fileName) {
+        String page = BASE_URL + fileName;
         view.getSettings().setJavaScriptEnabled(false);
-        view.setWebViewClient(new DivisionHelp(view.getContext()));
-        view.loadUrl(PAGE);
+        view.setWebViewClient(new HelpPage(view.getContext(), page));
+        view.loadUrl(page);
     }
 
-    private DivisionHelp(Context context) {
+    private HelpPage(Context context, String page) {
+        this.page = page;
         String[] selection = FontUtil.getFontFamily().split(":", 2);
         StringBuilder css = new StringBuilder();
         StringJoiner families = new StringJoiner(", ");
@@ -54,7 +57,7 @@ public final class DivisionHelp extends WebViewClient {
         if (!features.isEmpty()) css.append("font-feature-settings:'").append(features).append("';");
         css.append('}');
         byte[] stylesheet = css.toString().getBytes(StandardCharsets.UTF_8);
-        loader = builder.addPathHandler("/style/", path -> "division.css".equals(path)
+        loader = builder.addPathHandler("/style/", path -> "help-fonts.css".equals(path)
                 ? new WebResourceResponse("text/css", "UTF-8", new ByteArrayInputStream(stylesheet)) : null).build();
     }
 
@@ -76,7 +79,7 @@ public final class DivisionHelp extends WebViewClient {
 
     @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView view, WebResourceRequest request) {
         Uri url = request.getUrl();
-        if (PAGE.equals(url.buildUpon().fragment(null).build().toString())) return false;
+        if (page.equals(url.buildUpon().fragment(null).build().toString())) return false;
         if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) {
             try {
                 view.getContext().startActivity(new Intent(Intent.ACTION_VIEW, url));
