@@ -557,6 +557,8 @@ class 表(_表):
 			if "/" not in 行: return
 			行 = re.sub(r"^/(.*?)/(\[)", "\\1\\2", 行)
 			行 = re.sub(r"^/(.*?)/([^\[])", "\\1[·]\\2", 行)
+		elif 名 in ("1900上海",):
+			行 = 行.replace("[?]","[·]")
 		elif 名 in ("贛榆", "徐州", "銀川", "大同", "儀徵"):
 			行 = 行.strip().replace(",","，").replace("?(", "□(")
 			if 行.startswith("#"): return 行
@@ -635,7 +637,7 @@ class 表(_表):
 				行 = re.sub(r"\[(\d+[a-zA-Z]?)\]", "［\\1］",行)
 				行 = re.sub(r"［([^\d]+.*?)］", "[\\1]",行)
 				行 = 行.replace("[·]", "［］")
-				if ("｛" not in 行 and "{" not in 行) and re.match(r".*］.*\(", 行) and 有字(行):
+				if ("｛" not in 行 and "{" not in 行) and re.match(r".*[］⓪①-⑨].*\(", 行) and 有字(行):
 					行 = 自.normS(行)
 				行 = 行.lstrip(" ")
 				if "［" not in 行 and re.match(".*[⓪①-⑨]", 行):

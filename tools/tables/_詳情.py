@@ -82,7 +82,7 @@ def getTones(tones):
 	return json.dumps(l, ensure_ascii=False).lower()
 
 def normStr(s):
-	if type(s) is str: return re.sub("<([^A-z<>]+)>", "〈\\1〉", s)
+	if type(s) is str: return re.sub("<([^A-z<>]+)>", "〈\\1〉", s).strip()
 	return s
 
 def normNames(s):
