@@ -2,7 +2,7 @@
 
 import re
 from collections import defaultdict
-from tables._表 import 表 as _表, YDS
+from tables._表 import 表 as _表, YDS, HZ_STR
 from tables.__init__ import 有字, 爲字, 上標
 
 class 表(_表):
@@ -56,6 +56,10 @@ class 表(_表):
 			行 = 自.normMD(行)
 		if 名 in ("黃梅小池","光山南郊", "信陽東雙河"):
 			行 = 自.normM(行)
+		elif 名 in ("麻江隆昌",):
+			行 = re.sub(rf"([{HZ_STR}])({{.*?}})?", "[·]\\1\\2", 行)
+			行 = re.sub(rf"(\[·\])([{HZ_STR}])({{.*?[^,](\d+)}})", "[\\4]\\2\\3", 行)
+			行 = re.sub(r"([,\{])[阴阳平上去]+\d+", "\\1", 行).replace(",}", "}").replace("{}", "")
 		elif 名 in ("新縣",):
 			行 = re.sub(r"(\d+)", "[\\1]", 行)
 		elif 名 in ("奉化",):
@@ -673,7 +677,7 @@ class 表(_表):
 							for j in 韻.split("/"):
 								k = 自.正音(i + j + 調, True)
 								if 名 == "保德":
-									k = re.sub("([^ʔ])7", "\\g<1>2", k)
+									k = re.sub("7$", "2", k)
 								if k not in 音: 音.append(k)
 						音 = "/".join(音)
 					if hasattr(自, "原聲長") and 韻 and 音 == ("" if 聲 == 韻 else 聲) + 韻 + 調:

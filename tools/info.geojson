@@ -25289,6 +25289,29 @@
       "type": "Feature",
       "properties": {
         "marker-color": "#E54E5D",
+        "marker-size": "small",
+        "marker-symbol": "b",
+        "title": "麻江隆昌",
+        "語言": "麻江隆昌漢話",
+        "地點": "貴州/黔東南/麻江/金竹/隆昌",
+        "地圖集二分區": "西南官話－桂柳片－黔南小片",
+        "音典分區": "藍青－黔南",
+        "錄入人": "2019212",
+        "字表來源": "《黔东南方音》《黔东南汉语方言》",
+        "參考文獻": "《黔东南方言志》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          107.674584,
+          26.500681
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#E54E5D",
         "marker-size": "large",
         "marker-symbol": "b",
         "title": "桂林",
@@ -43665,6 +43688,28 @@
         "marker-color": "#5E98EB",
         "marker-size": "medium",
         "marker-symbol": "d",
+        "title": "崇明",
+        "語言": "崇明説話",
+        "地點": "上海/崇明/城橋",
+        "地圖集二分區": "吳語－太湖片－上海小片",
+        "音典分區": "兩浙－浙北－崇明",
+        "錄入人": "Sigismund",
+        "字表來源": "《崇明方言研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.408203,
+          31.631391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#5E98EB",
+        "marker-size": "medium",
+        "marker-symbol": "d",
         "title": "啟東",
         "語言": "啓東説話",
         "地點": "江蘇/南通/啓東/匯龍",
@@ -49556,6 +49601,7 @@
         "版本": "2026-10-16",
         "作者": "胡舒俊",
         "錄入人": "askerin",
+        "維護人": "晴",
         "字表來源": "《江苏宜兴五圣村温州话方言岛研究》"
       },
       "geometry": {
