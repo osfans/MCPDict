@@ -25,12 +25,15 @@ import android.text.style.RelativeSizeSpan;
 import android.text.style.SubscriptSpan;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -56,9 +59,12 @@ import com.osfans.mcpdict.Util.FontUtil;
 import com.osfans.mcpdict.Util.ExcelWorkbook;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class HomophoneDialog extends AppCompatDialogFragment {
@@ -103,9 +109,41 @@ public class HomophoneDialog extends AppCompatDialogFragment {
             String text = table.rowText(position);
             return text != null && App.copyText(text);
         });
+        TextView toggleRimes = control(context, R.string.homophone_collapse_rimes);
+        TextView toggleSyllables = control(context, R.string.homophone_collapse_syllables);
+        toggleRimes.setEnabled(false);
+        toggleSyllables.setEnabled(false);
+        Runnable updateControls = () -> {
+            Object current = list.getAdapter();
+            if (!(current instanceof TableAdapter table)) return;
+            toggleRimes.setText(table.allRimesCollapsed()
+                    ? R.string.homophone_expand_rimes : R.string.homophone_collapse_rimes);
+            toggleSyllables.setText(table.allSyllablesCollapsed()
+                    ? R.string.homophone_expand_syllables : R.string.homophone_collapse_syllables);
+        };
+        toggleRimes.setOnClickListener(v -> {
+            Object current = list.getAdapter();
+            if (current instanceof TableAdapter table) table.toggleAllRimes();
+        });
+        toggleSyllables.setOnClickListener(v -> {
+            Object current = list.getAdapter();
+            if (current instanceof TableAdapter table) table.toggleAllSyllables();
+        });
+        LinearLayout toolbar = new LinearLayout(context);
+        toolbar.setOrientation(LinearLayout.HORIZONTAL);
+        toolbar.addView(toggleRimes, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        toolbar.addView(toggleSyllables, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout root = new LinearLayout(context);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(toolbar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            Object current = list.getAdapter();
+            if (current instanceof TableAdapter table) table.toggle(position);
+        });
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(getString(R.string.homophone_title, language))
-                .setView(content)
+                .setView(root)
                 .setNeutralButton(R.string.save_xlsx, null)
                 .setPositiveButton(R.string.ok, null)
                 .create();
@@ -125,7 +163,12 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                     }
                     rows = result;
                     status.setVisibility(View.GONE);
-                    list.setAdapter(new TableAdapter(label, result, color));
+                    TableAdapter adapter = new TableAdapter(label, result, color);
+                    adapter.setOnStateChanged(updateControls);
+                    list.setAdapter(adapter);
+                    toggleRimes.setEnabled(true);
+                    toggleSyllables.setEnabled(true);
+                    updateControls.run();
                     if (dialog.isShowing()) dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setEnabled(true);
                 });
             } catch (RuntimeException e) {
@@ -134,6 +177,19 @@ public class HomophoneDialog extends AppCompatDialogFragment {
             }
         }, "homophone-load").start();
         return dialog;
+    }
+
+    private static TextView control(Context context, int text) {
+        TextView view = new TextView(context);
+        view.setGravity(Gravity.CENTER);
+        view.setText(text);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        int pad = Math.round(8 * context.getResources().getDisplayMetrics().density);
+        view.setPadding(pad, pad, pad, pad);
+        TypedValue ripple = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        view.setBackgroundResource(ripple.resourceId);
+        return view;
     }
 
     private static TextView status(Context context, int message) {
@@ -210,6 +266,11 @@ public class HomophoneDialog extends AppCompatDialogFragment {
         private final int color;
         private final Map<String, String> toneLabels = new HashMap<>();
         private final String label;
+        private final boolean collapsible;
+        private final List<Integer> visible = new ArrayList<>();
+        private final Set<Integer> collapsedRimes = new HashSet<>();
+        private final Set<Integer> collapsedSyllables = new HashSet<>();
+        private Runnable onStateChanged = () -> {};
 
         TableAdapter(String label, List<Row> rows, int color) {
             this(label, rows, color, null);
@@ -221,11 +282,88 @@ public class HomophoneDialog extends AppCompatDialogFragment {
             this.rows = rows;
             this.byInitial = !rows.isEmpty() && rows.get(0).initialHeading();
             this.color = color;
+            this.collapsible = onCharacter == null;
+            rebuildVisible();
         }
 
-        @Override public int getCount() { return rows.size(); }
-        @Override public Row getItem(int position) { return rows.get(position); }
-        @Override public long getItemId(int position) { return position; }
+        public void setOnStateChanged(Runnable listener) {
+            onStateChanged = listener == null ? () -> {} : listener;
+        }
+
+        private void rebuildVisible() {
+            visible.clear();
+            boolean hidden = false;
+            for (int i = 0; i < rows.size(); i++) {
+                if (rows.get(i).heading()) {
+                    visible.add(i);
+                    hidden = collapsible && collapsedRimes.contains(i);
+                } else if (!hidden) {
+                    visible.add(i);
+                }
+            }
+        }
+
+        private void changed() {
+            rebuildVisible();
+            notifyDataSetChanged();
+            onStateChanged.run();
+        }
+
+        public boolean allRimesCollapsed() {
+            boolean any = false;
+            for (int i = 0; i < rows.size(); i++) {
+                if (!rows.get(i).heading()) continue;
+                any = true;
+                if (!collapsedRimes.contains(i)) return false;
+            }
+            return any;
+        }
+
+        public boolean allSyllablesCollapsed() {
+            boolean any = false;
+            for (int i = 0; i < rows.size(); i++) {
+                if (rows.get(i).heading()) continue;
+                any = true;
+                if (!collapsedSyllables.contains(i)) return false;
+            }
+            return any;
+        }
+
+        public void toggleAllRimes() {
+            boolean collapse = !allRimesCollapsed();
+            collapsedRimes.clear();
+            if (collapse) {
+                for (int i = 0; i < rows.size(); i++) {
+                    if (rows.get(i).heading()) collapsedRimes.add(i);
+                }
+            }
+            changed();
+        }
+
+        public void toggleAllSyllables() {
+            boolean expand = allSyllablesCollapsed();
+            collapsedSyllables.clear();
+            if (expand) {
+                collapsedRimes.clear();
+            } else {
+                for (int i = 0; i < rows.size(); i++) {
+                    if (!rows.get(i).heading()) collapsedSyllables.add(i);
+                }
+            }
+            changed();
+        }
+
+        public void toggle(int position) {
+            if (!collapsible || position < 0 || position >= visible.size()) return;
+            int index = visible.get(position);
+            Set<Integer> state = rows.get(index).heading() ? collapsedRimes : collapsedSyllables;
+            if (!state.add(index)) state.remove(index);
+            changed();
+        }
+
+        @Override public int getCount() { return visible.size(); }
+        @Override public Row getItem(int position) { return rows.get(visible.get(position)); }
+        @Override public long getItemId(int position) { return visible.get(position); }
 
         private String tone(String code) {
             if (code.isEmpty()) return "";
@@ -292,17 +430,30 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                     .inflate(R.layout.homophone_row, parent, false) : recycled;
             TextView sound = view.findViewById(R.id.homophone_sound);
             TextView chars = view.findViewById(R.id.homophone_chars);
-            Row row = getItem(position);
+            ImageView toggle = view.findViewById(R.id.homophone_toggle);
+            int index = visible.get(position);
+            Row row = rows.get(index);
             int size = row.heading() ? R.dimen.full_table_heading_size : R.dimen.full_table_text_size;
             chars.setTextSize(TypedValue.COMPLEX_UNIT_PX, chars.getResources().getDimension(size));
             if (row.heading()) {
+                boolean collapsed = collapsible && collapsedRimes.contains(index);
+                toggle.setVisibility(collapsible ? View.VISIBLE : View.GONE);
+                toggle.setRotation(collapsed ? -90 : 0);
                 sound.setVisibility(View.GONE);
                 chars.setTypeface(FontUtil.getIPATypeface(), Typeface.BOLD);
                 chars.setText(row.title());
                 view.setBackgroundColor(ColorUtils.setAlphaComponent(color, 16));
                 return view;
             }
+            boolean collapsed = collapsible && collapsedSyllables.contains(index);
+            toggle.setVisibility(View.GONE);
             view.setBackgroundColor(Color.TRANSPARENT);
+            if (collapsed) {
+                sound.setVisibility(View.GONE);
+                chars.setTypeface(FontUtil.getIPATypeface());
+                chars.setText(syllable(row));
+                return view;
+            }
             sound.setVisibility(View.VISIBLE);
             sound.setTypeface(FontUtil.getIPATypeface());
             sound.setText(byInitial ? row.rime() : row.initial());

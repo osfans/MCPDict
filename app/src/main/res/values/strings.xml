@@ -71,6 +71,10 @@
     <string name="memo_database_backup">備份資料庫 (.db)</string>
     <string name="memo_database_restore">導入備份 (.db)</string>
     <string name="homophone_save_failed">無法儲存同音字表。</string>
+    <string name="homophone_expand_rimes">展開所有韻母</string>
+    <string name="homophone_collapse_rimes">摺疊所有韻母</string>
+    <string name="homophone_expand_syllables">展開所有音節</string>
+    <string name="homophone_collapse_syllables">摺疊所有音節</string>
     <string name="search_homophone">查詢該語言中的同音字“%s”</string>
     <string name="search_syllable">查詢該語言中的同音節字“%s”</string>
     <string name="search_rime">查詢該語言中的同韻字“%s”</string>

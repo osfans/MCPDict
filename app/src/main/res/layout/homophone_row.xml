@@ -17,4 +17,13 @@
         style="@style/FullTableText"
         android:layout_width="0dp"
         android:layout_weight="1" />
+
+    <ImageView
+        android:id="@+id/homophone_toggle"
+        android:layout_width="24dp"
+        android:layout_height="match_parent"
+        android:paddingStart="6dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_spinner_caret"
+        android:visibility="gone" />
 </LinearLayout>
