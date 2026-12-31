@@ -50,6 +50,7 @@ import com.osfans.mcpdict.HomophoneTable.Row;
 import com.osfans.mcpdict.HomophoneTable.Run;
 import com.osfans.mcpdict.Orth.Orthography;
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.Util.App;
 import com.osfans.mcpdict.Util.FontUtil;
 
 import com.osfans.mcpdict.Util.ExcelWorkbook;
@@ -95,6 +96,13 @@ public class HomophoneDialog extends AppCompatDialogFragment {
         list.setDividerHeight(1);
         content.addView(status, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         list.setEmptyView(status);
+        list.setLongClickable(true);
+        list.setOnItemLongClickListener((parent, view, position, id) -> {
+            Object adapter = list.getAdapter();
+            if (!(adapter instanceof TableAdapter table)) return false;
+            String text = table.rowText(position);
+            return text != null && App.copyText(text);
+        });
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(getString(R.string.homophone_title, language))
                 .setView(content)
@@ -225,6 +233,58 @@ public class HomophoneDialog extends AppCompatDialogFragment {
                 String value = Orthography.formatTone("", key, label);
                 return "[" + (value.isEmpty() ? key : value) + "]";
             });
+        }
+
+        private String syllable(Row row) {
+            String initial = row.initial(), rime = row.rime();
+            if (initial == null || initial.equals("∅")) return rime == null ? "" : rime;
+            if (rime == null || rime.isEmpty()) return initial;
+            String[] initials = initial.split("/", -1);
+            String[] rimes = rime.split("/", -1);
+            if (initials.length == 1 && rimes.length == 1) return initial + rime;
+            if (initials.length == rimes.length) {
+                StringBuilder result = new StringBuilder();
+                for (int i = 0; i < initials.length; i++) {
+                    if (i > 0) result.append('/');
+                    result.append(initials[i]).append(rimes[i]);
+                }
+                return result.toString();
+            }
+            if (initials.length > 1) {
+                StringBuilder result = new StringBuilder();
+                for (int i = 0; i < initials.length; i++) {
+                    if (i > 0) result.append('/');
+                    result.append(initials[i]).append(rime);
+                }
+                return result.toString();
+            }
+            StringBuilder result = new StringBuilder();
+            for (int i = 0; i < rimes.length; i++) {
+                if (i > 0) result.append('/');
+                result.append(initial).append(rimes[i]);
+            }
+            return result.toString();
+        }
+
+        /** Copyable text: full syllable followed by tone groups and their characters. */
+        public String rowText(int position) {
+            Row row = getItem(position);
+            if (row.heading()) return null;
+            StringBuilder text = new StringBuilder(syllable(row));
+            boolean first = true;
+            for (Map.Entry<String, List<Run>> group : row.tones().entrySet()) {
+                text.append(first ? '\t' : '　');
+                first = false;
+                String tag = tone(group.getKey());
+                if (!tag.isEmpty()) text.append(tag);
+                for (Run run : group.getValue()) {
+                    text.append(run.character());
+                    if (!run.note().isEmpty()) {
+                        text.append('{').append(run.note().replace('~', '～')).append('}');
+                    }
+                }
+            }
+            return text.toString();
         }
 
         @Override public View getView(int position, View recycled, ViewGroup parent) {
