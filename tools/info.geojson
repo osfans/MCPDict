@@ -51261,6 +51261,26 @@
     {
       "type": "Feature",
       "properties": {
+        "marker-color": "",
+        "marker-size": "small",
+        "marker-symbol": "",
+        "title": "廣昌高虎腦",
+        "語言": "廣昌高虎腦話",
+        "地點": "江西/撫州/廣昌/驛前/高虎腦",
+        "版本": "2026-12-31",
+        "字表來源": "《客赣交界地带方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          116.328789,
+          26.626037
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "marker-color": "#52CCAD",
         "marker-size": "small",
         "marker-symbol": "f",
@@ -53403,6 +53423,27 @@
         "coordinates": [
           115.424223,
           27.324745
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "",
+        "marker-size": "small",
+        "marker-symbol": "",
+        "title": "永豐君埠",
+        "語言": "永豐君埠話",
+        "地點": "江西/吉安/永豐/君埠",
+        "版本": "2026-12-31",
+        "錄入人": "DaiDzao",
+        "字表來源": "《客赣交界地带方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          115.655292,
+          26.704557
         ]
       }
     },
@@ -56903,6 +56944,27 @@
     {
       "type": "Feature",
       "properties": {
+        "marker-color": "",
+        "marker-size": "small",
+        "marker-symbol": "",
+        "title": "泰和橋頭",
+        "語言": "泰和橋頭話",
+        "地點": "江西/吉安/泰和/橋頭",
+        "版本": "2026-12-31",
+        "錄入人": "DaiDzao",
+        "字表來源": "《客赣交界地带方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.526411,
+          26.785895
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "marker-color": "#52CCAD",
         "marker-size": "medium",
         "marker-symbol": "f",
@@ -56921,6 +56983,27 @@
         "coordinates": [
           114.784545,
           26.464373
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "",
+        "marker-size": "small",
+        "marker-symbol": "",
+        "title": "萬安武術",
+        "語言": "萬安武術話",
+        "地點": "江西/吉安/萬安/武術",
+        "版本": "2026-12-31",
+        "錄入人": "DaiDzao",
+        "字表來源": "《客赣交界地带方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.952566,
+          26.33112
         ]
       }
     },
@@ -57014,6 +57097,26 @@
         "coordinates": [
           114.264336,
           26.723857
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "",
+        "marker-size": "small",
+        "marker-symbol": "",
+        "title": "井岡山茅坪南邊村",
+        "語言": "井岡山茅坪南邊村話",
+        "地點": "江西/吉安/井岡山/茅坪/南邊",
+        "版本": "2026-12-31",
+        "錄入人": "DaiDzao"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          114.038063,
+          26.657536
         ]
       }
     },
@@ -73332,6 +73435,29 @@
         "coordinates": [
           119.460453,
           25.699983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "marker-color": "#F08460",
+        "marker-size": "small",
+        "marker-symbol": "l",
+        "title": "連江馬鼻",
+        "語言": "連江馬鼻話",
+        "地點": "福建/福州/連江/馬鼻/辰山",
+        "地圖集二分區": "閩語－閩東片－侯官小片",
+        "音典分區": "閩－閩東",
+        "版本": "2026-12-31",
+        "錄入人": "syami",
+        "字表來源": "《福建福州（马鼻）方言语音研究》"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          119.655773,
+          26.381849
         ]
       }
     },
