@@ -38,7 +38,6 @@ public class MainActivity extends AppCompatActivity {
 
     private ViewPager2 mPager;
     private Toolbar sectionToolbar;
-    private boolean showingFavorites;
     private final OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() {
             if (section() != null) closeSection();
@@ -272,42 +271,6 @@ public class MainActivity extends AppCompatActivity {
         else if (screen instanceof GuessHzFragment) sectionToolbar.setTitle(R.string.game_guess_hz);
         else if (screen instanceof GuessLangFragment) sectionToolbar.setTitle(R.string.game_guess_lang);
         else if (screen instanceof FavoriteFragment) sectionToolbar.setTitle(R.string.favorite_title);
-
-        if (showingFavorites && !open && getCurrentFragment() instanceof DictFragment dict)
-            dict.refreshFavoriteMarks();
-        showingFavorites = screen instanceof FavoriteFragment || screen instanceof MemoEditor;
-    }
-
-    private record MemoLookup(PagerAdapter.PAGE page, String head, String label) {}
-    private MemoLookup memoLookup;
-
-    public void openMemoEntry(String head, String label, boolean word) {
-        requestedCatalog = null;
-        hideKeyboard();
-        // An editor may have the notebook list beneath it. Reveal the pager for the lookup.
-        if (section() != null) getSupportFragmentManager().popBackStack(null,
-                androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        PagerAdapter.PAGE page = word ? PagerAdapter.PAGE.WORD : PagerAdapter.PAGE.DICTIONARY;
-        memoLookup = new MemoLookup(page,head,label);
-        mPager.setCurrentItem(page.ordinal(),false);
-        // A newly created pager page also consumes this request in onResume.
-        mPager.post(() -> {
-            RefreshableFragment screen = getFragment(page.ordinal());
-            if (screen instanceof Fragment f && f.isResumed()) consumeMemoLookup(f);
-        });
-    }
-
-    public boolean consumeMemoLookup(Fragment screen) {
-        MemoLookup target = memoLookup;
-        if (target == null || mPager.getCurrentItem() != target.page().ordinal()) return false;
-        if (target.page() == PagerAdapter.PAGE.WORD && screen instanceof WordFragment words) {
-            memoLookup = null;
-            words.lookupMemoWord(target.head(), target.label());
-        } else if (target.page() == PagerAdapter.PAGE.DICTIONARY && screen instanceof DictFragment dict) {
-            memoLookup = null;
-            dict.lookupMemoCharacter(target.head(),target.label());
-        } else return false;
-        return true;
     }
 
     void searchReading(String query, String label) {

@@ -50,7 +50,6 @@ import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.ReadingSearch;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.Favorite.FavoriteDialogs;
-import com.osfans.mcpdict.Favorite.UserDB;
 import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.Orth.HanZi;
 import com.osfans.mcpdict.Util.Pref;
@@ -204,22 +203,12 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 }
                 dictCursor.close();
                 // Map
-                ssb.append(DB.MAP + " ", new PopupSpan(hz, 0, color) {
+                ssb.append(DB.MAP, new PopupSpan(hz, 0, color) {
                     @Override
                     public void onClick(@NonNull View view) {
                         view.post(() -> showMap(hz));
                     }
                 }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                // Favorite
-                if (isMainPage) {
-                    String label = UserDB.hasCharacter(hz) ? "⭐":"⛤";
-                    ssb.append(" " + label + " ", new PopupSpan(hz, 0, color) {
-                        @Override
-                        public void onClick(@NonNull View view) {
-                            FavoriteDialogs.character(view.getContext(), hz);
-                        }
-                    }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                }
                 mTvHead.setText(ssb);
                 mTvHead.setVisibility(View.VISIBLE);
             }

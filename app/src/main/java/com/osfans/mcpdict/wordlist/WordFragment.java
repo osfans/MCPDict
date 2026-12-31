@@ -307,21 +307,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                 && searchField() == WordDB.SearchField.HEADWORD && currentFilter() == FILTER.ALL;
     }
 
-    public void lookupMemoWord(String head, String label) {
-        String language = WordDB.getLanguageNameByLabel(label);
-        int index = language.isEmpty() ? 0 : java.util.Arrays.asList(WORD_FILTERS).indexOf(FILTER.CURRENT);
-        selfView.clearFocus();
-        acSearchLang.dismissDropDown();
-        Pref.putInt(R.string.pref_key_word_search_type,0);
-        Pref.putInt(R.string.pref_key_word_filter,index);
-        searchType.setSelection(0);
-        spinnerFilters.setSelection(index);
-        toggleLayoutFilters(WORD_FILTERS[index]);
-        acSearchLang.setText(language,false);
-        searchView.setQuery(head,false);
-        refresh();
-    }
-
     public void goHome() {
         if (selfView == null) return;
         selfView.clearFocus();
@@ -462,7 +447,6 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         if (selfView == null) return;
         refreshFilterAdapters();
         setFullscreen(Pref.getBool(R.string.pref_key_word_fullscreen, false));
-        if (((MainActivity) requireActivity()).consumeMemoLookup(this)) return;
         if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.WORD)) {
             goHome();
         } else {

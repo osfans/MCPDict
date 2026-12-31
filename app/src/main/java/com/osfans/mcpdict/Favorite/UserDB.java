@@ -91,7 +91,6 @@ public class UserDB extends SQLiteOpenHelper {
     /** Raw codes identify a reading even if the user later changes the tone display style. */
     record Reading(String kind, String head, String label, String language, String raw,
                    String shown, String definition, String note) {
-        static Reading character(String hz) { return new Reading("hz",hz,"","","","","",""); }
         String line() {
             String lang = language.isEmpty() ? label : language;
             return (lang.isEmpty() ? "" : "[" + lang + "]  ") + head + (shown.isEmpty() ? "" : "  " + shown);
@@ -103,22 +102,12 @@ public class UserDB extends SQLiteOpenHelper {
         }
     }
 
-    public static boolean hasCharacter(String head) {
-        if (db == null) return false;
-        try (Cursor c = db.rawQuery("SELECT 1 FROM memo_item WHERE head=? AND kind!='word' LIMIT 1",
-                new String[]{head})) { return c.moveToFirst(); }
-    }
-
-    static List<Memo> list(String query, String linkedHead) {
+    static List<Memo> list(String query) {
         String where = "";
         List<String> args = new ArrayList<>();
-        if (linkedHead != null) {
-            where += " AND EXISTS (SELECT 1 FROM memo_item WHERE memo=m.id AND head=? AND kind!='word')";
-            args.add(linkedHead);
-        }
         String key = query.trim();
         if (!key.isEmpty()) {
-            where += " " + """
+            where = " " + """
                 AND (instr(lower(m.title||' '||m.tags||' '||m.body),lower(?))>0 OR EXISTS
                     (SELECT 1 FROM memo_item WHERE memo=m.id AND
                      instr(lower(head||' '||label||' '||language||' '||raw||' '||shown||' '||

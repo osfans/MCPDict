@@ -21,7 +21,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 
 import com.osfans.mcpdict.DB;
-import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.FontUtil;
@@ -43,15 +42,10 @@ public final class FavoriteDialogs {
 
     private static String clean(String value) { return value == null ? "" : value; }
 
-    private static void refreshStars(Context context) {
-        if (context instanceof MainActivity main && main.getDictionaryFragment() != null)
-            main.getDictionaryFragment().refreshFavoriteMarks();
-    }
-
     public static void addReading(Context context, String hz, String label, String raw, String note) {
         Reading source = new Reading("reading",hz,clean(label),clean(DB.getLanguageByLabel(label)),clean(raw),
                 raw == null ? "" : DisplayHelper.getIPA(label,raw).toString(),"",DisplayHelper.formatJS(hz,note));
-        choose(context,new Item(0,source,""),null,() -> refreshStars(context));
+        choose(context,new Item(0,source,""),null,() -> {});
     }
 
     public static void addWord(Context context, String word, String label, String language, String raw,
@@ -59,23 +53,6 @@ public final class FavoriteDialogs {
         Reading source = new Reading("word",clean(word),clean(label),clean(language),clean(raw),
                 clean(shown),clean(definition),clean(note));
         choose(context,new Item(0,source,""),null,() -> {});
-    }
-
-    /** Preserve the existing character star as a shortcut to its notes, including legacy records. */
-    public static void character(Context context, String hz) {
-        List<Memo> linked = UserDB.list("",hz);
-        Runnable changed = () -> refreshStars(context);
-        if (linked.isEmpty()) {
-            edit(context,null,new Item(0,Reading.character(hz),""),"",id -> changed.run());
-        } else if (linked.size() == 1) {
-            ((MainActivity) context).openMemo(linked.get(0).id());
-        } else {
-            FavoriteAdapter adapter = new FavoriteAdapter(false);
-            adapter.setNotes(linked);
-            new AlertDialog.Builder(context).setTitle("“" + hz + "”的備忘錄")
-                    .setAdapter(adapter,(dialog,which) -> ((MainActivity) context).openMemo(linked.get(which).id()))
-                    .setNegativeButton(R.string.cancel,null).show();
-        }
     }
 
     static void onChange(EditText input, Runnable change) {
@@ -147,6 +124,7 @@ public final class FavoriteDialogs {
         LinearLayout body = box(c);
         MemoEditor.preview(body,incoming.reading());
         EditText remark = field(body,"這條資料的備註（選填）",incoming.remark(),2);
+        remark.setGravity(Gravity.BOTTOM | Gravity.START);
         LinearLayout controls = new LinearLayout(c);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         body.addView(controls,-1,-2);
@@ -168,7 +146,7 @@ public final class FavoriteDialogs {
                 | WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
         Button add = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
         Runnable filter = () -> {
-            List<Memo> choices = UserDB.list(search.getText().toString(),null);
+            List<Memo> choices = UserDB.list(search.getText().toString());
             if (moving) choices.removeIf(note -> note.id().equals(sourceId));
             adapter.selected = choices.isEmpty() ? null : choices.get(0).id();
             adapter.setNotes(choices);
@@ -262,6 +240,7 @@ public final class FavoriteDialogs {
         LinearLayout body = box(c);
         MemoEditor.preview(body,item.reading());
         EditText remark = field(body,"這條資料的備註",item.remark(),6);
+        remark.setGravity(Gravity.BOTTOM | Gravity.START);
         remark.setMinLines(2);
         LinearLayout actions = new LinearLayout(c);
         body.addView(actions);

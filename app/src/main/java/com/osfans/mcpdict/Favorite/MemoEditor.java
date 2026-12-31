@@ -11,10 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
-import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.method.LinkMovementMethod;
-import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
 import android.text.style.RelativeSizeSpan;
@@ -251,12 +248,11 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
                 LinearLayout row = block(3);
                 row.setMinimumHeight(dp(context,40));
                 row.setGravity(Gravity.CENTER_VERTICAL);
-                Runnable edit = () -> {
+                readingLine(row,item.reading(),item.remark(),colors,false);
+                row.setOnClickListener(v -> {
                     save();
                     FavoriteDialogs.editItem(context,id,item,MemoEditor.this::reload);
-                };
-                readingLine(row,item.reading(),item.remark(),colors,() -> lookup(item.reading()),edit);
-                row.setOnClickListener(v -> edit.run());
+                });
                 MemoUpdates.Change change = changes.get(item.id());
                 if (change != null) {
                     TextView action = text(context,13);
@@ -324,11 +320,6 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
         chips.addView(chip,layout);
     }
 
-    private void lookup(Reading reading) {
-        save();
-        ((MainActivity) requireActivity()).openMemoEntry(reading.head(),reading.label(),reading.kind().equals("word"));
-    }
-
     /** Resolve the current palettes once per view, never persist a colour in the notebook. */
     private static final class LabelColors {
         private Map<String,Integer> characters, words;
@@ -356,24 +347,15 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
     }
 
     static void preview(LinearLayout parent, Reading reading) {
-        readingLine(parent,reading,"",new LabelColors(),null,null);
+        readingLine(parent,reading,"",new LabelColors(),true);
     }
 
     private static String inline(String value) {
         return value.trim().replaceAll("\\s*[\\r\\n]+\\s*"," ");
     }
 
-    private static ClickableSpan action(Runnable click) {
-        return new ClickableSpan() {
-            @Override public void onClick(@NonNull View widget) { click.run(); }
-            @Override public void updateDrawState(@NonNull TextPaint paint) {
-                // Preserve the individual colours of the headword, annotation and personal remark.
-            }
-        };
-    }
-
     private static void readingLine(LinearLayout parent, Reading reading, String remark,
-                                    LabelColors colors, Runnable lookup, Runnable edit) {
+                                    LabelColors colors, boolean preview) {
         Context c = parent.getContext();
         LinearLayout row = new LinearLayout(c);
         row.setGravity(Gravity.TOP);
@@ -437,14 +419,10 @@ public final class MemoEditor extends Fragment implements RefreshableFragment {
             line.setSpan(new RelativeSizeSpan(.875f),start,line.length(),flags);
             line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(c,R.color.memo_remark)),start,line.length(),flags);
         }
-        if (lookup != null) {
-            line.setSpan(action(lookup),0,headEnd,flags);
-            line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(c,R.color.accent)),0,headEnd,flags);
-            if (edit != null && line.length() > headEnd)
-                line.setSpan(action(edit),headEnd,line.length(),flags);
-            text.setMovementMethod(LinkMovementMethod.getInstance());
-        } else {
+        if (preview) {
             text.setTextIsSelectable(true);
+        } else {
+            line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(c,R.color.accent)),0,headEnd,flags);
         }
         text.setText(line);
         row.addView(text,new LinearLayout.LayoutParams(0,-2,1));

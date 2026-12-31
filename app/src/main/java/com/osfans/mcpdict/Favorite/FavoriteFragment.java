@@ -135,7 +135,7 @@ public class FavoriteFragment extends Fragment implements RefreshableFragment {
 
     private void filter() {
         if (adapter != null && !backup.busy() && getActivity() instanceof MainActivity activity && activity.isDataReady())
-            adapter.setNotes(UserDB.list(search.getText().toString(),null));
+            adapter.setNotes(UserDB.list(search.getText().toString()));
     }
 
     @Override public void onDestroyView() {
