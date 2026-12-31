@@ -17,8 +17,8 @@ import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.osfans.mcpdict.Adapter.PagerAdapter;
-import com.osfans.mcpdict.Favorite.FavoriteDialogs;
 import com.osfans.mcpdict.Favorite.FavoriteFragment;
+import com.osfans.mcpdict.Favorite.MemoEditor;
 import com.osfans.mcpdict.Orth.Orthography;
 import com.osfans.mcpdict.UI.GuessHzFragment;
 import com.osfans.mcpdict.UI.GuessLangFragment;
@@ -64,10 +64,6 @@ public class MainActivity extends AppCompatActivity {
         boolean inWordList = mPager != null && mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
         menu.findItem(R.id.menu_item_favorite).setEnabled(dataReady);
         menu.findItem(R.id.menu_item_yindian_games).setEnabled(dataReady);
-        MenuItem wordList = menu.findItem(R.id.menu_item_wordlist);
-        if (wordList != null) {
-            wordList.setTitle(inWordList ? R.string.wordlist_back_to_dictionary : R.string.wordlist);
-        }
         prepareWordToolbarAction(menu.findItem(R.id.menu_item_info), inWordList);
         prepareWordToolbarAction(menu.findItem(R.id.menu_item_home), inWordList);
         return super.onPrepareOptionsMenu(menu);
@@ -141,12 +137,6 @@ public class MainActivity extends AppCompatActivity {
             openSection(new FavoriteFragment());
             return true;
         }
-        if (id == R.id.menu_item_wordlist) {
-            boolean inWordList = mPager.getCurrentItem() == PagerAdapter.PAGE.WORD.ordinal();
-            PagerAdapter.PAGE target = inWordList ? PagerAdapter.PAGE.DICTIONARY : PagerAdapter.PAGE.WORD;
-            mPager.setCurrentItem(target.ordinal(), false);
-            return true;
-        }
         if (id == R.id.menu_item_yindian_games) {
             openSection(new GamesFragment());
             return true;
@@ -184,7 +174,6 @@ public class MainActivity extends AppCompatActivity {
             UserDB.initialize(this);
             DB.initialize(this);
             DB.initFQ();
-            FavoriteDialogs.initialize(this);
             // A missing word database must not prevent opening the character dictionary.
             try {
                 WordDB.initialize(this);
@@ -220,6 +209,7 @@ public class MainActivity extends AppCompatActivity {
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateSection);
         mPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override public void onPageSelected(int position) {
+                updatePageTitle(position);
                 backToHome.setEnabled(section() != null || position != PagerAdapter.PAGE.HOME.ordinal());
                 invalidateOptionsMenu();
             }
@@ -228,6 +218,17 @@ public class MainActivity extends AppCompatActivity {
         updateSection();
         // Text shared from another app still goes straight to the dictionary.
         if (!TextUtils.isEmpty(query)) mPager.setCurrentItem(PagerAdapter.PAGE.DICTIONARY.ordinal(), false);
+        updatePageTitle(mPager.getCurrentItem());
+    }
+
+    // Offscreen pages may refresh while the selected page is already visible.
+    private void updatePageTitle(int position) {
+        int title = switch (PagerAdapter.PAGE.values()[position]) {
+            case HOME -> R.string.home_title;
+            case DICTIONARY -> R.string.home_characters;
+            case WORD -> R.string.home_words;
+        };
+        setTitle(title);
     }
 
     private void hideKeyboard() {
@@ -251,6 +252,10 @@ public class MainActivity extends AppCompatActivity {
                 .commit();
     }
 
+    public void openMemo(String id) {
+        if (!(section() instanceof MemoEditor)) openSection(MemoEditor.page(id));
+    }
+
     private void closeSection() {
         if (getSupportFragmentManager().isStateSaved()) return;
         hideKeyboard();
@@ -270,7 +275,39 @@ public class MainActivity extends AppCompatActivity {
 
         if (showingFavorites && !open && getCurrentFragment() instanceof DictFragment dict)
             dict.refreshFavoriteMarks();
-        showingFavorites = screen instanceof FavoriteFragment;
+        showingFavorites = screen instanceof FavoriteFragment || screen instanceof MemoEditor;
+    }
+
+    private record MemoLookup(PagerAdapter.PAGE page, String head, String label) {}
+    private MemoLookup memoLookup;
+
+    public void openMemoEntry(String head, String label, boolean word) {
+        requestedCatalog = null;
+        hideKeyboard();
+        // An editor may have the notebook list beneath it. Reveal the pager for the lookup.
+        if (section() != null) getSupportFragmentManager().popBackStack(null,
+                androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        PagerAdapter.PAGE page = word ? PagerAdapter.PAGE.WORD : PagerAdapter.PAGE.DICTIONARY;
+        memoLookup = new MemoLookup(page,head,label);
+        mPager.setCurrentItem(page.ordinal(),false);
+        // A newly created pager page also consumes this request in onResume.
+        mPager.post(() -> {
+            RefreshableFragment screen = getFragment(page.ordinal());
+            if (screen instanceof Fragment f && f.isResumed()) consumeMemoLookup(f);
+        });
+    }
+
+    public boolean consumeMemoLookup(Fragment screen) {
+        MemoLookup target = memoLookup;
+        if (target == null || mPager.getCurrentItem() != target.page().ordinal()) return false;
+        if (target.page() == PagerAdapter.PAGE.WORD && screen instanceof WordFragment words) {
+            memoLookup = null;
+            words.lookupMemoWord(target.head(), target.label());
+        } else if (target.page() == PagerAdapter.PAGE.DICTIONARY && screen instanceof DictFragment dict) {
+            memoLookup = null;
+            dict.lookupMemoCharacter(target.head(),target.label());
+        } else return false;
+        return true;
     }
 
     void searchReading(String query, String label) {

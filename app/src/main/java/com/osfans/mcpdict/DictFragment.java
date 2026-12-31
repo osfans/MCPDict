@@ -157,6 +157,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
             menu.findItem(R.id.menu_item_show_islands).setChecked(visibility.islands());
             menu.findItem(R.id.menu_item_show_history).setChecked(visibility.history());
 
+            menu.findItem(R.id.menu_item_copy_source).setChecked(Pref.getBool(R.string.pref_copy_source,false));
             popup.setOnMenuItemClickListener(item1 -> {
                 int id = item1.getItemId();
                 int gid = item1.getGroupId();
@@ -175,6 +176,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                     Pref.putBool(R.string.pref_key_merge_comment_results, !item1.isChecked());
                     search();
                 }
+                else if (id == R.id.menu_item_copy_source) Pref.putBool(R.string.pref_copy_source,!item1.isChecked());
                 else if (id == R.id.menu_item_fullscreen) toggleFullscreen();
                 else if (id == R.id.menu_item_allow_variants) {
                     Pref.putBool(R.string.pref_key_allow_variants, !item1.isChecked());
@@ -467,6 +469,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         refreshCustomSchemes();
         CheckBox deduplicate = selfView.findViewById(R.id.checkbox_custom_deduplicate);
         deduplicate.setChecked(CustomSchemes.deduplicate());
+        if (((MainActivity) requireActivity()).consumeMemoLookup(this)) return;
         if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.DICTIONARY)) {
             goHome();
         } else {
@@ -549,6 +552,11 @@ public class DictFragment extends Fragment implements RefreshableFragment {
                 });
             }
         });
+    }
+
+    void lookupMemoCharacter(String head, String label) {
+        String language = label.isEmpty() ? "" : DB.getLanguageByLabel(label);
+        navigate(new Query(head,language,DB.SEARCH.HZ,language.isEmpty() ? FILTER.ALL : FILTER.CURRENT));
     }
 
     void searchReading(String text, String label) {
@@ -692,7 +700,7 @@ public class DictFragment extends Fragment implements RefreshableFragment {
     }
 
     // The dictionary stays mounted behind the notebook. Refresh stars without rerunning its search.
-    void refreshFavoriteMarks() {
+    public void refreshFavoriteMarks() {
         if (fragmentResult == null || fragmentResult.getView() == null) return;
         androidx.recyclerview.widget.RecyclerView rows = fragmentResult.getView().findViewById(R.id.recycler_view);
         if (rows.getAdapter() != null) rows.getAdapter().notifyDataSetChanged();
@@ -736,7 +744,6 @@ public class DictFragment extends Fragment implements RefreshableFragment {
         if (adapterEditor != null) refreshEditor();
         if (adapterProvince != null) refreshProvince();
         if (adapterDict != null) refreshDict();
-        requireActivity().setTitle(Pref.getTitle());
         searchView.updateButtonKeyboard();
         mInitialized = true;
         refresh();

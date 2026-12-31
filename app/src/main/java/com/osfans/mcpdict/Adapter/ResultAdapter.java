@@ -14,7 +14,6 @@ import static com.osfans.mcpdict.DB.HZ;
 import static com.osfans.mcpdict.DB.VARIANTS;
 import static com.osfans.mcpdict.DB.getColor;
 import static com.osfans.mcpdict.DB.getLabel;
-import static com.osfans.mcpdict.DB.getResult;
 import static com.osfans.mcpdict.DB.getSubColor;
 import static com.osfans.mcpdict.DB.getUnicode;
 
@@ -51,9 +50,11 @@ import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.ReadingSearch;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.Favorite.FavoriteDialogs;
+import com.osfans.mcpdict.Favorite.UserDB;
 import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.Orth.HanZi;
 import com.osfans.mcpdict.Util.Pref;
+import com.osfans.mcpdict.Util.ReadingSource;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.UI.MapView;
 import com.osfans.mcpdict.UI.PopupSpan;
@@ -151,14 +152,6 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             cursor.moveToNext();
         }
 
-        public void showFavorite(String hz, String comment) {
-            if (comment != null) {
-                FavoriteDialogs.view(hz, comment);
-            } else {
-                FavoriteDialogs.add(hz);
-            }
-        }
-
         public void showMap(String hz) {
             new MapView(mView.getContext(), hz).show();
         }
@@ -180,8 +173,6 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             }
             checkLast(cursor);
             String hz = cursor.getString(COL_HZ);
-            String comment = getResult(String.format("select comment from user.favorite where hz = '%s'", hz));
-            boolean bFavorite = (comment != null);
             boolean merged=ListReadings.isMerged(cursor);
             boolean bNewHz = !merged && !hz.contentEquals(lastHz);
             SpannableStringBuilder ssb = new SpannableStringBuilder();
@@ -221,11 +212,11 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                 }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 // Favorite
                 if (isMainPage) {
-                    String label = bFavorite ? "⭐":"⛤";
+                    String label = UserDB.hasCharacter(hz) ? "⭐":"⛤";
                     ssb.append(" " + label + " ", new PopupSpan(hz, 0, color) {
                         @Override
                         public void onClick(@NonNull View view) {
-                            showFavorite(hz, comment);
+                            FavoriteDialogs.character(view.getContext(), hz);
                         }
                     }, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
@@ -265,10 +256,14 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                     mTextView.setVisibility(View.VISIBLE);
                     return;
                 }
-                if(merged) {
-                    ssb.append("[");int start=ssb.length();ssb.append(hz);
-                    ssb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),start,ssb.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    ssb.append("] ");
+                if (merged) {
+                    int start = ssb.length();
+                    ssb.append("[").append(hz).append("]");
+                    ssb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                            start+1,ssb.length()-1,Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    ssb.setSpan(new ForegroundColorSpan(mView.getContext().getColor(R.color.word_inline_head_color)),
+                            start,ssb.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    ssb.append(" ");
                 }
                 if (mView.getContext() instanceof MainActivity activity && activity.showIpaSpeechButtons()) {
                     appendPlayableReadings(ssb, activity, lang, ipa);
@@ -436,7 +431,9 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             String lang = cursor.getString(COL_LANG);
             if (v == mViewLang) {
                 menu.removeGroup(R.id.reading);
+                menu.removeGroup(R.id.group_reading_queries);
                 menu.removeGroup(R.id.hz);
+                menu.removeGroup(R.id.group_reading_favorite);
                 String language = DB.getLanguageByLabel(lang);
                 item = menu.findItem(R.id.menu_item_goto_info);
                 item.setTitle(String.format(Objects.requireNonNull(item.getTitle()).toString(), language));
@@ -476,7 +473,7 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             item.setOnMenuItemClickListener(i -> {
                 String note = TextUtils.isEmpty(zs) ? "" : String.format("{%s}", DisplayHelper.formatJS(hz, zs));
                 String reading = String.format("[%s] %s %s%s", lang, hz, DisplayHelper.getIPA(lang, ipa), note);
-                return App.copyText(reading);
+                return App.copyText(ReadingSource.forCopy(reading, false, lang));
             });
             item = menu.findItem(R.id.menu_item_copy_readings);
             item.setTitle(Pref.getString(R.string.copy_readings, hz));
@@ -539,20 +536,8 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
             item.setIntent(getLinkIntent("https://www.chise.org/est/view/character/%s", hz));
             item = menu.findItem(R.id.menu_item_dict_kangxi);
             item.setIntent(getLinkIntent("https://kangxizidian.com/kxhans/%s", hz));
-            String comment = getResult(String.format("select comment from user.favorite where hz = '%s'", hz));
-            item = menu.findItem(R.id.menu_item_favorite);
-            if (comment != null) {
-                item.setTitle(R.string.favorite_view_or_edit);
-            } else {
-                item.setTitle(R.string.favorite_add);
-            }
-            item.setTitle(String.format(Objects.requireNonNull(item.getTitle()).toString(), hz));
-            item.setOnMenuItemClickListener(i -> {
-                if (TextUtils.isEmpty(comment)) {
-                    FavoriteDialogs.add(hz, lang + ":");
-                } else {
-                    FavoriteDialogs.view(hz, comment);
-                }
+            menu.findItem(R.id.menu_item_favorite).setOnMenuItemClickListener(i -> {
+                FavoriteDialogs.addReading(v.getContext(), hz, lang, ipa, zs);
                 return true;
             });
             int position = getBindingAdapterPosition();

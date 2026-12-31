@@ -297,8 +297,4 @@ public class Pref {
         return true;
     }
     public static String getCustomLanguageSummary() { return CustomSchemes.summary(); }
-
-    public static String getTitle() {
-        return getStr(R.string.pref_key_custom_title, getString(R.string.app_name));
-    }
 }

@@ -16,7 +16,7 @@ public final class WordPrefs {
         return names;
     }
 
-    static Map<String,Integer> resultColors() {
+    public static Map<String,Integer> resultColors() {
         if (!Pref.getBool(R.string.word_scheme_colors, false)
                 || Pref.getInt(R.string.pref_key_word_filter, 0) != 3) return Collections.emptyMap();
         Map<String,Integer> colors = new HashMap<>();

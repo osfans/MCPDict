@@ -24,6 +24,7 @@ import androidx.core.text.HtmlCompat;
 import com.osfans.mcpdict.BuildConfig;
 import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.UI.DivisionHelp;
 import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.LanguageCatalog;
 import com.osfans.mcpdict.UI.WebView;
@@ -76,7 +77,7 @@ public class App extends Application {
     public static void about(Context context) {
         Dialog dialog = new AlertDialog.Builder(context)
                 .setTitle(R.string.about)
-                .setMessage(HtmlCompat.fromHtml(context.getString(R.string.about_message, Pref.getTitle(), BuildConfig.VERSION_NAME), HtmlCompat.FROM_HTML_MODE_COMPACT))
+                .setMessage(HtmlCompat.fromHtml(context.getString(R.string.about_message, context.getString(R.string.app_name), BuildConfig.VERSION_NAME), HtmlCompat.FROM_HTML_MODE_COMPACT))
                 .setPositiveButton(R.string.ok, null)
                 .show();
         TextView messageText = dialog.findViewById(android.R.id.message);
@@ -87,19 +88,19 @@ public class App extends Application {
     }
 
     public static void help(Context context) {
-        showHelpPage(context, "index.htm");
+        WebView webView = new WebView(context, null);
+        webView.loadUrl("file:///android_asset/help/index.htm");
+        new AlertDialog.Builder(context).setView(webView).show();
     }
 
     public static void divisionHelp(Context context) {
-        showHelpPage(context, "division.htm");
-    }
-
-    private static void showHelpPage(Context context, String page) {
         WebView webView = new WebView(context, null);
-        webView.loadUrl("file:///android_asset/help/" + page);
-        new AlertDialog.Builder(context)
+        DivisionHelp.load(webView);
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setView(webView)
+                .setPositiveButton(R.string.division_exit, null)
                 .show();
+        FontUtil.setTypeface(dialog.getButton(AlertDialog.BUTTON_POSITIVE));
     }
 
     public static void showDict(Context context, int lang, CharSequence s) {

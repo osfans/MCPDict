@@ -1038,6 +1038,19 @@ public class DB extends SQLiteAssetHelper {
         return (TextUtils.isEmpty(language) || isLanguageHZ(language) || Pref.getFilter() == FILTER.HZ);
     }
 
+    /** Exact matches for saved readings, independent of current filters, variants and display settings. */
+    public static Cursor memoReadings(String label, String head) {
+        String lang = "\"" + label.replace("\"","\"\"") + "\"";
+        String hz = "\"" + head.replace("\"","\"\"") + "\"";
+        return db.rawQuery("SELECT 讀音,註釋 FROM langs WHERE 語言 MATCH ? AND 字組 MATCH ?"
+                + " AND 語言=? AND instr(' '||字組||' ',' '||?||' ')>0 ORDER BY rowid",
+                new String[]{lang,hz,label,head});
+    }
+
+    public static Cursor memoTables() {
+        return db.rawQuery("SELECT 簡稱,語言,版本,文件名 FROM info WHERE 音節數 IS NOT NULL",null);
+    }
+
     public static String characterVersion() {
         return getFieldByLanguage(HZ, "版本");
     }

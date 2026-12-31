@@ -10,9 +10,11 @@ import androidx.appcompat.widget.PopupMenu;
 import androidx.core.view.MenuCompat;
 
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.Favorite.FavoriteDialogs;
 import com.osfans.mcpdict.custom.CustomSchemes;
 import com.osfans.mcpdict.custom.LanguageGroupsDialog;
 import com.osfans.mcpdict.Util.App;
+import com.osfans.mcpdict.Util.ReadingSource;
 import com.osfans.mcpdict.Util.FontUtil;
 
 import java.util.ArrayList;
@@ -92,6 +94,7 @@ final class WordReadingMenu {
         if (cursor.isClosed()) return;
         String word;
         Reading current;
+        String raw, definition, sourceNote;
         List<Reading> matches = new ArrayList<>();
         // The index and the results share this cursor. Snapshot before opening the popup.
         int saved = cursor.getPosition();
@@ -99,6 +102,9 @@ final class WordReadingMenu {
             if (!cursor.moveToPosition(position)) return;
             word = cursor.getString(WordDB.COL_WORD);
             current = Reading.from(cursor);
+            raw = cursor.getString(WordDB.COL_IPA);
+            definition = cursor.getString(WordDB.COL_DEFINITION);
+            sourceNote = cursor.getString(WordDB.COL_NOTE);
             for (cursor.moveToFirst(); !cursor.isAfterLast(); cursor.moveToNext()) {
                 if (!TextUtils.equals(word, cursor.getString(WordDB.COL_WORD))) continue;
                 Reading reading = Reading.from(cursor);
@@ -117,7 +123,8 @@ final class WordReadingMenu {
             menu.add(R.id.reading, R.id.menu_item_copy_lang_current_reading, 0,
                     context.getString(R.string.word_copy_current_reading, word))
                     .setOnMenuItemClickListener(item ->
-                            App.copyText("[" + lang + "] " + word + " " + current.annotated()));
+                            App.copyText(ReadingSource.forCopy(
+                                    "[" + lang + "] " + word + " " + current.annotated(), true, lang)));
         }
         menu.add(R.id.hz, R.id.menu_item_copy_hz, 1, context.getString(R.string.word_copy_headword, word))
                 .setOnMenuItemClickListener(item -> App.copyText(word));
@@ -126,6 +133,12 @@ final class WordReadingMenu {
                     context.getString(R.string.word_copy_all_readings, word))
                     .setOnMenuItemClickListener(item -> copyAll(word, matches));
         }
+        menu.add(R.id.group_reading_favorite, R.id.menu_item_favorite, 3, R.string.memo_add_word)
+                .setOnMenuItemClickListener(item -> {
+                    FavoriteDialogs.addWord(context, word, lang, WordDB.getLanguageNameByLabel(lang),
+                            raw, current.ipa(), definition, sourceNote);
+                    return true;
+                });
         FontUtil.setMenuTypeface(menu);
         popup.show();
     }

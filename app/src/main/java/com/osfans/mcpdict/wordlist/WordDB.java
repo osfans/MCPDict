@@ -378,6 +378,12 @@ public final class WordDB {
         return search(makeQuery(SearchField.HEADWORD,input,language,visibility,filter,province,level,division,recommender,editor,custom),byLanguage);
     }
 
+    /** Return all original rows for this headword, including homonyms and distinct senses. */
+    public static Cursor memoReadings(String label, String head) {
+        return database.rawQuery("SELECT 讀音,釋義,注釋 FROM " + wordTable
+                + " WHERE 語言=? AND 詞語=? ORDER BY id",new String[]{label,head});
+    }
+
     public static Cursor search(Query query,boolean byLanguage) {
         StringBuilder sql=new StringBuilder("SELECT w.詞語,w.語言,w.讀音,w.釋義,w.注釋,w.拼音 FROM ")
                 .append(wordTable).append(" w JOIN info i ON i.簡稱=w.語言")
@@ -452,7 +458,7 @@ public final class WordDB {
         return "";
     }
 
-    static String sourceForLabel(String label) {
+    public static String sourceForLabel(String label) {
         return firstInfoValue(info.getOrDefault(label, Collections.emptyMap()), "詞表來源", "來源", "字表來源");
     }
 

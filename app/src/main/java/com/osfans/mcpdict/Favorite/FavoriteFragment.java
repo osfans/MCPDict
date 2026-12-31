@@ -1,180 +1,149 @@
 package com.osfans.mcpdict.Favorite;
 
-import android.annotation.SuppressLint;
-import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.ListFragment;
-
-import android.os.Handler;
-import android.os.Looper;
-import android.text.Spannable;
-import android.text.method.LinkMovementMethod;
-import android.text.style.ClickableSpan;
-import android.util.Log;
-import android.view.LayoutInflater;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.lifecycle.ViewModelProvider;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.Future;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
-import android.widget.PopupMenu;
-import android.widget.TextView;
-import android.widget.TextView.BufferType;
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.fragment.app.Fragment;
 
 import com.osfans.mcpdict.MainActivity;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.UI.RefreshableFragment;
+import com.osfans.mcpdict.Util.FontUtil;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-@SuppressLint("UseSparseArrays")
-public class FavoriteFragment extends ListFragment implements RefreshableFragment {
-
-    private View selfView;
-    private View header;
-    private TextView textTotal;
-    private ListView listView;
+public class FavoriteFragment extends Fragment implements RefreshableFragment {
     private FavoriteAdapter adapter;
-    private boolean hasNewItem;
-    ExecutorService mExecutorService;
+    private EditText search;
+    private MemoBackup backup;
+    private AlertDialog progress;
+    private Future<?> scan;
+    private int generation;
+    private final ActivityResultLauncher<String> createFile = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"),uri -> {
+                if (uri != null) backup.transfer(uri,MemoBackup.EXPORT);
+            });
+    private final ActivityResultLauncher<String[]> selectFile = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),this::chooseImport);
 
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // A hack to avoid nested fragments from being inflated twice
-        // Reference: http://stackoverflow.com/a/14695397
-        mExecutorService = Executors.newSingleThreadExecutor();
-        if (selfView != null) {
-            ViewGroup parent = (ViewGroup) selfView.getParent();
-            if (parent != null) parent.removeView(selfView);
-            return selfView;
+    private void chooseImport(Uri uri) {
+        if (uri == null) return;
+        new AlertDialog.Builder(requireContext()).setTitle(R.string.favorite_import_select_mode)
+                .setItems(R.array.favorite_import_modes,(dialog,mode) -> {
+                    if (mode == MemoBackup.REPLACE) {
+                        FavoriteDialogs.confirm(requireContext(),"確定用選定的文件覆蓋所有備忘錄和待整理？",
+                                () -> backup.transfer(uri,mode));
+                    } else backup.transfer(uri,mode);
+                }).setNegativeButton(R.string.cancel,null).show();
+    }
+
+    private void backupState(String message) {
+        if (progress != null) {
+            progress.dismiss();
+            progress = null;
         }
+        if (message == null) return;
+        if (message.isEmpty()) {
+            cancelScan();
+            progress = new AlertDialog.Builder(requireContext()).setMessage("正在處理備份…")
+                    .setCancelable(false).show();
+            return;
+        }
+        backup.status.setValue(null);
+        refresh();
+        new AlertDialog.Builder(requireContext()).setMessage(message).setPositiveButton(R.string.ok,null).show();
+    }
 
-        // Inflate the fragment view
-        selfView = inflater.inflate(R.layout.fragment_favorite, container, false);
+    private void cancelScan() {
+        generation++;
+        if (scan != null) scan.cancel(true);
+        scan = null;
+    }
 
-        // Get references to some child views
-        header = selfView.findViewById(R.id.favorite_header);
-        textTotal = selfView.findViewById(R.id.text_total);
-        listView = selfView.findViewById(android.R.id.list);
+    public FavoriteFragment() { super(R.layout.fragment_favorite); }
 
-        // Set up the "management" button
-        Button buttonManage = selfView.findViewById(R.id.button_favorite_manage);
-        buttonManage.setOnClickListener(v -> {
-            PopupMenu popup = new PopupMenu(getActivity(), v);
+    @Override public void onViewCreated(@NonNull View view, Bundle state) {
+        super.onViewCreated(view,state);
+        backup = new ViewModelProvider(requireActivity()).get(MemoBackup.class);
+        backup.status.observe(getViewLifecycleOwner(),this::backupState);
+        search = view.findViewById(R.id.memo_search);
+        FontUtil.setTypeface(search);
+        adapter = new FavoriteAdapter(false);
+        ListView list = view.findViewById(android.R.id.list);
+        list.setEmptyView(view.findViewById(android.R.id.empty));
+        list.setAdapter(adapter);
+        MainActivity activity = (MainActivity) requireActivity();
+        list.setOnItemClickListener((parent, row, index, id) ->
+                activity.openMemo(adapter.getItem(index).id()));
+        FavoriteDialogs.onChange(search,this::filter);
+        view.findViewById(R.id.memo_create).setOnClickListener(v -> activity.openMemo(null));
+        view.findViewById(R.id.button_favorite_manage).setOnClickListener(v -> {
+            PopupMenu popup = new PopupMenu(requireContext(),v);
             popup.inflate(R.menu.favorite);
+            File legacy = new File(UserDB.getBackupPath());
+            if (legacy.isFile()) popup.getMenu().add("導入舊版固定位置備份").setOnMenuItemClickListener(item -> {
+                chooseImport(Uri.fromFile(legacy));
+                return true;
+            });
             popup.setOnMenuItemClickListener(item -> {
                 int id = item.getItemId();
-                if  (id == R.id.menu_item_export) {
-                    FavoriteDialogs.export(false);
-                    return true;
-                }
-                if (id == R.id.menu_item_import) {
-                    FavoriteDialogs.import_(0);
-                    return true;
-                }
-                if (id == R.id.menu_item_clear) {
-                    FavoriteDialogs.deleteAll();
-                    return true;
-                }
-                return false;
+                if (id == R.id.menu_item_export) {
+                    String date = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(new Date());
+                    createFile.launch("漢字音典備忘錄_" + date + ".db");
+                } else if (id == R.id.menu_item_import) selectFile.launch(new String[]{"*/*"});
+                else if (id == R.id.menu_item_clear) FavoriteDialogs.confirm(requireContext(),
+                        getString(R.string.favorite_clear_confirm), () -> {
+                            UserDB.clear();
+                            refresh();
+                        });
+                else return false;
+                return true;
             });
             popup.show();
         });
-
-        // Set up the "import" link in the empty view
-        TextView textEmpty = selfView.findViewById(android.R.id.empty);
-        textEmpty.setText(textEmpty.getText(), BufferType.SPANNABLE);
-        Spannable spannable = (Spannable) textEmpty.getText();
-        int p = spannable.toString().length() - 5;
-        spannable.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(@NonNull View view) {
-                Log.d("MCP", "A");
-                FavoriteDialogs.import_(0);
-                Log.d("MCP", "B");
-            }
-        }, p, p + 4, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        textEmpty.setMovementMethod(LinkMovementMethod.getInstance());
-            // The last line is necessary to make the link clickable
-            // Reference: http://stackoverflow.com/a/8662457
-
-        return selfView;
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        mExecutorService.shutdown();
-        if (adapter != null) adapter.changeCursor(null);
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        // Set up the adapter
-        if (adapter == null) {
-            adapter = new FavoriteAdapter(getActivity(), R.layout.favorite_item, null, this);
-            setListAdapter(adapter);
-        }
-    }
-
-    @Override
-    public void onListItemClick(@NonNull final ListView list, final View view, final int position, long id) {
-        // When a favorite item is clicked, display a SearchResultFragment below it
-        //   to show the details about the character in the item, or hide the
-        //   SearchResultFragment if it is already displayed
-
-        // Find the Chinese character in the view being clicked
-        TextView text = view.findViewById(R.id.text_hz);
-        String hz = text.getText().toString();
-
-        if (adapter.isItemExpanded(hz)) {
-            adapter.collapseItem(hz, view, list);
-        }
-        else {
-            adapter.expandItem(hz, view, list);
-        }
-    }
-
-    @Override
-    public void onResume() {
+    @Override public void onResume() {
         super.onResume();
         refresh();
     }
 
-    @Override
-    public void refresh() {
-        if (adapter == null || getView() == null || mExecutorService.isShutdown()) return;
-        if (getActivity() instanceof MainActivity activity && !activity.isDataReady()) return;
-        Handler handler = new Handler(Looper.getMainLooper());
-        View owner = getView();
-        mExecutorService.execute(() -> {
-            Cursor cursor = UserDB.selectAllFavorites();
-            handler.post(() -> {
-                // The notebook can be dismissed while this read is in progress.
-                if (owner != getView()) {
-                    if (cursor != null) cursor.close();
-                    return;
-                }
-                adapter.changeCursor(cursor);
-                if (cursor == null || cursor.getCount() == 0) {
-                    header.setVisibility(View.GONE);
-                } else {
-                    header.setVisibility(View.VISIBLE);
-                    textTotal.setText(String.format(getString(R.string.favorite_total), cursor.getCount()));
-                }
-            });
+    @Override public void refresh() {
+        if (adapter == null || getView() == null) return;
+        boolean ready = getActivity() instanceof MainActivity activity && activity.isDataReady();
+        getView().findViewById(R.id.memo_create).setEnabled(ready);
+        getView().findViewById(R.id.button_favorite_manage).setEnabled(ready);
+        if (!ready || backup.busy()) return;
+        filter();
+        cancelScan();
+        int request = generation;
+        scan = MemoUpdates.check(null,result -> {
+            if (request == generation && adapter != null) adapter.setChanges(result);
         });
-        if (hasNewItem) {
-            listView.setSelectionAfterHeaderView();
-            hasNewItem = false;
-        }
     }
 
-    public void notifyAddItem() {
-        hasNewItem = true;
+    private void filter() {
+        if (adapter != null && !backup.busy() && getActivity() instanceof MainActivity activity && activity.isDataReady())
+            adapter.setNotes(UserDB.list(search.getText().toString(),null));
+    }
+
+    @Override public void onDestroyView() {
+        cancelScan();
+        if (progress != null) progress.dismiss();
+        progress = null;
+        adapter = null;
+        search = null;
+        super.onDestroyView();
     }
 }

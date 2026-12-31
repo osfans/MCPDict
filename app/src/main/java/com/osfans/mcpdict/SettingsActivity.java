@@ -10,6 +10,7 @@ import android.widget.Button;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.preference.ListPreference;
 import androidx.preference.ListPreferenceDialogFragmentCompat;
 import androidx.preference.Preference;
@@ -33,6 +34,8 @@ public class SettingsActivity extends AppCompatActivity {
         App.setActivityTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.settings);
+        Toolbar toolbar = findViewById(R.id.settings_toolbar);
+        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         if (savedInstanceState != null) return;
         getSupportFragmentManager()
                 .beginTransaction()
@@ -124,7 +127,7 @@ public class SettingsActivity extends AppCompatActivity {
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String s) {
             if (TextUtils.isEmpty(s)) return;
-            if (s.contentEquals(getString(R.string.pref_key_fq)) || s.contentEquals(getString(R.string.pref_key_locale)) || s.contentEquals(getString(R.string.pref_key_font)) || s.contentEquals(getString(R.string.pref_key_custom_title))) {
+            if (s.contentEquals(getString(R.string.pref_key_fq)) || s.contentEquals(getString(R.string.pref_key_locale)) || s.contentEquals(getString(R.string.pref_key_font))) {
                 if (s.contentEquals(getString(R.string.pref_key_font)) || s.contentEquals(getString(R.string.pref_key_locale))) FontUtil.refreshTypeface();
                 Intent intent = new Intent(getContext(), MainActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

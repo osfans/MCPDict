@@ -253,13 +253,18 @@ public class WordFragment extends Fragment implements RefreshableFragment {
     private void showWordOptions(View anchor) {
         PopupMenu popup=new PopupMenu(anchor.getContext(),anchor);
         popup.inflate(R.menu.word_tool);
+        popup.getMenu().findItem(R.id.menu_item_copy_source).setChecked(Pref.getBool(R.string.pref_copy_source,false));
         popup.getMenu().findItem(R.id.menu_item_word_show_spelling)
-                .setChecked(Pref.getBool(R.string.word_show_spelling,true));
+                .setChecked(Pref.getBool(R.string.word_show_spelling,false));
         Pref.LanguageVisibility visibility = Pref.languageVisibility(true);
         popup.getMenu().findItem(R.id.menu_item_show_islands).setChecked(visibility.islands());
         popup.getMenu().findItem(R.id.menu_item_show_history).setChecked(visibility.history());
         popup.setOnMenuItemClickListener(item->{
             int id=item.getItemId();
+            if(id==R.id.menu_item_copy_source) {
+                Pref.putBool(R.string.pref_copy_source,!item.isChecked());
+                return true;
+            }
             if(id==R.id.menu_item_word_map) {showMap();return true;}
             if(id==R.id.menu_item_word_show_spelling) {
                 Pref.putBool(R.string.word_show_spelling,!item.isChecked());
@@ -300,6 +305,21 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         LanguageCatalog catalog = selfView.findViewById(R.id.language_catalog);
         return catalog.isAtStart() && searchView.getQuery().isEmpty() && acSearchLang.length() == 0
                 && searchField() == WordDB.SearchField.HEADWORD && currentFilter() == FILTER.ALL;
+    }
+
+    public void lookupMemoWord(String head, String label) {
+        String language = WordDB.getLanguageNameByLabel(label);
+        int index = language.isEmpty() ? 0 : java.util.Arrays.asList(WORD_FILTERS).indexOf(FILTER.CURRENT);
+        selfView.clearFocus();
+        acSearchLang.dismissDropDown();
+        Pref.putInt(R.string.pref_key_word_search_type,0);
+        Pref.putInt(R.string.pref_key_word_filter,index);
+        searchType.setSelection(0);
+        spinnerFilters.setSelection(index);
+        toggleLayoutFilters(WORD_FILTERS[index]);
+        acSearchLang.setText(language,false);
+        searchView.setQuery(head,false);
+        refresh();
     }
 
     public void goHome() {
@@ -418,7 +438,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
                     TextView text=(TextView)view;
                     com.osfans.mcpdict.Util.FontUtil.setTypeface(text);
                     text.setText(column==2?WordPresentation.format("",row.getString(2),row.getString(3),row.getString(4),row.getString(5),
-                            false,Pref.getBool(R.string.word_show_spelling,true)):row.getString(column));
+                            false,Pref.getBool(R.string.word_show_spelling,false)):row.getString(column));
                     return true;
                 });
                 list.setAdapter(adapter);
@@ -442,6 +462,7 @@ public class WordFragment extends Fragment implements RefreshableFragment {
         if (selfView == null) return;
         refreshFilterAdapters();
         setFullscreen(Pref.getBool(R.string.pref_key_word_fullscreen, false));
+        if (((MainActivity) requireActivity()).consumeMemoLookup(this)) return;
         if (((MainActivity) requireActivity()).consumeCatalogRequest(PagerAdapter.PAGE.WORD)) {
             goHome();
         } else {

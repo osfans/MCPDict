@@ -19,7 +19,6 @@ import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Util.App;
-import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Util.FileUtil;
 
 import org.json.JSONArray;
@@ -446,7 +445,7 @@ public class MapView extends org.osmdroid.views.MapView {
         CopyrightOverlay copyrightOverlay = new CopyrightOverlay(getContext()) {
             @Override
             public void setCopyrightNotice(String pCopyrightNotice) {
-                String title = Pref.getTitle();
+                String title = MapView.this.getContext().getString(R.string.app_name);
                 if (!TextUtils.isEmpty(hz)) title += "【"+ hz + "】";
                 super.setCopyrightNotice(title);
             }

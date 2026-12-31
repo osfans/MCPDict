@@ -18,6 +18,11 @@
             android:id="@+id/menu_item_copy_lang_current_reading"
             android:title="@string/copy_lang_current_reading" />
         <item
+            android:id="@+id/menu_item_copy_readings"
+            android:title="@string/copy_readings" />
+    </group>
+    <group android:id="@+id/group_reading_queries">
+        <item
             android:id="@+id/menu_item_search_homophone"
             android:title="@string/search_homophone" />
         <item
@@ -35,9 +40,6 @@
             android:id="@+id/menu_item_copy_hz"
             android:title="@string/copy_hz" >
         </item>
-        <item
-            android:id="@+id/menu_item_copy_readings"
-            android:title="@string/copy_readings" />
         <item android:title="@string/online_dict">
             <menu>
                 <item
@@ -68,8 +70,10 @@
                     android:title="@string/chise" />
             </menu>
         </item>
+    </group>
+    <group android:id="@+id/group_reading_favorite">
         <item
             android:id="@+id/menu_item_favorite"
-            android:title="@string/favorite_add" />
+            android:title="@string/memo_add_reading" />
     </group>
 </menu>

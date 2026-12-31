@@ -1,355 +1,287 @@
 package com.osfans.mcpdict.Favorite;
 
-import android.annotation.SuppressLint;
-import android.content.SharedPreferences;
-import android.database.sqlite.SQLiteException;
-import android.os.Build;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.TextUtils;
-import android.text.style.TypefaceSpan;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.graphics.Color;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.MainActivity;
-import com.osfans.mcpdict.Util.FontUtil;
-import com.osfans.mcpdict.Util.Pref;
+import com.osfans.mcpdict.Orth.DisplayHelper;
 import com.osfans.mcpdict.R;
-import com.osfans.mcpdict.Util.FileUtil;
+import com.osfans.mcpdict.Util.FontUtil;
+import com.osfans.mcpdict.Favorite.UserDB.Item;
+import com.osfans.mcpdict.Favorite.UserDB.Memo;
+import com.osfans.mcpdict.Favorite.UserDB.Reading;
 
-import java.io.File;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Objects;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
 
-@SuppressLint("SimpleDateFormat")
-public class FavoriteDialogs {
+import static com.osfans.mcpdict.Favorite.FavoriteAdapter.dp;
+import static com.osfans.mcpdict.Favorite.FavoriteAdapter.text;
 
-    private static MainActivity activity;
+public final class FavoriteDialogs {
+    private FavoriteDialogs() {}
 
-    private static int importMode;
+    private static String clean(String value) { return value == null ? "" : value; }
 
-    public static void initialize(MainActivity activity) {
-       FavoriteDialogs.activity = activity;
+    private static void refreshStars(Context context) {
+        if (context instanceof MainActivity main && main.getDictionaryFragment() != null)
+            main.getDictionaryFragment().refreshFavoriteMarks();
     }
 
-    public static void add(final String hz, String comment) {
-        final EditText editText = new EditText(activity);
-        editText.setHint(R.string.favorite_add_hint);
-        if (!TextUtils.isEmpty(comment)) editText.setText(comment);
-        editText.setSingleLine(false);
-        SpannableString span = new SpannableString(String.format(activity.getString(R.string.favorite_add), hz));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            span.setSpan(new TypefaceSpan(FontUtil.getDictTypeface()), 0, span.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    public static void addReading(Context context, String hz, String label, String raw, String note) {
+        Reading source = new Reading("reading",hz,clean(label),clean(DB.getLanguageByLabel(label)),clean(raw),
+                raw == null ? "" : DisplayHelper.getIPA(label,raw).toString(),"",DisplayHelper.formatJS(hz,note));
+        choose(context,new Item(0,source,""),null,() -> refreshStars(context));
+    }
+
+    public static void addWord(Context context, String word, String label, String language, String raw,
+                               String shown, String definition, String note) {
+        Reading source = new Reading("word",clean(word),clean(label),clean(language),clean(raw),
+                clean(shown),clean(definition),clean(note));
+        choose(context,new Item(0,source,""),null,() -> {});
+    }
+
+    /** Preserve the existing character star as a shortcut to its notes, including legacy records. */
+    public static void character(Context context, String hz) {
+        List<Memo> linked = UserDB.list("",hz);
+        Runnable changed = () -> refreshStars(context);
+        if (linked.isEmpty()) {
+            edit(context,null,new Item(0,Reading.character(hz),""),"",id -> changed.run());
+        } else if (linked.size() == 1) {
+            ((MainActivity) context).openMemo(linked.get(0).id());
+        } else {
+            FavoriteAdapter adapter = new FavoriteAdapter(false);
+            adapter.setNotes(linked);
+            new AlertDialog.Builder(context).setTitle("“" + hz + "”的備忘錄")
+                    .setAdapter(adapter,(dialog,which) -> ((MainActivity) context).openMemo(linked.get(which).id()))
+                    .setNegativeButton(R.string.cancel,null).show();
         }
-        new AlertDialog.Builder(activity)
-            .setIcon(android.R.drawable.btn_star_big_on)
-            .setTitle(span)
-            .setView(editText)
-            .setPositiveButton(R.string.save, (dialog, which) -> {
-                UserDB.insertFavorite(hz, editText.getText().toString());
-                String message = String.format(activity.getString(R.string.favorite_add_done), hz);
-                Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-                FavoriteFragment fragment = activity.getFavoriteFragment();
-                if (fragment != null) {
-                    fragment.notifyAddItem();
-                    fragment.refresh();
-                }
-                activity.refresh();
-            })
-            .setNegativeButton(R.string.cancel, null)
-            .show();
     }
 
-    public static void add(final String hz) {
-        add(hz, null);
+    static void onChange(EditText input, Runnable change) {
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count) {}
+            @Override public void afterTextChanged(Editable value) { change.run(); }
+        });
     }
 
-    public static void view(final String hz, String comment) {
-        new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.btn_star_big_on)
-                .setTitle(String.format(activity.getString(R.string.favorite_view), hz))
-                .setMessage(comment)
-                .setPositiveButton(String.format(activity.getString(R.string.favorite_edit_2lines), hz),
-                        (dialog, which) -> FavoriteDialogs.edit(hz, comment))
-                .setNegativeButton(String.format(activity.getString(R.string.favorite_delete_2lines), hz),
-                        (dialog, which) -> FavoriteDialogs.delete(hz, false))
-                .setNeutralButton(R.string.back, null)
-                .show();
+    static LinearLayout box(Context c) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(c,18),dp(c,6),dp(c,18),dp(c,6));
+        return box;
     }
 
-    public static void view(final String hz, final View view) {
-        view(hz, ((TextView) view.findViewById(R.id.text_comment)).getText().toString());
+    static TextView line(LinearLayout box, String value, int size) {
+        TextView label = text(box.getContext(),size);
+        label.setText(value);
+        label.setVisibility(value.isEmpty() ? View.GONE : View.VISIBLE);
+        label.setPadding(0,dp(box.getContext(),3),0,dp(box.getContext(),3));
+        box.addView(label,-1,-2);
+        return label;
     }
 
-    public static void edit(final String hz, String comment) {
-        final EditText editText = new EditText(activity);
-        editText.setText(comment);
-        editText.setSingleLine(false);
-        new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.btn_star_big_on)
-                .setTitle(String.format(activity.getString(R.string.favorite_edit), hz))
-                .setView(editText)
-                .setPositiveButton(R.string.save, (dialog, which) -> {
-                    String s = editText.getText().toString();
-                    UserDB.updateFavorite(hz, s);
-                    String message = String.format(activity.getString(R.string.favorite_edit_done), hz);
-                    Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-                    activity.getCurrentFragment().refresh();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
-
-    public static void delete(final String hz, boolean force) {
-        if (force) {
-            UserDB.deleteFavorite(hz);
-            String message = String.format(activity.getString(R.string.favorite_delete_done), hz);
-            Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-            FavoriteFragment fragment = activity.getFavoriteFragment();
-            if (fragment != null) {
-                FavoriteAdapter adapter = (FavoriteAdapter) fragment.getListAdapter();
-                assert adapter != null;
-                adapter.collapseItem(hz);
-                fragment.refresh();
-            }
-            activity.refresh();
-            return;
-        }
-
-        final SharedPreferences sp = Pref.get();
-        final String prefKey = activity.getString(R.string.pref_key_favorite_delete_no_confirm_expiry);
-        long expiry = sp.getLong(prefKey, 0);
-        long now = System.currentTimeMillis();
-        boolean expired = (expiry == 0 || now > expiry);
-        if (!expired) {
-            delete(hz, true);
-            return;
-        }
-
-        final CheckBox checkBox = new CheckBox(activity);
-        checkBox.setText(R.string.favorite_delete_no_confirm);
-        new AlertDialog.Builder(activity)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .setTitle(String.format(activity.getString(R.string.favorite_delete), hz))
-            .setMessage(String.format(activity.getString(R.string.favorite_delete_confirm), hz))
-            .setView(checkBox)
-            .setPositiveButton(R.string.delete, (dialog, which) -> {
-                delete(hz, true);
-                if (checkBox.isChecked()) {
-                    sp.edit().putLong(prefKey, System.currentTimeMillis() + 3600000).apply();
-                        // No confirmation for 1 hour
-                }
-            })
-            .setNegativeButton(R.string.cancel, null)
-            .show();
-    }
-
-    public static void deleteAll() {
-        new AlertDialog.Builder(activity)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .setTitle(activity.getString(R.string.favorite_clear))
-            .setMessage(activity.getString(R.string.favorite_clear_confirm))
-            .setPositiveButton(R.string.clear, (dialog, which) -> {
-                UserDB.deleteAllFavorites();
-                String message = activity.getString(R.string.favorite_clear_done);
-                Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-                FavoriteFragment fragment = activity.getFavoriteFragment();
-                if (fragment != null) {
-                    FavoriteAdapter adapter = (FavoriteAdapter) fragment.getListAdapter();
-                    assert adapter != null;
-                    adapter.collapseAll();
-                    fragment.refresh();
-                }
-                activity.refresh();
-            })
-            .setNegativeButton(R.string.cancel, null)
-            .show();
-    }
-
-    public static void export(boolean force) {
-        File backupFile = new File(UserDB.getBackupPath());
-        if (force || !backupFile.exists()) {
-            try {
-                UserDB.exportFavorites();
-                new AlertDialog.Builder(activity)
-                    .setIcon(android.R.drawable.ic_dialog_info)
-                    .setTitle(activity.getString(R.string.favorite_export))
-                    .setMessage(String.format(activity.getString(R.string.favorite_export_done),
-                                              UserDB.getBackupPath()))
-                    .setPositiveButton(R.string.ok, null)
-                    .show();
-            }
-            catch (IOException e) {
-                crash(e);
-            }
-        }
+    static EditText field(LinearLayout box, String hint, String value, int lines) {
+        EditText view = new EditText(box.getContext());
+        FontUtil.setTypeface(view);
+        view.setTextSize(16);
+        view.setHint(hint);
+        if (lines == 1) view.setSingleLine();
         else {
-            long timestamp = backupFile.lastModified();
-            new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_dialog_alert)
-                .setTitle(activity.getString(R.string.favorite_export))
-                .setMessage(String.format(activity.getString(R.string.favorite_export_overwrite),
-                            UserDB.getBackupPath(),
-                            new SimpleDateFormat("yyyy/MM/dd HH:mm:ss").format(new Date(timestamp))))
-                .setPositiveButton(R.string.overwrite, (dialog, which) -> export(true))
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+            view.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            view.setMaxLines(lines);
+            view.setGravity(Gravity.TOP|Gravity.START);
         }
+        view.setText(value);
+        box.addView(view,-1,-2);
+        return view;
     }
 
-    public static void import_(int state) {
-        // States:
-        //   0: check if the backup file exists, is readable, and contains entries,
-        //      and display info about the backup file
-        //   1: prompt for import mode
-        //   2: do the importing, and (optionally) delete the backup file
-
-        switch (state) {
-        case 0:
-            File backupFile = new File(UserDB.getBackupPath());
-            if (!backupFile.exists()) {
-                new AlertDialog.Builder(activity)
-                    .setIcon(android.R.drawable.ic_delete)
-                    .setTitle(activity.getString(R.string.favorite_import))
-                    .setMessage(String.format(activity.getString(R.string.favorite_import_file_not_found),
-                                              UserDB.getBackupPath()))
-                    .setPositiveButton(R.string.ok, null)
-                    .show();
-                break;
-            }
-
-            int count;
-            try {
-                count = UserDB.selectBackupFavoriteCount();
-            }
-            catch (SQLiteException e) {
-                new AlertDialog.Builder(activity)
-                    .setIcon(android.R.drawable.ic_delete)
-                    .setTitle(activity.getString(R.string.favorite_import))
-                    .setMessage(String.format(activity.getString(R.string.favorite_import_read_fail),
-                                              UserDB.getBackupPath()))
-                    .setPositiveButton(R.string.ok, null)
-                    .show();
-                break;
-            }
-
-            if (count == 0) {
-                new AlertDialog.Builder(activity)
-                    .setIcon(android.R.drawable.ic_delete)
-                    .setTitle(activity.getString(R.string.favorite_import))
-                    .setMessage(String.format(activity.getString(R.string.favorite_import_empty_file),
-                                              UserDB.getBackupPath()))
-                    .setPositiveButton(R.string.ok, null)
-                    .show();
-                break;
-            }
-
-            if (UserDB.selectAllFavorites().getCount() == 0) {
-                new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_dialog_info)
-                .setTitle(activity.getString(R.string.favorite_import))
-                .setMessage(String.format(activity.getString(R.string.favorite_import_detail),
-                                          UserDB.getBackupPath(),
-                                          count))
-                .setPositiveButton(R.string.import_, (dialog, which) -> {
-                    importMode = 0;
-                    import_(2);
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-            }
-            else {
-                new AlertDialog.Builder(activity)
-                    .setIcon(android.R.drawable.ic_dialog_info)
-                    .setTitle(activity.getString(R.string.favorite_import))
-                    .setMessage(String.format(activity.getString(R.string.favorite_import_detail_select_mode),
-                                              UserDB.getBackupPath(),
-                                              count))
-                    .setPositiveButton(R.string.next, (dialog, which) -> import_(1))
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
-            }
-            break;
-
-        case 1:
-            new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_menu_help)
-                .setTitle(activity.getString(R.string.favorite_import_select_mode))
-                .setSingleChoiceItems(R.array.favorite_import_modes, -1, null)
-                .setPositiveButton(R.string.import_, (dialog, which) -> {
-                    importMode = ((AlertDialog) dialog).getListView().getCheckedItemPosition();
-                    import_(2);
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-            break;
-
-        case 2:
-            try {
-                switch (importMode) {
-                    case 0: UserDB.importFavoritesOverwrite(); break;
-                    case 1: UserDB.importFavoritesMix(); break;
-                    case 2: UserDB.importFavoritesAppend(); break;
-                }
-            }
-            catch (IOException | SQLiteException e) {
-                crash(e);
-                break;
-            }
-
-            FavoriteFragment fragment = activity.getFavoriteFragment();
-            if (fragment != null) {
-                fragment.notifyAddItem();
-                FavoriteAdapter adapter = (FavoriteAdapter) fragment.getListAdapter();
-                Objects.requireNonNull(adapter).collapseAll();
-                fragment.refresh();
-            }
-            activity.refresh();
-
-            new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_dialog_info)
-                .setTitle(activity.getString(R.string.favorite_import))
-                .setMessage(String.format(activity.getString(R.string.favorite_import_done),
-                        UserDB.getBackupPath()))
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    File backupFile1 = new File(UserDB.getBackupPath());
-                    boolean deleted = backupFile1.delete();
-                    String message = activity.getString(deleted ?
-                                                        R.string.favorite_import_delete_backup_done :
-                                                        R.string.favorite_import_delete_backup_fail);
-                    Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(R.string.keep, null)
-                .show();
-            break;
-        }
+    private static Button button(LinearLayout box, String label) {
+        Button button = new Button(box.getContext());
+        FontUtil.setTypeface(button);
+        button.setText(label);
+        button.setMinWidth(0);
+        box.addView(button);
+        return button;
     }
 
-    public static void crash(Throwable e) {
-        try {
-            String logPath = activity.getExternalFilesDir(null) + "/crash.log";
-            FileUtil.dumpException(logPath, e);
-            new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_delete)
-                .setTitle(activity.getString(R.string.crash))
-                .setMessage(String.format(activity.getString(R.string.crash_saved), logPath))
-                .setPositiveButton(R.string.ok, null)
-                .show();
+    private static ScrollView scrolling(LinearLayout body) {
+        ScrollView scroll = new ScrollView(body.getContext());
+        scroll.addView(body);
+        return scroll;
+    }
+
+    static void confirm(Context context, String message, Runnable action) {
+        new AlertDialog.Builder(context).setMessage(message).setNegativeButton(R.string.cancel,null)
+                .setPositiveButton(R.string.ok,(d,w) -> action.run()).show();
+    }
+
+    private static void toast(Context c, String text) {
+        Toast.makeText(c,text,Toast.LENGTH_SHORT).show();
+    }
+
+    private static void choose(Context c, Item incoming, String sourceId, Runnable done) {
+        boolean moving = sourceId != null;
+        LinearLayout body = box(c);
+        MemoEditor.preview(body,incoming.reading());
+        EditText remark = field(body,"這條資料的備註（選填）",incoming.remark(),2);
+        LinearLayout controls = new LinearLayout(c);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        body.addView(controls,-1,-2);
+        EditText search = field(controls,c.getString(R.string.memo_search_hint),"",1);
+        search.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        Button create = button(controls,c.getString(R.string.memo_new_short));
+        FavoriteAdapter adapter = new FavoriteAdapter(true);
+        ListView list = new ListView(c);
+        list.setAdapter(adapter);
+        body.addView(list,new LinearLayout.LayoutParams(-1,dp(c,235),1));
+        TextView none = line(body,"暫無符合的備忘錄，可點「＋ 新建」",14);
+        list.setEmptyView(none);
+        AlertDialog dialog = new AlertDialog.Builder(c).setTitle(moving ? "移至備忘錄" : "加入備忘錄")
+                .setView(body).setNegativeButton(R.string.cancel,null)
+                .setPositiveButton(moving ? "移動" : "加入",null).create();
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                | WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
+        Button add = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+        Runnable filter = () -> {
+            List<Memo> choices = UserDB.list(search.getText().toString(),null);
+            if (moving) choices.removeIf(note -> note.id().equals(sourceId));
+            adapter.selected = choices.isEmpty() ? null : choices.get(0).id();
+            adapter.setNotes(choices);
+            add.setEnabled(adapter.selected != null);
+            list.setSelection(0);
+        };
+        onChange(search,filter);
+        filter.run();
+        list.setOnItemClickListener((parent,row,position,id) -> {
+            adapter.selected = adapter.getItem(position).id();
+            adapter.notifyDataSetChanged();
+        });
+        create.setOnClickListener(v -> edit(c,null,incoming,remark.getText().toString(),id -> {
+            dialog.dismiss();
+            done.run();
+        }));
+        add.setOnClickListener(v -> {
+            String dest = adapter.selected;
+            if (!UserDB.add(dest,incoming,remark.getText().toString())) {
+                toast(c,"此備忘錄已收錄相同資料，原有備註已保留");
+                return;
+            }
+            dialog.dismiss();
+            toast(c,"已" + (moving ? "移至" : "加入") + "「" + UserDB.get(dest).title() + "」");
+            done.run();
+        });
+    }
+
+    private static String normalizeTags(String text) {
+        Set<String> tags = new LinkedHashSet<>();
+        for (String tag : text.split("[\\s,，、#＃]+")) if (!tag.trim().isEmpty()) tags.add("#" + tag);
+        return android.text.TextUtils.join(" ",tags);
+    }
+
+    static void edit(Context c, Memo note, Item incoming, String remark, Consumer<String> done) {
+        LinearLayout body = box(c);
+        String initial = incoming == null ? "" : incoming.reading().head();
+        if (incoming != null && !incoming.reading().kind().equals("hz")) {
+            MemoEditor.preview(body,incoming.reading());
         }
-        catch (IOException ex) {
-            new AlertDialog.Builder(activity)
-                .setIcon(android.R.drawable.ic_delete)
-                .setTitle(activity.getString(R.string.crash))
-                .setMessage(activity.getString(R.string.crash_unsaved))
-                .setPositiveButton(R.string.ok, null)
-                .show();
+        EditText title = field(body,"標題",note == null ? initial : note.title(),1);
+        title.setSelectAllOnFocus(note == null);
+        EditText content = field(body,"筆記正文",note == null ? "" : note.body(),7);
+        content.setMinLines(3);
+        if (note != null) {
+            title.setVisibility(View.GONE);
+            content.setVisibility(View.GONE);
         }
+        EditText tags = field(body,"標籤（空格或逗號分隔）",note == null ? "" : note.tags(),1);
+        String oldColor = note == null || note.color()==0 ? "" : String.format(Locale.ROOT,"#%06X",note.color() & 0xffffff);
+        EditText color = field(body,"標記顏色（#RRGGBB，留空無色）",oldColor,1);
+        LinearLayout colors = new LinearLayout(c);
+        body.addView(colors,-1,-2);
+        for (String hex : new String[]{"","#CA5047","#DF8E2A","#489065","#307DC3","#8454B6","#607D8B"}) {
+            TextView chip = text(c,22);
+            chip.setText(hex.isEmpty() ? "×" : "●");
+            if (!hex.isEmpty()) chip.setTextColor(Color.parseColor(hex));
+            chip.setGravity(Gravity.CENTER);
+            chip.setContentDescription(hex.isEmpty() ? "清除標記顏色" : hex);
+            chip.setOnClickListener(v -> color.setText(hex));
+            colors.addView(chip,new LinearLayout.LayoutParams(0,dp(c,42),1));
+        }
+        CheckBox pinned = new CheckBox(c);
+        pinned.setText("置頂");
+        pinned.setChecked(note != null && note.pinned());
+        body.addView(pinned);
+        AlertDialog dialog = new AlertDialog.Builder(c).setTitle(note == null ? "新建備忘錄" : "標籤與顏色")
+                .setView(scrolling(body)).setNegativeButton(R.string.cancel,null)
+                .setPositiveButton(R.string.save,null).create();
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = title.getText().toString().trim();
+            if (name.isEmpty()) { title.setError("請填寫標題"); return; }
+            String hex = color.getText().toString().trim();
+            if (!hex.isEmpty() && !hex.matches("#?[a-fA-F0-9]{6}")) {
+                color.setError("請輸入六位色碼，例如 #307DC3");
+                return;
+            }
+            int mark = hex.isEmpty() ? 0 : Color.parseColor(hex.startsWith("#") ? hex : "#" + hex);
+            String saved = UserDB.save(note == null || note.id() == null ? null : note,name,content.getText().toString(),normalizeTags(tags.getText().toString()),
+                    mark,pinned.isChecked(),incoming,remark);
+            if (saved == null) { toast(c,"儲存失敗，原資料已保留"); return; }
+            dialog.dismiss();
+            if (note == null) toast(c,"已保存「" + name + "」");
+            done.accept(saved);
+        });
+    }
+
+    static void editItem(Context c, String id, Item item, Runnable done) {
+        LinearLayout body = box(c);
+        MemoEditor.preview(body,item.reading());
+        EditText remark = field(body,"這條資料的備註",item.remark(),6);
+        remark.setMinLines(2);
+        LinearLayout actions = new LinearLayout(c);
+        body.addView(actions);
+        Button move = button(actions,"移至其他備忘錄");
+        Button remove = button(actions,"移除此條");
+        AlertDialog dialog = new AlertDialog.Builder(c).setTitle("編輯備註").setView(scrolling(body))
+                .setNegativeButton(R.string.cancel,null).setPositiveButton(R.string.save,(d,w) -> {
+                    UserDB.updateItem(id,item.id(),remark.getText().toString());
+                    done.run();
+                }).create();
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.show();
+        move.setOnClickListener(v -> choose(c,new Item(item.id(),item.reading(),remark.getText().toString(),item.source()),id,() -> {
+            dialog.dismiss();
+            done.run();
+        }));
+        remove.setOnClickListener(v -> confirm(c,"只移除這條資料及其備註，保留備忘錄正文？",() -> {
+            UserDB.updateItem(id,item.id(),null);
+            dialog.dismiss();
+            done.run();
+        }));
     }
 }

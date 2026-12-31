@@ -175,7 +175,7 @@ public class WordResultAdapter
 
                 SpannableStringBuilder result = new SpannableStringBuilder(
                         WordPresentation.format(word, ipa, definition, note, spelling, byLanguage,
-                                Pref.getBool(R.string.word_show_spelling,true)));
+                                Pref.getBool(R.string.word_show_spelling,false)));
                 if (byLanguage && !word.trim().isEmpty()) {
                     result.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                             0, word.trim().length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

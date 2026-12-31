@@ -176,7 +176,7 @@ public class WordResultFragment extends Fragment {
             FontUtil.setTypeface(text);
             String value = cursor.getString(column);
             text.setText(column == 2 ? WordPresentation.format("", value, cursor.getString(3),
-                    cursor.getString(4), cursor.getString(5), false,Pref.getBool(R.string.word_show_spelling,true)) : value);
+                    cursor.getString(4), cursor.getString(5), false,Pref.getBool(R.string.word_show_spelling,false)) : value);
             return true;
         });
         list.setAdapter(adapter);

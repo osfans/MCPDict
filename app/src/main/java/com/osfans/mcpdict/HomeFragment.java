@@ -14,7 +14,6 @@ import androidx.fragment.app.Fragment;
 import com.osfans.mcpdict.Adapter.PagerAdapter.PAGE;
 import com.osfans.mcpdict.UI.RefreshableFragment;
 import com.osfans.mcpdict.Util.FontUtil;
-import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.wordlist.WordDB;
 
 public class HomeFragment extends Fragment implements RefreshableFragment {
@@ -38,7 +37,6 @@ public class HomeFragment extends Fragment implements RefreshableFragment {
     @Override public void refresh() {
         if (getView() == null) return;
         MainActivity activity = (MainActivity) requireActivity();
-        activity.setTitle(Pref.getTitle());
         boolean ready = activity.isDataReady();
         requireView().findViewById(R.id.home_characters).setEnabled(ready);
         requireView().findViewById(R.id.home_words).setEnabled(ready && WordDB.tableCount() > 0);
@@ -49,7 +47,10 @@ public class HomeFragment extends Fragment implements RefreshableFragment {
                 + getString(R.string.home_character_count, DB.getLabels().length) + "<br>"
                 + (WordDB.tableCount() > 0 ? getString(R.string.word_home_count, WordDB.tableCount())
                 : getString(R.string.word_load_error));
-        intro.setText(HtmlCompat.fromHtml(stats + "<br><br>" + DB.projectIntroduction(),
+        // A paragraph or list already ends with one line break in compact mode.
+        String introduction = DB.projectIntroduction().replaceAll(
+                "(?i)(<br\\s*/?>|</ul>)\\s*(?=<h2\\b)", "$1<br>");
+        intro.setText(HtmlCompat.fromHtml(stats + "<br><br>" + introduction,
                 HtmlCompat.FROM_HTML_MODE_COMPACT));
         intro.setMovementMethod(LinkMovementMethod.getInstance());
         FontUtil.setTypeface(intro);

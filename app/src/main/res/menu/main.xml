@@ -22,10 +22,6 @@
         android:title="@string/favorite"
         app:showAsAction="never" />
     <item
-        android:id="@+id/menu_item_wordlist"
-        android:title="@string/wordlist"
-        app:showAsAction="never" />
-    <item
         android:id="@+id/menu_item_yindian_tools"
         android:title="@string/yindian_tools"
         app:showAsAction="never" />
