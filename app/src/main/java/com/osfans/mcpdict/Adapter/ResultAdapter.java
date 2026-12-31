@@ -55,6 +55,7 @@ import com.osfans.mcpdict.Orth.HanZi;
 import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Util.ReadingSource;
 import com.osfans.mcpdict.R;
+import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.UI.MapView;
 import com.osfans.mcpdict.UI.PopupSpan;
 import com.osfans.mcpdict.UI.TextDrawable;
@@ -430,6 +431,16 @@ public class ResultAdapter extends RecyclerView.Adapter<ResultAdapter.ViewHolder
                     App.info(v.getContext(), lang);
                     return true;
                 });
+                item = menu.findItem(R.id.menu_item_homophone_view);
+                if (DB.isNotLang(lang)) {
+                    item.setVisible(false);
+                } else {
+                    String languageName = TextUtils.isEmpty(language) ? lang : language;
+                    item.setOnMenuItemClickListener(i -> {
+                        HomophoneDialog.open(v.getContext(), languageName, lang);
+                        return true;
+                    });
+                }
                 item = menu.findItem(R.id.menu_item_custom_language);
                 LanguageGroupsDialog.bind(item, v.getContext(), language);
                 item = menu.findItem(R.id.menu_item_copy_lang_all_readings);

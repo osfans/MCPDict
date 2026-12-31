@@ -9,8 +9,10 @@ import android.view.View;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.core.view.MenuCompat;
 
+import com.osfans.mcpdict.DB;
 import com.osfans.mcpdict.R;
 import com.osfans.mcpdict.Favorite.FavoriteDialogs;
+import com.osfans.mcpdict.UI.HomophoneDialog;
 import com.osfans.mcpdict.custom.CustomSchemes;
 import com.osfans.mcpdict.custom.LanguageGroupsDialog;
 import com.osfans.mcpdict.Util.App;
@@ -48,7 +50,14 @@ final class WordReadingMenu {
                     showDetails.accept(lang);
                     return true;
                 });
-        LanguageGroupsDialog.bind(menu.add(R.id.lang, R.id.menu_item_custom_language, 1, R.string.add_to_custom_language),
+        if (!DB.isNotLang(lang)) {
+            menu.add(R.id.lang, R.id.menu_item_homophone_view, 1, R.string.homophone_view)
+                    .setOnMenuItemClickListener(item -> {
+                        HomophoneDialog.open(context, TextUtils.isEmpty(name) ? lang : name, lang);
+                        return true;
+                    });
+        }
+        LanguageGroupsDialog.bind(menu.add(R.id.lang, R.id.menu_item_custom_language, 2, R.string.add_to_custom_language),
                 context, CustomSchemes.WORDS, name);
     }
 
@@ -83,7 +92,7 @@ final class WordReadingMenu {
             String title = byLanguage ? context.getString(R.string.word_copy_language_group)
                     : context.getString(R.string.word_copy_language_readings, word);
             String heading = (byLanguage ? "" : word + " ") + "[" + lang + "]";
-            menu.add(R.id.lang, R.id.menu_item_copy_lang_all_readings, 2, title)
+            menu.add(R.id.lang, R.id.menu_item_copy_lang_all_readings, 3, title)
                     .setOnMenuItemClickListener(item -> App.copyText(heading + group));
         }
         FontUtil.setMenuTypeface(menu);

@@ -6,6 +6,9 @@
             android:title="@string/goto_info" >
         </item>
         <item
+            android:id="@+id/menu_item_homophone_view"
+            android:title="@string/homophone_view" />
+        <item
             android:id="@+id/menu_item_custom_language"
             android:title="@string/add_to_custom_language" >
         </item>
