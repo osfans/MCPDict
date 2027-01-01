@@ -41,7 +41,44 @@ jobs:
       with:
         python-version: '3.12'
 
+    - name: Determine database rebuild
+      id: databases
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        need_mcp=true
+        need_word=true
+
+        if git rev-parse --verify refs/tags/latest >/dev/null 2>&1; then
+          if git diff --quiet refs/tags/latest HEAD -- tools/ &&
+             gh release view latest --json assets --jq '.assets[].name' 2>/dev/null |
+               grep -Fxq 'mcpdict.db.7z'; then
+            need_mcp=false
+          fi
+
+          if git diff --quiet refs/tags/latest HEAD -- wordtools/ &&
+             gh release view latest --json assets --jq '.assets[].name' 2>/dev/null |
+               grep -Fxq 'worddict.db.7z'; then
+            need_word=false
+          fi
+        fi
+
+        echo "need_mcp=$need_mcp" >> "$GITHUB_OUTPUT"
+        echo "need_word=$need_word" >> "$GITHUB_OUTPUT"
+
+    - name: Download cached character database
+      if: steps.databases.outputs.need_mcp == 'false'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p app/src/main/assets/databases
+        gh release download latest --repo "$GITHUB_REPOSITORY" \
+          --pattern 'mcpdict.db.7z' --dir . --clobber
+        7z x mcpdict.db.7z -aoa
+        python3 -c "import sqlite3; db=sqlite3.connect('app/src/main/assets/databases/mcpdict.db'); print(db.execute('SELECT count(*) FROM mcpdict').fetchone()[0])" > tools/count.txt
+
     - name: Create DB
+      if: steps.databases.outputs.need_mcp == 'true'
       run: |
         pushd tools
         python3 -m pip install -r requirements.txt
@@ -49,12 +86,28 @@ jobs:
         touch tables/output/_詳情.json
         python3 make.py -c -i
         popd
+        sha256sum app/src/main/assets/databases/mcpdict.db |
+          awk '{print $1}' > app/src/main/assets/databases/mcpdict.sha256
+        7z a mcpdict.db.7z app/src/main/assets/databases/mcpdict.db app/src/main/assets/databases/mcpdict.sha256
+
+    - name: Download cached word database
+      if: steps.databases.outputs.need_word == 'false'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p app/src/main/assets/databases
+        gh release download latest --repo "$GITHUB_REPOSITORY" \
+          --pattern 'worddict.db.7z' --dir . --clobber
+        7z x worddict.db.7z -aoa
+        python3 -c "import sqlite3; db=sqlite3.connect('app/src/main/assets/databases/worddict.db'); print(db.execute(\"SELECT value FROM meta WHERE key='language_count'\").fetchone()[0])" > wordtools/count.txt
 
     - name: Create word database
+      if: steps.databases.outputs.need_word == 'true'
       env:
         WORD_SOURCE_BASE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/wordtools/tables/data/
       run: |
         python3 wordtools/make.py --source-base-url "$WORD_SOURCE_BASE_URL"
+        7z a worddict.db.7z app/src/main/assets/databases/worddict.db app/src/main/assets/databases/worddict.sha256
 
     - name: Update home introduction statistics
       run: python3 tools/update_intro.py
