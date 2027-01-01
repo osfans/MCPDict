@@ -26,6 +26,11 @@ public record PhoneticAnalysis(List<String> values) {
 
     public static PhoneticAnalysis parse(String raw, Map<String, Tone> tones,
                                          UnaryOperator<String> segmentConverter) {
+        return parse(raw,tones,segmentConverter,false);
+    }
+
+    static PhoneticAnalysis parse(String raw, Map<String, Tone> tones,
+                                  UnaryOperator<String> segmentConverter, boolean sourceOrder) {
         List<List<String>> dimensions = new ArrayList<>();
         for (int i = 0; i < 5; i++) dimensions.add(new ArrayList<>());
         for (String syllable : SankeyReading.syllables(raw)) {
@@ -46,7 +51,7 @@ public record PhoneticAnalysis(List<String> values) {
             Tone definition = tones.get(code);
             String tone = definition == null ? code : definition.label(code);
             String full = converted + (code.equals("∅") ? "" : code);
-            PhoneticParts parts = PhoneticParts.fromSegments(converted, tone, full);
+            PhoneticParts parts = PhoneticParts.fromSegments(converted, tone, full, sourceOrder);
             for (int i = 0; i < 5; i++) dimensions.get(i).add(parts.dimension(i));
         }
         List<String> values = new ArrayList<>();

@@ -78,19 +78,8 @@ public final class HomophoneTable {
         }
     }
     private static final Pattern CODE = Pattern.compile("^(.+?)([0-9]+[a-z=]?)$");
-    private static final Comparator<String> INITIAL = Comparator
-            .comparing((String s) -> !s.equals("∅")).thenComparing(Comparator.naturalOrder());
-    private static final Comparator<String> TONE = Comparator
-            .comparingInt(HomophoneTable::toneNumber).thenComparing(Comparator.naturalOrder());
-
-    private static int toneNumber(String tone) {
-        int n = 0;
-        while (n < tone.length() && n < 6 && Character.isDigit(tone.charAt(n))) n++;
-        return n == 0 ? Integer.MAX_VALUE : Integer.parseInt(tone.substring(0, n));
-    }
-
-    static Parts parts(String raw, int split, UnaryOperator<String> source,
-                               UnaryOperator<String> convert) {
+    static Parts parts(String raw, int split, boolean sourceOrder, UnaryOperator<String> source,
+                       UnaryOperator<String> convert) {
         // Explicit source boundaries take precedence over inferred medial glides.
         if (split >= 0) {
             Matcher m = CODE.matcher(raw);
@@ -107,18 +96,18 @@ public final class HomophoneTable {
             Set<String> initials = new LinkedHashSet<>(), rimes = new LinkedHashSet<>(), tones = new LinkedHashSet<>();
             for (String alternative : reading.split("/")) {
                 if (alternative.isEmpty()) continue;
-                Parts p = analyze(alternative, convert);
+                Parts p = analyze(alternative, convert, sourceOrder);
                 initials.add(p.initial);
                 rimes.add(p.rime);
                 tones.add(p.tone);
             }
             if (!initials.isEmpty()) return new Parts(String.join("/", rimes), String.join("/", initials), String.join("/", tones));
         }
-        return analyze(reading, convert);
+        return analyze(reading, convert, sourceOrder);
     }
 
-    private static Parts analyze(String raw, UnaryOperator<String> convert) {
-        PhoneticAnalysis a = PhoneticAnalysis.parse(raw, Collections.emptyMap(), convert);
+    private static Parts analyze(String raw, UnaryOperator<String> convert, boolean sourceOrder) {
+        PhoneticAnalysis a = PhoneticAnalysis.parse(raw, Collections.emptyMap(), convert, sourceOrder);
         String rime = a.dimension(1), initial = a.dimension(0), tone = a.dimension(2);
         if (rime.isEmpty()) return new Parts(raw, "∅", "");
         if (initial.isEmpty() || initial.equals("未識別")) initial = "∅";
@@ -127,9 +116,18 @@ public final class HomophoneTable {
 
     static List<Row> arrange(List<Entry> entries, int[] order, Map<String, String> forms,
                              UnaryOperator<String> source, UnaryOperator<String> convert) {
+        return arrange(entries,order,forms,source,convert,Collections.emptyMap(),HomophoneOrder.DEFAULT);
+    }
+
+    static List<Row> arrange(List<Entry> entries, int[] order, Map<String, String> forms,
+                             UnaryOperator<String> source, UnaryOperator<String> convert,
+                             Map<String,String> toneCategories, HomophoneOrder profile) {
         if (entries.isEmpty()) return Collections.emptyList();
         boolean original = order.length != 0;
-        Map<String, Map<String, Row>> sections = original ? new LinkedHashMap<>() : new TreeMap<>();
+        // Read the whole inventory before filling the four medial positions.
+        Map<String, Map<String, Row>> sections = new LinkedHashMap<>();
+        Comparator<String> initialsOrder = original ? null : profile.initials();
+        Comparator<String> tonesOrder = original ? null : profile.tones(toneCategories);
         Map<String, Parts> parsed = new HashMap<>();
         boolean[] used = new boolean[entries.size()];
         int split = -1;
@@ -156,17 +154,19 @@ public final class HomophoneTable {
             }
             int boundary = split;
             split = -1;
-            Parts p = parsed.computeIfAbsent(entry.sound, key -> parts(key, boundary, source, convert));
+            Parts p = parsed.computeIfAbsent(entry.sound, key -> parts(key, boundary, original, source, convert));
             Map<String, Row> initials = sections.computeIfAbsent(p.rime,
-                    key -> original ? new LinkedHashMap<>() : new TreeMap<>(INITIAL));
+                    key -> original ? new LinkedHashMap<>() : new TreeMap<>(initialsOrder));
             Row row = initials.computeIfAbsent(p.initial, key -> new Row(p.rime, key,
-                    original ? new LinkedHashMap<>() : new TreeMap<>(TONE)));
+                    original ? new LinkedHashMap<>() : new TreeMap<>(tonesOrder)));
             row.tones.computeIfAbsent(p.tone, key -> new ArrayList<>()).add(new Run(character, entry.note, entry.character));
         }
         List<Row> rows = new ArrayList<>();
-        for (Map.Entry<String, Map<String, Row>> section : sections.entrySet()) {
-            rows.add(new Row(section.getKey(), null, Collections.emptyMap()));
-            rows.addAll(section.getValue().values());
+        List<String> rimes = new ArrayList<>(sections.keySet());
+        if (!original) rimes.sort(profile.rimes(rimes));
+        for (String rime : rimes) {
+            rows.add(new Row(rime, null, Collections.emptyMap()));
+            rows.addAll(sections.get(rime).values());
         }
         return rows;
     }

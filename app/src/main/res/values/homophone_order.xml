@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        僅影響沒有原序的自動同音字表。每項依次填字表簡稱、類型、音標或原調號。
+        聲母、聲調按列出的順序排在前面，未列出的沿用自動排序。
+        韻母每項指定同一韻尾的一行，依開齊合撮排列，首項為主韻，缺位用 -。
+        以下僅示範格式，需要時在 string-array 內加入相應項目。
+        <item>武漢|韻母|ən in uən yn</item>
+        <item>武漢|韻母|an - uan -</item>
+        <item>武漢|聲母|p pʰ m f t tʰ n</item>
+        <item>南海|聲調|1a 1b 4 2 5 3 6 7a 7b 9 0</item>
+    -->
+    <string-array name="homophone_order" translatable="false"/>
+</resources>

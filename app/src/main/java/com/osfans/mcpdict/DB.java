@@ -15,6 +15,7 @@ import com.osfans.mcpdict.Util.Pref;
 import com.osfans.mcpdict.Favorite.UserDB;
 import com.readystatesoftware.sqliteasset.SQLiteAssetHelper;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -1203,7 +1204,24 @@ public class DB extends SQLiteAssetHelper {
         }
         return HomophoneTable.arrange(entries, order, forms,
                 raw -> DisplayHelper.getAnalysisSource(label, raw),
-                body -> DisplayHelper.getAnalysisIPA(label, body));
+                body -> DisplayHelper.getAnalysisIPA(label, body),
+                order.length == 0 ? homophoneToneCategories(label) : Collections.emptyMap(),
+                order.length == 0 ? HomophoneOrder.forLabel(label,Pref.getStringArray(R.array.homophone_order))
+                        : HomophoneOrder.DEFAULT);
+    }
+
+    private static Map<String,String> homophoneToneCategories(String label) {
+        JSONObject tones = getToneName(label);
+        if (tones == null) return Collections.emptyMap();
+        Map<String,String> categories = new HashMap<>();
+        for (var keys = tones.keys(); keys.hasNext();) {
+            String code = keys.next();
+            JSONArray styles = tones.optJSONArray(code);
+            if (styles == null) continue;
+            String category = styles.optString(1,"").trim();
+            if (category.matches("[0-9]+[a-z=]?")) categories.put(code,category);
+        }
+        return categories;
     }
 
     private static int[] homophoneOrder(String label) {
@@ -1220,7 +1238,7 @@ public class DB extends SQLiteAssetHelper {
     }
 
     // Keep only the last language's explicit onset boundaries. No characters or notes are cached.
-    private record Boundaries(String label, Map<String, Integer> splits) {}
+    private record Boundaries(String label, boolean sourceOrder, Map<String, Integer> splits) {}
     private static volatile Boundaries lastBoundaries;
 
     static HomophoneTable.Parts readingParts(String label, String raw) {
@@ -1248,9 +1266,9 @@ public class DB extends SQLiteAssetHelper {
                     }
                 }
             }
-            lastBoundaries = index = new Boundaries(label, splits);
+            lastBoundaries = index = new Boundaries(label, order.length != 0, splits);
         }
-        return HomophoneTable.parts(raw, index.splits().getOrDefault(raw, -1),
+        return HomophoneTable.parts(raw, index.splits().getOrDefault(raw, -1), index.sourceOrder(),
                 value -> DisplayHelper.getAnalysisSource(label, value),
                 body -> DisplayHelper.getAnalysisIPA(label, body));
     }
