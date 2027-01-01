@@ -23,7 +23,7 @@
     <string name="game_guess_lang">猜方言</string>
     <string name="favorite_title">備忘錄</string>
     <string name="guess_hz">🀄猜字</string>
-    <string name="about_message"><![CDATA[%1$s V%2$s<br/>作者：osfans<br/><a href="https://github.com/osfans/MCPDict/releases/tag/latest">最新版</a> <a href="https://github.com/osfans/MCPDict/releases/tag/fonts">字體包</a> <a href="https://mcpdict.sourceforge.io/warnings.txt">字表解析日誌</a> <a href="https://github.com/osfans/MCPDict/actions">自動編譯</a> <a href="https://github.com/osfans/MCPDict/">GitHub</a>]]></string>
+    <string name="about_message"><![CDATA[%1$s V%2$s<br/>開發者：osfans Resound<br/><a href="https://github.com/osfans/MCPDict/releases/tag/latest">最新版</a> <a href="https://github.com/osfans/MCPDict/releases/tag/fonts">字體包</a> <a href="https://mcpdict.sourceforge.io/warnings.txt">字表解析日誌</a> <a href="https://github.com/osfans/MCPDict/actions">自動編譯</a> <a href="https://github.com/osfans/MCPDict/">GitHub</a>]]></string>
 
     <string name="ok">確定</string>
     <string name="cancel">取消</string>
@@ -466,10 +466,10 @@
         <item>漢字</item>
         <item>讀音</item>
         <item>註釋</item>
-        <item>辭典</item>
+        <item>字典</item>
     </string-array>
     <string name="pref_key_dict">KEY_DICT</string>
-    <string name="dict">全部辭典</string>
+    <string name="dict">全部字典</string>
     <string name="pref_key_recommend">KEY_RECOMMEND</string>
     <string name="recommend">推薦人</string>
     <string name="pref_key_editor">KEY_EDITOR</string>
